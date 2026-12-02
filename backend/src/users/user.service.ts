@@ -61,6 +61,16 @@ export class UserService implements OnApplicationBootstrap {
     return user;
   }
 
+  async findDetalhes(id: number) {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.endereco')
+      .where('user.id = :id', { id })
+      .getOne();
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+    return user;
+  }
+
   async findActiveById(id: number) {
     const user = await this.userRepository.findOneBy({
       id,
@@ -91,8 +101,8 @@ export class UserService implements OnApplicationBootstrap {
     });
     if (
       pending &&
-      ['email', 'senha', 'role', 'ativo'].some(
-        (field) => field in updateUserDto,
+      (['email', 'senha', 'role', 'ativo'] as const).some(
+        (field) => updateUserDto[field] !== undefined,
       )
     ) {
       throw new ConflictException(

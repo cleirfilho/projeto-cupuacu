@@ -74,6 +74,14 @@
   outline-offset: -1px;
 }
 
+.cadastros-modal {
+  --bs-body-bg: light-dark(var(--bs-white), var(--bs-dark));
+}
+
+.cadastros-modal :is(.form-control, .form-select):not(:disabled, [readonly]) {
+  background-color: light-dark(var(--bs-white), var(--bs-gray-800));
+}
+
 :is(app-cadastro,
   app-ativar-conta,
   app-cadastros-painel,

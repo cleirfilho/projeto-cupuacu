@@ -1,11 +1,18 @@
 <header
-  class="mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"
+  class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"
 >
   <h2 class="h3 mb-0">Cadastro de usuários e empresas</h2>
+  @if (conta()) {
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="abrirNovoUsuario(novoUsuarioDialogo)"
+    >
+      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Novo usuário
+    </button>
+  }
 </header>
-@if (carregando()) {
-  <p role="status">Carregando cadastros…</p>
-}
+
 @if (erro()) {
   <p class="alert alert-danger" role="alert">{{ erro() }}</p>
 }
@@ -19,240 +26,67 @@
     [class.alert-success]="cadastro.conviteEnviado !== false"
     role="status"
   >
-    @switch (cadastro.conviteEnviado) {
-      @case (true) {
-        Cadastro concluído. O convite foi enviado por e-mail.
-      }
-      @case (false) {
-        Cadastro salvo. O envio por e-mail falhou. Reenvie o convite na empresa.
-      }
-      @default {
-        Vínculo criado.
-      }
-    }
+    {{ mensagemConvite(cadastro) }}
     <a class="alert-link" [routerLink]="['/admin/empresas', cadastro.empresaId]"
       >Abrir empresa</a
     >
   </p>
 }
-
-@if (!carregando() && conta()) {
-  <form
-    class="d-grid gap-4 mb-4"
-    aria-label="Cadastrar ou vincular usuário e empresa"
-    (submit)="cadastrar($event)"
-    novalidate
-  >
-    <section
-      class="card bg-body-tertiary shadow-sm p-3 p-md-4"
-      aria-labelledby="cadastros-usuario-titulo"
-    >
-      <h3 id="cadastros-usuario-titulo" class="h5 mb-3">Usuário</h3>
-      <div class="form-check mb-3">
-        <input
-          type="checkbox"
-          class="form-check-input"
-          id="novo-usuario"
-          [formControl]="novoUsuario"
-        />
-        <label for="novo-usuario" class="form-check-label"
-          >Criar conta pendente e enviar convite</label
-        >
-      </div>
-      @if (novoUsuario.value) {
-        <div class="row g-3">
-          <div class="col-md-6">
-            <app-campo-cadastro
-              campoId="painel-nome"
-              rotulo="Nome completo"
-              [controle]="usuarioForm.controls.nome"
-            />
-          </div>
-          <div class="col-md-6">
-            <app-campo-cadastro
-              campoId="painel-email"
-              rotulo="E-mail de acesso"
-              tipo="email"
-              [controle]="usuarioForm.controls.email"
-              erro="Informe um e-mail válido."
-            />
-          </div>
-        </div>
-      } @else {
-        <label class="form-label" for="usuario-existente"
-          >Usuário existente</label
-        >
-        <select
-          class="form-select"
-          id="usuario-existente"
-          [formControl]="usuarioId"
-        >
-          <option [ngValue]="0">Selecione</option>
-          @for (usuario of usuarios(); track usuario.id) {
-            <option [ngValue]="usuario.id">
-              {{ usuario.nome || usuario.email }} · {{ usuario.email }}
-            </option>
-          }
-        </select>
-      }
-    </section>
-
-    <section
-      class="card bg-body-tertiary shadow-sm p-3 p-md-4"
-      aria-labelledby="cadastros-empresa-titulo"
-    >
-      <h3 id="cadastros-empresa-titulo" class="h5 mb-3">Empresa</h3>
-      <div class="form-check mb-3">
-        <input
-          type="checkbox"
-          class="form-check-input"
-          id="nova-empresa"
-          [formControl]="novaEmpresa"
-        />
-        <label for="nova-empresa" class="form-check-label"
-          >Cadastrar nova empresa</label
-        >
-      </div>
-      @if (novaEmpresa.value) {
-        <app-empresa-form prefixo="painel-empresa" [form]="empresaForm" />
-      } @else {
-        <label class="form-label" for="empresa-existente"
-          >Empresa existente</label
-        >
-        <select
-          class="form-select"
-          id="empresa-existente"
-          [formControl]="empresaId"
-        >
-          <option [ngValue]="0">Selecione</option>
-          @for (empresa of empresas(); track empresa.id) {
-            <option [ngValue]="empresa.id">
-              {{ empresa.razaoSocial }} · {{ empresa.cnpj }}
-            </option>
-          }
-        </select>
-      }
-    </section>
-
-    <section
-      class="card bg-body-tertiary shadow-sm p-3 p-md-4"
-      aria-labelledby="cadastros-vinculo-titulo"
-    >
-      <h3 id="cadastros-vinculo-titulo" class="h5 mb-3">Vínculo</h3>
-      <div class="row g-3 align-items-end">
-        <div class="col-sm-7 col-md-6">
-          <label class="form-label" for="papel-empresa-painel"
-            >Papel no vínculo</label
-          >
-          <select
-            class="form-select"
-            id="papel-empresa-painel"
-            [formControl]="papel"
-          >
-            <option value="ADMINISTRADOR">Administrador da empresa</option>
-            <option value="MEMBRO">Membro</option>
-          </select>
-        </div>
-        <div class="col-sm-auto">
-          <button type="submit" class="btn btn-primary" [disabled]="enviando()">
-            Salvar vínculo
-          </button>
-        </div>
-      </div>
-    </section>
-  </form>
-
+@if (carregando()) {
+  <p role="status" class="text-body-secondary">Carregando usuários…</p>
+} @else if (conta()) {
   <section
     class="card bg-body-tertiary shadow-sm p-3 p-md-4"
-    aria-labelledby="cadastros-usuarios-lista-titulo"
+    aria-labelledby="usuarios-titulo"
   >
-    <h3 id="cadastros-usuarios-lista-titulo" class="h5 mb-3">
-      Usuários cadastrados
-    </h3>
-    @if (editar(); as usuario) {
-      <form
-        class="bg-body border rounded-3 p-3 mb-3"
-        (submit)="salvarUsuario($event)"
-        novalidate
+    <h3 id="usuarios-titulo" class="h5 mb-3">Usuários cadastrados</h3>
+    <div class="col-md-7 col-lg-5 mb-3">
+      <label class="form-label" for="filtro-usuario"
+        >Buscar por nome ou e-mail</label
       >
-        <h4 class="h6">Editar {{ usuario.nome || usuario.email }}</h4>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <app-campo-cadastro
-              campoId="editar-nome"
-              rotulo="Nome"
-              [controle]="editarUsuarioForm.controls.nome"
-            />
-          </div>
-          <div class="col-md-6">
-            <app-campo-cadastro
-              campoId="editar-email"
-              rotulo="E-mail"
-              tipo="email"
-              [controle]="editarUsuarioForm.controls.email"
-            />
-          </div>
-        </div>
-        @if (!usuario.pendente && usuario.id !== conta()) {
-          <div class="form-check mt-3">
-            <input
-              type="checkbox"
-              class="form-check-input"
-              id="editar-ativo"
-              [formControl]="editarUsuarioForm.controls.ativo"
-            />
-            <label for="editar-ativo" class="form-check-label"
-              >Conta ativa</label
-            >
-          </div>
-        }
-        <div class="mt-3 d-flex gap-2">
-          <button type="submit" class="btn btn-primary" [disabled]="enviando()">
-            Salvar usuário
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            (click)="editar.set(null)"
-          >
-            Cancelar
-          </button>
-        </div>
-      </form>
-    }
-    <label for="filtro-usuario" class="form-label"
-      >Buscar por nome ou e-mail</label
-    >
-    <input
-      id="filtro-usuario"
-      type="search"
-      class="form-control mb-3"
-      [value]="filtro()"
-      (input)="filtrar($event)"
-    />
+      <input
+        id="filtro-usuario"
+        type="search"
+        class="form-control"
+        [formControl]="filtro"
+      />
+    </div>
+
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead>
           <tr>
-            <th scope="col">Nome</th>
-            <th scope="col" class="d-none d-md-table-cell">E-mail</th>
-            <th scope="col">Status</th>
-            <th scope="col">Ação</th>
+            <th scope="col">Usuário</th>
+            <th scope="col" class="d-none d-md-table-cell">
+              Papel na plataforma
+            </th>
+            <th scope="col" class="d-none d-md-table-cell">Status</th>
+            <th scope="col">Ações</th>
           </tr>
         </thead>
         <tbody>
           @for (usuario of usuariosFiltrados(); track usuario.id) {
             <tr>
-              <td>
-                {{ usuario.nome || '—' }}
-                <small class="d-block d-md-none text-body-secondary text-break">
-                  {{ usuario.email }}
+              <th scope="row" class="fw-normal text-break">
+                <strong>{{ usuario.nome || '—' }}</strong>
+                <small class="d-block text-body-secondary">{{
+                  usuario.email
+                }}</small>
+                <small class="d-block d-md-none text-body-secondary">
+                  {{ usuario.role === 'ADMIN' ? 'Administrador' : 'Usuário' }} ·
+                  {{
+                    usuario.pendente
+                      ? 'Pendente'
+                      : usuario.ativo
+                        ? 'Ativo'
+                        : 'Inativo'
+                  }}
                 </small>
+              </th>
+              <td class="d-none d-md-table-cell">
+                {{ usuario.role === 'ADMIN' ? 'Administrador' : 'Usuário' }}
               </td>
-              <td class="d-none d-md-table-cell text-break">
-                {{ usuario.email }}
-              </td>
-              <td>
+              <td class="d-none d-md-table-cell">
                 {{
                   usuario.pendente
                     ? 'Pendente'
@@ -262,18 +96,44 @@
                 }}
               </td>
               <td>
-                <button
-                  class="btn btn-sm btn-outline-primary"
-                  type="button"
-                  (click)="iniciarEdicao(usuario)"
+                <div
+                  class="d-flex flex-wrap gap-2"
+                  role="group"
+                  [attr.aria-label]="
+                    'Ações de ' + (usuario.nome || usuario.email)
+                  "
                 >
-                  Editar
-                </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="abrirEdicao(editarUsuarioDialogo, usuario)"
+                  >
+                    Editar usuário
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="abrirEmpresas(empresasDialogo, usuario)"
+                  >
+                    Empresas
+                  </button>
+                  @if (usuario.id !== conta()) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="abrirRemocao(removerUsuarioDialogo, usuario)"
+                    >
+                      Remover
+                    </button>
+                  }
+                </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="4">Nenhum usuário encontrado.</td>
+              <td colspan="4" class="text-body-secondary">
+                Nenhum usuário encontrado.
+              </td>
             </tr>
           }
         </tbody>
@@ -281,3 +141,473 @@
     </div>
   </section>
 }
+
+<ng-template #feedbackAcao>
+  @if (erroAcao()) {
+    <p class="alert alert-danger" role="alert">{{ erroAcao() }}</p>
+  }
+  @if (avisoAcao()) {
+    <p class="alert alert-success" role="status">{{ avisoAcao() }}</p>
+  }
+</ng-template>
+
+<ng-template #novoUsuarioDialogo let-modal>
+  <div class="modal-header">
+    <h2 class="modal-title h5" id="novo-usuario-titulo">Novo usuário</h2>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Fechar"
+      [disabled]="enviando()"
+      (click)="modal.dismiss()"
+    ></button>
+  </div>
+  <div class="modal-body">
+    <ng-container [ngTemplateOutlet]="feedbackAcao" />
+    <form id="novo-usuario-form" (submit)="cadastrar($event)" novalidate>
+      <fieldset [disabled]="enviando()">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <app-campo-cadastro
+              campoId="painel-nome"
+              rotulo="Nome completo"
+              [controle]="novoUsuarioForm.controls.nome"
+            />
+          </div>
+          <div class="col-md-6">
+            <app-campo-cadastro
+              campoId="painel-email"
+              rotulo="E-mail de acesso"
+              tipo="email"
+              [controle]="novoUsuarioForm.controls.email"
+              erro="Informe um e-mail válido."
+            />
+          </div>
+        </div>
+        <p class="text-body-secondary">
+          O usuário receberá um convite para ativar a conta.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [attr.aria-pressed]="modoEmpresa() === 'nova'"
+            (click)="iniciarVinculo('nova')"
+          >
+            Nova empresa
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [attr.aria-pressed]="modoEmpresa() === 'existente'"
+            (click)="iniciarVinculo('existente')"
+          >
+            Empresa existente
+          </button>
+        </div>
+        <ng-container [ngTemplateOutlet]="camposVinculo" />
+      </fieldset>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="enviando()"
+      (click)="modal.dismiss()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="novo-usuario-form"
+      class="btn btn-primary"
+      [disabled]="enviando()"
+    >
+      Criar usuário
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #editarUsuarioDialogo let-modal>
+  <div class="modal-header">
+    <h2 class="modal-title h5" id="editar-usuario-titulo">Editar usuário</h2>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Fechar"
+      [disabled]="enviando()"
+      (click)="modal.dismiss()"
+    ></button>
+  </div>
+  <div class="modal-body">
+    <ng-container [ngTemplateOutlet]="feedbackAcao" />
+    @if (detalhes(); as usuario) {
+      <form
+        id="editar-usuario-form"
+        (submit)="salvarUsuario($event)"
+        novalidate
+      >
+        <fieldset [disabled]="enviando()">
+          <legend class="h6 mb-3">Dados do usuário</legend>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <app-campo-cadastro
+                campoId="editar-usuario-nome"
+                [rotulo]="
+                  usuario.tipoPessoa === 'JURIDICA'
+                    ? 'Razão social'
+                    : 'Nome completo'
+                "
+                [controle]="usuarioForm.controls.nome"
+              />
+            </div>
+            <div class="col-md-6">
+              <app-campo-cadastro
+                campoId="editar-usuario-email"
+                rotulo="E-mail de acesso"
+                tipo="email"
+                [controle]="usuarioForm.controls.email"
+              />
+            </div>
+            <div class="col-md-6">
+              <app-campo-cadastro
+                campoId="editar-usuario-inscricao"
+                [rotulo]="usuario.tipoPessoa === 'JURIDICA' ? 'CNPJ' : 'CPF'"
+                [mascara]="usuario.tipoPessoa === 'JURIDICA' ? 'cnpj' : 'cpf'"
+                [controle]="usuarioForm.controls.inscricao"
+              />
+            </div>
+            @if (usuario.tipoPessoa === 'JURIDICA') {
+              <div class="col-md-6">
+                <app-campo-cadastro
+                  campoId="editar-usuario-fantasia"
+                  rotulo="Nome fantasia"
+                  [controle]="usuarioForm.controls.nomeFantasia"
+                />
+              </div>
+            }
+            <div class="col-md-6">
+              <app-campo-cadastro
+                campoId="editar-usuario-celular"
+                rotulo="Celular"
+                mascara="telefone"
+                [controle]="usuarioForm.controls.celular"
+              />
+            </div>
+            <div class="col-md-6">
+              <app-campo-cadastro
+                campoId="editar-usuario-telefone"
+                rotulo="Telefone"
+                mascara="telefone"
+                [controle]="usuarioForm.controls.telefone"
+              />
+            </div>
+          </div>
+          <fieldset class="mt-4">
+            <legend class="h6">Endereço</legend>
+            <div class="form-check mb-3">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                id="editar-usuario-tem-endereco"
+                [formControl]="temEndereco"
+              />
+              <label class="form-check-label" for="editar-usuario-tem-endereco"
+                >Informar endereço</label
+              >
+            </div>
+            @if (temEndereco.value) {
+              <app-endereco
+                prefixo="editar-usuario-endereco"
+                [form]="usuarioForm.controls.endereco"
+              />
+            }
+          </fieldset>
+          <fieldset class="mt-4">
+            <legend class="h6">Acesso à plataforma</legend>
+            <label class="form-label" for="editar-usuario-role"
+              >Papel na plataforma</label
+            >
+            <select
+              id="editar-usuario-role"
+              class="form-select"
+              [formControl]="usuarioForm.controls.role"
+            >
+              <option value="USUARIO">Usuário</option>
+              <option value="ADMIN">Administrador da plataforma</option>
+            </select>
+            @if (usuarioForm.controls.ativo.enabled) {
+              <div class="form-check mt-3">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="editar-usuario-ativo"
+                  [formControl]="usuarioForm.controls.ativo"
+                />
+                <label class="form-check-label" for="editar-usuario-ativo"
+                  >Conta ativa</label
+                >
+              </div>
+            }
+          </fieldset>
+        </fieldset>
+      </form>
+    } @else if (enviando()) {
+      <p role="status" class="text-body-secondary">Carregando usuário…</p>
+    }
+  </div>
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="enviando()"
+      (click)="modal.dismiss()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="editar-usuario-form"
+      class="btn btn-primary"
+      [disabled]="enviando() || !detalhes()"
+    >
+      Salvar usuário
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #empresasDialogo let-modal>
+  @if (selecionado(); as usuario) {
+    <div class="modal-header">
+      <h2 class="modal-title h5" id="usuario-empresas-titulo">
+        Empresas de {{ usuario.nome || usuario.email }}
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Fechar"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      ></button>
+    </div>
+    <div class="modal-body">
+      <ng-container [ngTemplateOutlet]="feedbackAcao" />
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="enviando()"
+          (click)="iniciarVinculo('existente')"
+        >
+          Vincular empresa
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="enviando()"
+          (click)="iniciarVinculo('nova')"
+        >
+          Adicionar empresa
+        </button>
+      </div>
+
+      @if (modoEmpresa(); as modo) {
+        <form
+          class="card card-body mb-3"
+          (submit)="cadastrar($event, usuario)"
+          novalidate
+        >
+          <h3 class="h6">
+            {{ modo === 'nova' ? 'Nova empresa' : 'Empresa existente' }}
+          </h3>
+          <fieldset [disabled]="enviando()">
+            <ng-container [ngTemplateOutlet]="camposVinculo" />
+            <div class="d-flex gap-2 mt-3">
+              <button type="submit" class="btn btn-primary">
+                Salvar vínculo
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="modoEmpresa.set(null)"
+              >
+                Cancelar
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      }
+
+      <div class="list-group">
+        @for (vinculo of vinculos(); track vinculo.id) {
+          <section class="list-group-item p-3">
+            <h3 class="h6 text-break">{{ vinculo.empresa.razaoSocial }}</h3>
+            <p class="small text-body-secondary mb-2">
+              CNPJ {{ vinculo.empresa.cnpj }} ·
+              {{ statusVinculos[vinculo.status] }}
+              @if (!vinculo.empresa.ativa) {
+                · Empresa inativa
+              }
+            </p>
+            <div class="row g-2 align-items-end">
+              <div class="col-md">
+                <label
+                  class="form-label small"
+                  [for]="'vinculo-papel-' + vinculo.id"
+                  >Papel na empresa</label
+                >
+                <select
+                  class="form-select form-select-sm"
+                  [id]="'vinculo-papel-' + vinculo.id"
+                  [value]="vinculo.papel"
+                  [disabled]="enviando() || vinculo.status === 'INATIVO'"
+                  (change)="alterarPapel(usuario, vinculo, $event)"
+                >
+                  <option value="ADMINISTRADOR">
+                    {{ papeis.ADMINISTRADOR }}
+                  </option>
+                  <option value="MEMBRO">{{ papeis.MEMBRO }}</option>
+                </select>
+              </div>
+              <div class="col-md-auto d-flex flex-wrap gap-2">
+                <a
+                  class="btn btn-sm btn-outline-primary"
+                  [routerLink]="['/admin/empresas', vinculo.empresa.id]"
+                  (click)="modal.close()"
+                  >Editar empresa</a
+                >
+                @if (vinculo.status !== 'INATIVO') {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    [disabled]="enviando()"
+                    (click)="alterarAcesso(usuario, vinculo)"
+                  >
+                    Desvincular
+                  </button>
+                } @else if (vinculo.ativadoEm) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    [disabled]="enviando()"
+                    (click)="alterarAcesso(usuario, vinculo)"
+                  >
+                    Reativar vínculo
+                  </button>
+                }
+                @if (
+                  !vinculo.ativadoEm &&
+                  vinculo.empresa.ativa &&
+                  (usuario.ativo || usuario.pendente)
+                ) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    [disabled]="enviando()"
+                    (click)="reenviar(usuario, vinculo)"
+                  >
+                    Reenviar convite
+                  </button>
+                }
+              </div>
+            </div>
+          </section>
+        } @empty {
+          @if (enviando()) {
+            <p role="status" class="text-body-secondary mb-0">
+              Carregando empresas…
+            </p>
+          } @else {
+            <p class="text-body-secondary mb-0">Nenhuma empresa vinculada.</p>
+          }
+        }
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      >
+        Fechar
+      </button>
+    </div>
+  }
+</ng-template>
+
+<ng-template #camposVinculo>
+  @if (modoEmpresa() === 'nova') {
+    <app-empresa-form prefixo="painel-empresa" [form]="empresaForm" />
+  } @else {
+    <label class="form-label" for="empresa-existente">Empresa existente</label>
+    <select
+      class="form-select"
+      id="empresa-existente"
+      [formControl]="empresaId"
+    >
+      <option [ngValue]="0">Selecione</option>
+      @for (empresa of empresasDisponiveis(); track empresa.id) {
+        <option [ngValue]="empresa.id">
+          {{ empresa.razaoSocial }} · {{ empresa.cnpj }}
+        </option>
+      }
+    </select>
+    @if (!empresasDisponiveis().length && !enviando()) {
+      <p class="form-text">Nenhuma empresa disponível para vincular.</p>
+    }
+  }
+  <div class="mt-3 col-md-6">
+    <label class="form-label" for="papel-empresa-painel"
+      >Papel no vínculo</label
+    >
+    <select class="form-select" id="papel-empresa-painel" [formControl]="papel">
+      <option value="ADMINISTRADOR">{{ papeis.ADMINISTRADOR }}</option>
+      <option value="MEMBRO">{{ papeis.MEMBRO }}</option>
+    </select>
+  </div>
+</ng-template>
+
+<ng-template #removerUsuarioDialogo let-modal>
+  @if (selecionado(); as usuario) {
+    <div class="modal-header">
+      <h2 class="modal-title h5" id="remover-usuario-titulo">
+        Remover usuário?
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Fechar"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      ></button>
+    </div>
+    <div class="modal-body">
+      <ng-container [ngTemplateOutlet]="feedbackAcao" />
+      <p class="mb-0">
+        Confirme a remoção de
+        <strong>{{ usuario.nome || usuario.email }}</strong> e dos seus
+        vínculos.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="enviando()"
+        (click)="remover(usuario)"
+      >
+        Remover usuário
+      </button>
+    </div>
+  }
+</ng-template>

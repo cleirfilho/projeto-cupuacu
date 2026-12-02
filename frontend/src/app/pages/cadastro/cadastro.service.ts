@@ -84,12 +84,31 @@ export interface Usuario {
   pendente?: boolean;
 }
 
+export interface UsuarioPainel extends Usuario {
+  role: 'ADMIN' | 'USUARIO';
+}
+
+export interface UsuarioDetalhes extends UsuarioPainel {
+  tipoPessoa: 'FISICA' | 'JURIDICA';
+  cpf: string | null;
+  cnpj: string | null;
+  nomeFantasia: string | null;
+  telefone: string | null;
+  celular: string | null;
+  endereco: Endereco | null;
+}
+
 export interface Vinculo {
   id: number;
   usuario: Usuario;
   papel: PapelEmpresa;
   status: StatusVinculo;
   ativadoEm: string | null;
+}
+
+export interface EmpresaVinculada
+  extends Pick<Vinculo, 'id' | 'papel' | 'status' | 'ativadoEm'> {
+  empresa: Empresa;
 }
 
 export interface CadastroPainel {
@@ -281,19 +300,40 @@ export class CadastroService {
   }
 
   usuarios() {
-    return this.http.get<Usuario[]>(
+    return this.http.get<UsuarioPainel[]>(
       this.api + '/admin/cadastros/usuarios',
+      this.autenticado(),
+    );
+  }
+
+  usuario(id: number) {
+    return this.http.get<UsuarioDetalhes>(
+      this.api + '/users/' + id,
       this.autenticado(),
     );
   }
 
   atualizarUsuario(
     id: number,
-    dados: { ativo?: boolean; nome?: string; email?: string },
+    dados: Partial<Omit<UsuarioDetalhes, 'id' | 'pendente' | 'tipoPessoa'>>,
   ) {
     return this.http.patch<Usuario>(
       this.api + '/users/' + id,
       dados,
+      this.autenticado(),
+    );
+  }
+
+  removerUsuario(id: number) {
+    return this.http.delete<void>(
+      this.api + '/users/' + id,
+      this.autenticado(),
+    );
+  }
+
+  empresasDoUsuario(id: number) {
+    return this.http.get<EmpresaVinculada[]>(
+      this.api + '/admin/cadastros/usuarios/' + id + '/vinculos',
       this.autenticado(),
     );
   }

@@ -46,13 +46,14 @@ import {
   DocumentoVisivelDto,
   EditorDocumentoDto,
   EmpresaDto,
+  EmpresaVinculadaDto,
   EmpresaVisivelDto,
   MinutaLegalDto,
   PublicarDocumentoDto,
   ReferenciaCadastroDto,
   SalvarMinutaDto,
   TokenConviteDto,
-  UsuarioVinculadoDto,
+  UsuarioPainelDto,
   VinculoVisivelDto,
 } from './cadastro.dto';
 import { TipoDocumento } from './cadastro.entities';
@@ -226,9 +227,21 @@ export class CadastroController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @ApiBearerAuth('access-token')
-  @ApiOkResponse({ type: [UsuarioVinculadoDto] })
+  @ApiOkResponse({ type: [UsuarioPainelDto] })
   usuariosDoPainel() {
     return this.cadastro.usuariosDoPainel();
+  }
+
+  @Get('admin/cadastros/usuarios/:id/vinculos')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Listar empresas vinculadas a um usuário pelo painel',
+  })
+  @ApiOkResponse({ type: [EmpresaVinculadaDto] })
+  empresasDoUsuario(@Param('id', ParseIntPipe) id: number) {
+    return this.cadastro.empresasDoUsuario(id);
   }
 
   @Post('admin/cadastros')

@@ -2,12 +2,14 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -28,7 +30,7 @@ import { Role } from '../common/enums/role.enum';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { DetalhesUserDto, UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
 import { UserService } from './user.service';
 
@@ -54,10 +56,10 @@ export class UserController {
   @Get(':id')
   @ApiOperation({ summary: 'Consultar usuário por ID' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
-  @ApiOkResponse({ type: User })
+  @ApiOkResponse({ type: DetalhesUserDto })
   @ApiNotFoundResponse({ description: 'Usuário não encontrado' })
   findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.userService.findById(id);
+    return this.userService.findDetalhes(id);
   }
 
   @Post()
@@ -77,7 +79,16 @@ export class UserController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
+    @Req() req: { user: { id: number } },
   ) {
+    if (
+      req.user.id === id &&
+      (updateUserDto.ativo === false || updateUserDto.role === Role.USUARIO)
+    ) {
+      throw new ForbiddenException(
+        'A alteração do próprio acesso deve ser feita por outro administrador.',
+      );
+    }
     return this.userService.update(id, updateUserDto);
   }
 
@@ -87,7 +98,14 @@ export class UserController {
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiNoContentResponse({ description: 'Usuário excluído' })
   @ApiNotFoundResponse({ description: 'Usuário não encontrado' })
-  remove(@Param('id', ParseIntPipe) id: number) {
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: { user: { id: number } },
+  ) {
+    if (req.user.id === id)
+      throw new ForbiddenException(
+        'A remoção da própria conta deve ser feita por outro administrador.',
+      );
     return this.userService.remove(id);
   }
 }

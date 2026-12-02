@@ -777,4 +777,126 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       .expect(200);
     expect(proxima.body).toMatchObject({ versao: '3.0', publicado: false });
   });
+
+  it('permite ao administrador editar dados pessoais e gerenciar os vínculos de um usuário', async () => {
+    const auth = { type: 'bearer' as const };
+    const usuario = '/api/users/51';
+    const vinculos = '/api/admin/cadastros/usuarios/51/vinculos';
+    await server.get(vinculos).expect(401);
+    await server.get(vinculos).auth(legado, auth).expect(403);
+    await server.get(usuario).auth(legado, auth).expect(403);
+
+    await server
+      .patch(usuario)
+      .auth(admin, auth)
+      .send({ nome: 'Nome revisado', celular: '11999998888', endereco })
+      .expect(200);
+    const detalhes = await server.get(usuario).auth(admin, auth).expect(200);
+    expect(detalhes.body).toMatchObject({
+      nome: 'Nome revisado',
+      celular: '11999998888',
+      endereco: { cep: '01001000', uf: 'SP' },
+    });
+    expect(detalhes.body).not.toHaveProperty('senha');
+
+    const novo = await server
+      .post('/api/admin/cadastros')
+      .auth(admin, auth)
+      .send({
+        usuarioId: 51,
+        empresa: empresa('12.345.678/0001-95'),
+        papel: PapelEmpresa.MEMBRO,
+      })
+      .expect(201);
+    const { empresaId, vinculoId } = novo.body as RespostaConvite;
+    const listar = () => server.get(vinculos).auth(admin, auth).expect(200);
+    const ativos = await listar();
+    expect(ativos.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: vinculoId,
+          empresa: expect.objectContaining({ id: empresaId }),
+          papel: PapelEmpresa.MEMBRO,
+          status: StatusVinculo.ATIVO,
+        }),
+      ]),
+    );
+    expect(ativos.body).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          empresa: expect.objectContaining({ id: empresaDoResponsavel }),
+          papel: PapelEmpresa.ADMINISTRADOR,
+        }),
+      ]),
+    );
+
+    const rotaEmpresa = '/api/empresas/' + empresaId;
+    const rotaVinculo = rotaEmpresa + '/vinculos/' + vinculoId;
+    await server
+      .patch(rotaVinculo)
+      .auth(admin, auth)
+      .send({ papel: PapelEmpresa.ADMINISTRADOR })
+      .expect(204);
+    await server
+      .get(rotaEmpresa)
+      .auth(legado, auth)
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ podeAdministrar: true }),
+      );
+    await server
+      .patch(rotaVinculo)
+      .auth(admin, auth)
+      .send({ status: StatusVinculo.INATIVO })
+      .expect(204);
+    await server.get(rotaEmpresa).auth(legado, auth).expect(403);
+    const removidos = await listar();
+    expect(removidos.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: vinculoId,
+          status: StatusVinculo.INATIVO,
+        }),
+      ]),
+    );
+    await server
+      .patch(rotaVinculo)
+      .auth(admin, auth)
+      .send({ status: StatusVinculo.ATIVO })
+      .expect(204);
+    await server.get(rotaEmpresa).auth(legado, auth).expect(200);
+    await server
+      .patch(usuario)
+      .auth(admin, auth)
+      .send({ role: Role.ADMIN })
+      .expect(200)
+      .expect(({ body }) => expect(body).toMatchObject({ role: Role.ADMIN }));
+  });
+
+  it('preserva contas com aceites e impede que o administrador remova o próprio acesso', async () => {
+    const auth = { type: 'bearer' as const };
+    const propria = (
+      await server.get('/api/conta').auth(admin, auth).expect(200)
+    ).body as { id: number };
+    const registrada = (
+      await server.get('/api/conta').auth(responsavel, auth).expect(200)
+    ).body as { id: number };
+    await server
+      .patch('/api/users/' + propria.id)
+      .auth(admin, auth)
+      .send({ role: Role.USUARIO })
+      .expect(403);
+    await server
+      .delete('/api/users/' + propria.id)
+      .auth(admin, auth)
+      .expect(403);
+    await server
+      .delete('/api/users/' + registrada.id)
+      .auth(admin, auth)
+      .expect(409);
+    await server
+      .get('/api/users/' + registrada.id)
+      .auth(admin, auth)
+      .expect(200);
+  });
 });

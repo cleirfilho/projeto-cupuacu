@@ -115,6 +115,7 @@ export class CadastroService {
         'email',
         'ativo',
         'pendenteAtivacao',
+        'role',
       ],
       order: { nome: 'ASC', email: 'ASC' },
     });
@@ -124,7 +125,37 @@ export class CadastroService {
       email: usuario.email,
       ativo: usuario.ativo,
       pendente: usuario.pendenteAtivacao,
+      role: usuario.role,
     }));
+  }
+
+  async empresasDoUsuario(usuarioId: number) {
+    const manager = this.dataSource.manager;
+    if (!(await manager.existsBy(User, { id: usuarioId }))) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+    return manager
+      .createQueryBuilder(UsuarioEmpresa, 'vinculo')
+      .innerJoinAndMapOne(
+        'vinculo.empresa',
+        Empresa,
+        'empresa',
+        'empresa.id = vinculo.empresaId',
+      )
+      .select([
+        'vinculo.id',
+        'vinculo.papel',
+        'vinculo.status',
+        'vinculo.ativadoEm',
+        'empresa.id',
+        'empresa.cnpj',
+        'empresa.razaoSocial',
+        'empresa.nomeFantasia',
+        'empresa.ativa',
+      ])
+      .where('vinculo.usuarioId = :usuarioId', { usuarioId })
+      .orderBy('empresa.razaoSocial', 'ASC')
+      .getMany();
   }
 
   async cadastrarNoPainel(ator: AtorCadastro, dto: CadastroPainelDto) {

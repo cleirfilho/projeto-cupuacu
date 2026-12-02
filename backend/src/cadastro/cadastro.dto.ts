@@ -3,6 +3,7 @@ import {
   ApiPropertyOptional,
   OmitType,
   PartialType,
+  PickType,
 } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -24,112 +25,24 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
+  EnderecoDto,
+  optionalText,
+  trim,
+  unmask,
+} from '../common/dto/endereco.dto';
+import { Role } from '../common/enums/role.enum';
+import {
   PapelEmpresa,
   StatusVinculo,
   TipoDocumento,
 } from './cadastro.entities';
 
-export const ufs = [
-  'AC',
-  'AL',
-  'AP',
-  'AM',
-  'BA',
-  'CE',
-  'DF',
-  'ES',
-  'GO',
-  'MA',
-  'MT',
-  'MS',
-  'MG',
-  'PA',
-  'PB',
-  'PR',
-  'PE',
-  'PI',
-  'RJ',
-  'RN',
-  'RS',
-  'RO',
-  'RR',
-  'SC',
-  'SP',
-  'SE',
-  'TO',
-];
 export const canais = ['BUSCA', 'INDICACAO', 'REDES_SOCIAIS', 'OUTRO'];
 
-function textValue(value: unknown, optional = false) {
-  if (typeof value !== 'string') return value;
-  const trimmed = value.trim();
-  return optional && !trimmed ? undefined : trimmed;
-}
-
-const trim = () => Transform(({ value }) => textValue(value));
-const optionalText = () => Transform(({ value }) => textValue(value, true));
 const email = () =>
   Transform(({ value }) =>
     typeof value === 'string' ? value.trim().toLowerCase() || undefined : value,
   );
-const unmask = () =>
-  Transform(({ value }) =>
-    typeof value === 'string'
-      ? value
-          .trim()
-          .replace(/[./()\s-]/g, '')
-          .toUpperCase() || undefined
-      : value,
-  );
-
-export class EnderecoDto {
-  @ApiProperty({ example: '01001000' })
-  @unmask()
-  @Matches(/^\d{8}$/)
-  cep: string;
-
-  @ApiProperty()
-  @trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(160)
-  logradouro: string;
-
-  @ApiProperty()
-  @trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(20)
-  numero: string;
-
-  @ApiPropertyOptional()
-  @optionalText()
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  complemento?: string;
-
-  @ApiProperty()
-  @trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  bairro: string;
-
-  @ApiProperty()
-  @trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  cidade: string;
-
-  @ApiProperty({ enum: ufs })
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toUpperCase() : value,
-  )
-  @IsIn(ufs)
-  uf: string;
-}
 
 export class EmpresaDto {
   @ApiProperty({ example: '12345678000195' })
@@ -525,6 +438,11 @@ export class UsuarioVinculadoDto {
   pendente: boolean;
 }
 
+export class UsuarioPainelDto extends UsuarioVinculadoDto {
+  @ApiProperty({ enum: Role })
+  role: Role;
+}
+
 export class VinculoVisivelDto {
   @ApiProperty()
   id: number;
@@ -555,6 +473,16 @@ export class VinculoVisivelDto {
 
   @ApiProperty({ type: UsuarioVinculadoDto })
   usuario: UsuarioVinculadoDto;
+}
+
+export class EmpresaVinculadaDto extends PickType(VinculoVisivelDto, [
+  'id',
+  'papel',
+  'status',
+  'ativadoEm',
+] as const) {
+  @ApiProperty({ type: EmpresaVisivelDto })
+  empresa: EmpresaVisivelDto;
 }
 
 export class ConviteVisivelDto {
