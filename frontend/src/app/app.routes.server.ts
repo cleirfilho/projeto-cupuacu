@@ -4,6 +4,26 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'login', renderMode: RenderMode.Prerender },
   {
+    path: 'cadastro',
+    renderMode: RenderMode.Server,
+    headers: { 'Cache-Control': 'no-store' },
+  },
+  {
+    path: 'termos-de-uso',
+    renderMode: RenderMode.Server,
+    headers: { 'Cache-Control': 'no-store' },
+  },
+  {
+    path: 'politica-de-privacidade',
+    renderMode: RenderMode.Server,
+    headers: { 'Cache-Control': 'no-store' },
+  },
+  {
+    path: 'ativar-conta',
+    renderMode: RenderMode.Server,
+    headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' },
+  },
+  {
     path: 'blog',
     renderMode: RenderMode.Server,
     headers: { 'Cache-Control': 'no-cache' },

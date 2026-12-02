@@ -13,15 +13,16 @@
         Menu
       </button>
       <div>
-        <p class="small text-body-secondary mb-0">Painel administrativo</p>
+        <p class="small text-body-secondary mb-0">Painel da conta</p>
         <h1 class="h5 mb-0">Dashboard</h1>
       </div>
     </div>
 
     <div class="d-flex align-items-center gap-3">
       <span class="d-none d-sm-block">
-        <strong class="d-block">Administrador</strong>
-        <small class="text-body-secondary">Conta principal</small>
+        @if (conta()?.role === 'ADMIN') {
+          <strong class="d-block">Administração da plataforma</strong>
+        }
       </span>
       <app-theme-picker />
     </div>
@@ -53,21 +54,48 @@
         >
           <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard
         </a>
+        @if (conta()?.role === 'ADMIN') {
+          <a
+            routerLink="/admin/blog"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            class="nav-link"
+            (click)="closeMenu()"
+          >
+            <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Blog
+          </a>
+          <a
+            routerLink="/admin/cadastros"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            class="nav-link"
+            (click)="closeMenu()"
+          >
+            <i class="bi bi-people me-2" aria-hidden="true"></i>Cadastros
+          </a>
+        }
         <a
-          routerLink="/admin/blog"
+          routerLink="/admin/empresas"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
           class="nav-link"
           (click)="closeMenu()"
         >
-          <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Blog
+          <i class="bi bi-buildings me-2" aria-hidden="true"></i>Empresas
         </a>
-        <button type="button" class="nav-link text-start" disabled>
-          <i class="bi bi-people me-2" aria-hidden="true"></i>Usuários
-        </button>
-        <button type="button" class="nav-link text-start" disabled>
-          <i class="bi bi-buildings me-2" aria-hidden="true"></i>Clientes
-        </button>
+        <a
+          routerLink="/admin/documentos-da-conta"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-link"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i
+          >Documentos da conta
+          @if (documentosPendentes()) {
+            <span class="badge text-bg-warning ms-1">Pendente</span>
+          }
+        </a>
         <button type="button" class="nav-link text-start" disabled>
           <i class="bi bi-gear me-2" aria-hidden="true"></i>Configurações
         </button>

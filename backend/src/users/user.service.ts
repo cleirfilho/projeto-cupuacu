@@ -5,19 +5,21 @@ import {
   OnApplicationBootstrap,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import * as bcrypt from 'bcrypt';
-import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { FindOptionsWhere, Not, QueryFailedError, Repository } from 'typeorm';
 import { Role } from '../common/enums/role.enum';
 import { TipoPessoa } from '../common/enums/tipo-pessoa.enum';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
+import { hashPassword } from './password';
 
 @Injectable()
 export class UserService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly config: ConfigService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -32,12 +34,14 @@ export class UserService implements OnApplicationBootstrap {
       email: createUserDto.email.trim().toLowerCase(),
       cpf: this.optionalValue(createUserDto.cpf),
       cnpj: this.optionalValue(createUserDto.cnpj),
-      senha: await bcrypt.hash(createUserDto.senha, 12),
+      senha: await hashPassword(createUserDto.senha),
       role: createUserDto.role ?? Role.USUARIO,
       ativo: createUserDto.ativo ?? true,
     });
 
-    const savedUser = await this.userRepository.save(user);
+    const savedUser = await this.userRepository
+      .save(user)
+      .catch((error: unknown) => this.handleWriteConflict(error));
     return this.findById(savedUser.id);
   }
 
@@ -58,7 +62,11 @@ export class UserService implements OnApplicationBootstrap {
   }
 
   async findActiveById(id: number) {
-    const user = await this.userRepository.findOneBy({ id, ativo: true });
+    const user = await this.userRepository.findOneBy({
+      id,
+      ativo: true,
+      pendenteAtivacao: false,
+    });
     if (!user) {
       throw new NotFoundException('Usuário ativo não encontrado');
     }
@@ -68,13 +76,27 @@ export class UserService implements OnApplicationBootstrap {
   findByEmailWithPassword(email: string) {
     return this.userRepository
       .createQueryBuilder('user')
-      .addSelect('user.senha')
-      .where('LOWER(user.email) = LOWER(:email)', { email: email.trim() })
+      .addSelect(['user.senha', 'user.pendenteAtivacao'])
+      .where('LOWER(TRIM(user.email)) = LOWER(:email)', { email: email.trim() })
       .getOne();
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.findById(id);
+    const pending = await this.userRepository.existsBy({
+      id,
+      pendenteAtivacao: true,
+    });
+    if (
+      pending &&
+      ['email', 'senha', 'role', 'ativo'].some(
+        (field) => field in updateUserDto,
+      )
+    ) {
+      throw new ConflictException(
+        'A conta precisa ser ativada pelo destinatário do convite.',
+      );
+    }
     await this.ensureUniqueFields(updateUserDto, id);
 
     const update = {
@@ -89,7 +111,7 @@ export class UserService implements OnApplicationBootstrap {
           ? undefined
           : this.optionalValue(updateUserDto.cnpj),
       senha: updateUserDto.senha
-        ? await bcrypt.hash(updateUserDto.senha, 12)
+        ? await hashPassword(updateUserDto.senha)
         : undefined,
     };
 
@@ -99,13 +121,25 @@ export class UserService implements OnApplicationBootstrap {
         Object.entries(update).filter(([, value]) => value !== undefined),
       ),
     );
-    await this.userRepository.save(user);
+    await this.userRepository
+      .save(user)
+      .catch((error: unknown) => this.handleWriteConflict(error));
     return this.findById(user.id);
   }
 
   async remove(id: number) {
     const user = await this.findById(id);
-    await this.userRepository.remove(user);
+    await this.userRepository.remove(user).catch((error: unknown) => {
+      if (
+        error instanceof QueryFailedError &&
+        /FOREIGN KEY constraint failed/i.test(error.message)
+      ) {
+        throw new ConflictException(
+          'Esta conta tem registros legais. Desative a conta para preservar o histórico.',
+        );
+      }
+      throw error;
+    });
   }
 
   async updateLastLogin(id: number) {
@@ -113,8 +147,15 @@ export class UserService implements OnApplicationBootstrap {
   }
 
   private async seedAdmin() {
+    const password =
+      this.config.get<string>('ADMIN_INITIAL_PASSWORD') ??
+      (this.config.get('NODE_ENV') === 'development' ? 'Admin@123' : undefined);
+    if (!password) return;
     const email = 'admin@cupuacu.local';
-    const existingAdmin = await this.userRepository.findOneBy({ email });
+    const existingAdmin = await this.userRepository
+      .createQueryBuilder('user')
+      .where('LOWER(TRIM(user.email)) = :email', { email })
+      .getExists();
     if (existingAdmin) {
       return;
     }
@@ -123,11 +164,19 @@ export class UserService implements OnApplicationBootstrap {
       tipoPessoa: TipoPessoa.FISICA,
       nome: 'Administrador',
       email,
-      senha: await bcrypt.hash('Admin@123', 12),
+      senha: await hashPassword(password),
       role: Role.ADMIN,
       ativo: true,
     });
-    await this.userRepository.save(admin);
+    await this.userRepository.save(admin).catch((error: unknown) => {
+      if (
+        !(
+          error instanceof QueryFailedError &&
+          /UNIQUE constraint failed/i.test(error.message)
+        )
+      )
+        throw error;
+    });
   }
 
   private async ensureUniqueFields(
@@ -158,6 +207,21 @@ export class UserService implements OnApplicationBootstrap {
         throw new ConflictException(`${field.toUpperCase()} já cadastrado`);
       }
     }
+  }
+
+  private handleWriteConflict(error: unknown): never {
+    if (
+      error instanceof QueryFailedError &&
+      /UNIQUE constraint failed/i.test(error.message)
+    ) {
+      if (/email/.test(error.message))
+        throw new ConflictException('E-mail já cadastrado');
+      if (/users.cpf/.test(error.message))
+        throw new ConflictException('CPF já cadastrado');
+      if (/users.cnpj/.test(error.message))
+        throw new ConflictException('CNPJ já cadastrado');
+    }
+    throw error;
   }
 
   private optionalValue(value?: string) {

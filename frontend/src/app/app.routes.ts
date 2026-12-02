@@ -23,6 +23,40 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'cadastro',
+    title: 'Criar conta | Kupuaçu',
+    loadComponent: () =>
+      import('./pages/cadastro/cadastro.component').then(
+        (component) => component.CadastroComponent,
+      ),
+  },
+  {
+    path: 'ativar-conta',
+    title: 'Convite | Kupuaçu',
+    loadComponent: () =>
+      import('./pages/cadastro/ativar-conta.component').then(
+        (component) => component.AtivarContaComponent,
+      ),
+  },
+  {
+    path: 'termos-de-uso',
+    title: 'Termos de Uso | Kupuaçu',
+    data: { tipo: 'TERMOS' },
+    loadComponent: () =>
+      import('./pages/cadastro/documento-legal.component').then(
+        (component) => component.DocumentoLegalComponent,
+      ),
+  },
+  {
+    path: 'politica-de-privacidade',
+    title: 'Política de Privacidade | Kupuaçu',
+    data: { tipo: 'PRIVACIDADE' },
+    loadComponent: () =>
+      import('./pages/cadastro/documento-legal.component').then(
+        (component) => component.DocumentoLegalComponent,
+      ),
+  },
+  {
     path: 'admin',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -40,6 +74,34 @@ export const appRoutes: Route[] = [
         loadChildren: () =>
           import('./pages/admin/blog/admin-blog.routes').then(
             (module) => module.adminBlogRoutes,
+          ),
+      },
+      {
+        path: 'cadastros',
+        loadComponent: () =>
+          import('./pages/admin/cadastros/cadastros.component').then(
+            (component) => component.CadastrosComponent,
+          ),
+      },
+      {
+        path: 'empresas',
+        loadComponent: () =>
+          import('./pages/admin/cadastros/empresas.component').then(
+            (component) => component.EmpresasComponent,
+          ),
+      },
+      {
+        path: 'empresas/:id',
+        loadComponent: () =>
+          import('./pages/admin/cadastros/empresa.component').then(
+            (component) => component.EmpresaComponent,
+          ),
+      },
+      {
+        path: 'documentos-da-conta',
+        loadComponent: () =>
+          import('./pages/cadastro/documentos-conta.component').then(
+            (component) => component.DocumentosContaComponent,
           ),
       },
       {

@@ -59,11 +59,11 @@ npx nx serve frontend
 
 ## Banco e autenticação
 
-O SQLite é armazenado em `backend/database.sqlite`. Na primeira inicialização,
-o sistema cria o administrador:
-
-- E-mail: `admin@cupuacu.local`
-- Senha: `Admin@123`
+Configure o caminho do SQLite com `DATABASE_PATH`. Para criar a primeira
+conta `admin@cupuacu.local` em uma base nova, defina `ADMIN_INITIAL_PASSWORD`
+antes de iniciar a API. O Dev Container usa a credencial local `Admin@123` se
+`NODE_ENV=development` e a variável estiver ausente. Altere a credencial padrão
+antes de expor uma base que já contenha essa conta.
 
 Configure `JWT_SECRET` e `JWT_REFRESH_SECRET` com valores seguros fora do
 ambiente de desenvolvimento. O Swagger pode ser desabilitado com
@@ -90,6 +90,46 @@ SMTP. Use um remetente autorizado pelo provedor em `CONTACT_FROM` e a caixa que
 deve receber as mensagens em `CONTACT_TO`. A resposta ao e-mail vai para o
 endereço informado no formulário. Use a porta 465 para TLS direto ou a 587 para
 STARTTLS. Reinicie o backend após editar o `.env`.
+
+## Cadastro, convites e documentos legais
+
+O site oferece o autocadastro em `/cadastro` com empresa opcional. Quem ainda
+vai abrir uma empresa pode criar a conta sem CNPJ. Administradores da plataforma
+podem criar contas pendentes ou associar contas existentes em `/admin/cadastros`.
+Em `/admin/empresas`, o papel do vínculo define quem consulta o resumo, edita
+o cadastro ou gerencia convites e membros. O papel global `ADMIN` mantém o acesso
+administrativo a todas as empresas.
+
+Os convites usam o SMTP descrito acima e o remetente `INVITE_FROM`
+(com `CONTACT_FROM` como valor alternativo). Configure `APP_PUBLIC_ORIGIN` com
+a origem HTTPS do frontend. O link expira em 48 horas. Se o envio falhar, o
+vínculo continua pendente e o painel permite reenviar. A nova emissão invalida
+o link anterior. Abra a empresa no painel para conferir o status do vínculo.
+
+A migration `CreateCadastro1785801600000` roda ao iniciar a API. Faça backup
+da base antes da implantação. Ela aceita a tabela `users` existente e mantém
+seus IDs, endereços de e-mail, credenciais e papéis. Caso haja e-mails legados
+que coincidam ao remover espaços externos e ignorar maiúsculas, resolva a
+titularidade desses registros antes de aplicar a migration. CNPJs presentes
+em antigas contas jurídicas ficam reservados no autocadastro, e a administração
+da plataforma pode cadastrar a empresa e definir o vínculo após conferência.
+
+As páginas `/termos-de-uso` e `/politica-de-privacidade` exibem as minutas
+enquanto não houver versões vigentes. Antes de publicar, preencha a razão social,
+o CNPJ, o endereço, os canais de suporte e privacidade e o encarregado quando
+aplicável. Identifique os provedores efetivamente usados, local de armazenamento,
+transferências, cookies, bases legais e prazos de retenção. Em
+`/admin/documentos-da-conta`, o administrador da plataforma pode editar e
+salvar uma minuta privada de cada documento. Após a revisão jurídica, confirme
+a revisão no painel e use **Publicar versão**. A versão salva passa a valer
+imediatamente, e a base preserva o conteúdo das versões publicadas.
+
+O autocadastro e a ativação de novas contas aguardam a publicação das duas
+versões. Contas existentes continuam entrando normalmente. Depois da publicação,
+o painel indica a pendência em **Documentos da conta**, onde cada pessoa pode
+revisar e confirmar as versões vigentes. Novas versões voltam a aparecer como
+pendentes. Os aceites guardam versão, titular, ação, origem e data. Para contas
+com registros legais, a desativação preserva o histórico.
 
 ## Blog
 

@@ -4,6 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { CreateBlog1770000000000 } from './blog/blog.migration';
 import { BlogModule } from './blog/blog.module';
+import { CreateCadastro1785801600000 } from './cadastro/cadastro.migration';
+import { CadastroModule } from './cadastro/cadastro.module';
 import { ContactModule } from './contact/contact.module';
 import { UserModule } from './users/user.module';
 
@@ -19,8 +21,9 @@ import { UserModule } from './users/user.module';
         type: 'sqlite',
         database: configService.get<string>('DATABASE_PATH', 'database.sqlite'),
         autoLoadEntities: true,
-        synchronize: true,
-        migrations: [CreateBlog1770000000000],
+        synchronize: configService.get('NODE_ENV') === 'development',
+        busyTimeout: 5_000,
+        migrations: [CreateBlog1770000000000, CreateCadastro1785801600000],
         migrationsRun: true,
       }),
     }),
@@ -28,6 +31,7 @@ import { UserModule } from './users/user.module';
     AuthModule,
     ContactModule,
     BlogModule,
+    CadastroModule,
   ],
 })
 export class AppModule {}

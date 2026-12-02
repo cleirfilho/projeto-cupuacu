@@ -26,6 +26,7 @@ describe('Blog HTTP e migration SQLite', () => {
     folder = await mkdtemp(join(tmpdir(), 'cupuacu-blog-'));
     process.env.DATABASE_PATH = join(folder, 'test.sqlite');
     process.env.BLOG_MEDIA_PATH = join(folder, 'media');
+    process.env.ADMIN_INITIAL_PASSWORD = 'Admin@123';
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();

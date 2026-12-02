@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import {
   Router,
@@ -6,6 +8,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
+import { CadastroService } from '../../pages/cadastro/cadastro.service';
 import { AdminBlogService } from '../../pages/admin/blog/admin-blog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
@@ -27,6 +30,25 @@ export class AdminLayoutComponent {
   private readonly router = inject(Router);
   private readonly blog = inject(AdminBlogService);
 
+  private readonly cadastro = inject(CadastroService);
+  protected readonly conta = toSignal(
+    this.cadastro.conta().pipe(catchError(() => of(null))),
+  );
+  protected readonly documentosPendentes = toSignal(
+    this.cadastro.mudancaDocumentos$.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.cadastro.documentosDaConta().pipe(
+          map(
+            ({ documentos, pendentes }) =>
+              documentos.every((doc) => doc.publicado) && pendentes.length > 0,
+          ),
+          catchError(() => of(false)),
+        ),
+      ),
+    ),
+  );
+
   protected menuCollapsed = true;
 
   protected toggleMenu(): void {
@@ -38,7 +60,9 @@ export class AdminLayoutComponent {
   }
 
   protected logout(): void {
-    this.blog.closeMediaSession().subscribe({ error: () => undefined });
+    if (this.conta()?.role === 'ADMIN') {
+      this.blog.closeMediaSession().subscribe({ error: () => undefined });
+    }
     this.authService.logout();
     void this.router.navigate(['/login']);
   }

@@ -1,0 +1,78 @@
+<div class="row g-3">
+  <div class="col-7 col-sm-4">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-cep'"
+      [controle]="form().controls.cep"
+      rotulo="CEP"
+      mascara="cep"
+      erro="Informe um CEP com 8 dígitos."
+    />
+  </div>
+  <div class="col-5 col-sm-8 pt-4 d-flex align-items-start">
+    <button
+      type="button"
+      class="btn btn-outline-primary mt-2"
+      [disabled]="buscando()"
+      (click)="buscarCep()"
+    >
+      {{ buscando() ? 'Buscando…' : 'Buscar CEP' }}
+    </button>
+  </div>
+  @if (aviso()) {
+    <div class="col-12 mt-2">
+      <p class="small text-body-secondary mb-0" role="status">{{ aviso() }}</p>
+    </div>
+  }
+  <div class="col-8">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-logradouro'"
+      [controle]="form().controls.logradouro"
+      rotulo="Logradouro"
+    />
+  </div>
+  <div class="col-4">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-numero'"
+      [controle]="form().controls.numero"
+      rotulo="Número"
+    />
+  </div>
+  <div class="col-12 col-sm-6">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-complemento'"
+      [controle]="form().controls.complemento"
+      rotulo="Complemento (opcional)"
+    />
+  </div>
+  <div class="col-12 col-sm-6">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-bairro'"
+      [controle]="form().controls.bairro"
+      rotulo="Bairro"
+    />
+  </div>
+  <div class="col-7 col-sm-8">
+    <app-campo-cadastro
+      [campoId]="prefixo() + '-cidade'"
+      [controle]="form().controls.cidade"
+      rotulo="Cidade"
+    />
+  </div>
+  <div class="col-5 col-sm-4">
+    <label [for]="prefixo() + '-uf'" class="form-label">UF</label>
+    <select
+      [id]="prefixo() + '-uf'"
+      class="form-select"
+      [formControl]="form().controls.uf"
+      [class.is-invalid]="
+        form().controls.uf.invalid && form().controls.uf.touched
+      "
+    >
+      <option value="">Selecione</option>
+      @for (uf of ufs; track uf) {
+        <option [value]="uf">{{ uf }}</option>
+      }
+    </select>
+    <div class="invalid-feedback">Selecione a UF.</div>
+  </div>
+</div>

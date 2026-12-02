@@ -9,6 +9,7 @@ import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { apiOrigin, siteOrigin } from '../blog-server-config';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
+import { CADASTRO_API_ORIGIN } from './pages/cadastro/cadastro.service';
 import { BLOG_API_ORIGIN, BLOG_SITE_ORIGIN } from './site/blog/blog.service';
 
 function requestOrigin() {
@@ -19,6 +20,7 @@ const serverConfig: ApplicationConfig = {
   providers: [
     provideServerRendering(withRoutes(serverRoutes)),
     { provide: BLOG_API_ORIGIN, useValue: apiOrigin },
+    { provide: CADASTRO_API_ORIGIN, useValue: apiOrigin },
     {
       provide: BLOG_SITE_ORIGIN,
       useFactory: () => siteOrigin(requestOrigin()),

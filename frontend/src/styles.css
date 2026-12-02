@@ -43,6 +43,8 @@
   --bs-link-color-rgb: var(--bs-primary-rgb);
   --bs-link-hover-color: #245532;
   --bs-link-hover-color-rgb: 36, 85, 50;
+  --brand-form-bg: #e7efe7;
+  --brand-form-border: #586f60;
 }
 
 [data-bs-theme='dark'] {
@@ -67,6 +69,8 @@
   --bs-link-color-rgb: 166, 215, 177;
   --bs-link-hover-color: #c6ead0;
   --bs-link-hover-color-rgb: 198, 234, 208;
+  --brand-form-bg: #122119;
+  --brand-form-border: #91ad99;
 }
 
 app-admin-blog-layout :is(.form-control, .form-select, .form-check-input),
@@ -74,8 +78,51 @@ app-login .form-control {
   --bs-border-color: var(--bs-secondary-color);
 }
 
-app-admin-blog-layout .table {
+:is(
+  app-cadastro,
+  app-ativar-conta,
+  app-cadastros-painel,
+  app-empresa,
+  app-documentos-conta
+) {
+  & .card {
+    --bs-card-border-color: var(--bs-primary-border-subtle);
+  }
+
+  & :is(.form-label, .form-check-label) {
+    color: var(--bs-emphasis-color);
+  }
+
+  & :is(.form-control, .form-select, .form-check-input):enabled {
+    --bs-border-color: var(--brand-form-border);
+    background-color: var(--brand-form-bg);
+
+    &:focus {
+      box-shadow: none;
+    }
+
+    &:focus:not(.is-invalid) {
+      border-color: var(--bs-link-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-link-color);
+      outline-offset: 2px;
+    }
+  }
+
+  & .form-check-input:enabled:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-link-color);
+  }
+}
+
+:is(app-admin-blog-layout, app-cadastros-painel, app-empresa) .table {
   --bs-table-bg: var(--bs-tertiary-bg);
+}
+
+app-empresas .list-group {
+  --bs-list-group-bg: var(--bs-tertiary-bg);
 }
 
 .brand-surface {

@@ -27,6 +27,7 @@ export class AuthService {
     if (
       !user ||
       !user.ativo ||
+      user.pendenteAtivacao ||
       !(await bcrypt.compare(loginDto.senha, user.senha))
     ) {
       throw new UnauthorizedException('E-mail ou senha inválidos');

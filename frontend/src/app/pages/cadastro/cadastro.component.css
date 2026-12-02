@@ -1,0 +1,13 @@
+.cadastro-page {
+  background:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(var(--bs-secondary-rgb), 0.2),
+      transparent 28rem
+    ),
+    linear-gradient(135deg, var(--bs-body-bg), var(--bs-tertiary-bg));
+}
+
+.cadastro-shell {
+  max-width: 49rem;
+}

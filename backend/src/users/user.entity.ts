@@ -15,7 +15,7 @@ import {
 import { Role } from '../common/enums/role.enum';
 import { TipoPessoa } from '../common/enums/tipo-pessoa.enum';
 
-@Entity({ name: 'users' })
+@Entity({ name: 'users', synchronize: false })
 export class User {
   @ApiProperty({ example: 1 })
   @PrimaryGeneratedColumn()
@@ -68,6 +68,26 @@ export class User {
   @ApiProperty({ default: true })
   @Column({ default: true })
   ativo: boolean;
+
+  @ApiHideProperty()
+  @Column({ default: false, select: false })
+  pendenteAtivacao: boolean;
+
+  @ApiHideProperty()
+  @Column({ type: 'simple-json', nullable: true, select: false })
+  endereco: object | null;
+
+  @ApiHideProperty()
+  @Column({ default: false, select: false })
+  avisosWhatsapp: boolean;
+
+  @ApiHideProperty()
+  @Column({ type: 'varchar', nullable: true, select: false })
+  comoConheceu: string | null;
+
+  @ApiHideProperty()
+  @Column({ type: 'varchar', nullable: true, select: false })
+  detalheComoConheceu: string | null;
 
   @ApiProperty({ enum: Role })
   @Column({ type: 'simple-enum', enum: Role, default: Role.USUARIO })

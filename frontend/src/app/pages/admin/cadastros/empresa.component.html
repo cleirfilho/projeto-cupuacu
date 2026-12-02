@@ -1,0 +1,203 @@
+<a routerLink="/admin/empresas" class="d-inline-block mb-3"
+  >Voltar às empresas</a
+>
+@if (carregando()) {
+  <p role="status">Carregando empresa…</p>
+}
+@if (erro()) {
+  <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+}
+@if (aviso()) {
+  <p
+    class="alert"
+    [class.alert-warning]="falhaEnvio()"
+    [class.alert-success]="!falhaEnvio()"
+    role="status"
+  >
+    {{ aviso() }}
+  </p>
+}
+@if (empresa(); as dados) {
+  <header
+    class="mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"
+  >
+    <h2 class="h3 mb-1 text-break">{{ dados.razaoSocial }}</h2>
+    <p class="text-body-secondary mb-0">
+      CNPJ {{ dados.cnpj }}
+      @if (!dados.ativa) {
+        · Inativa
+      }
+    </p>
+  </header>
+
+  @if (dados.podeAdministrar) {
+    <form
+      class="card bg-body-tertiary shadow-sm p-3 p-md-4 mb-4"
+      (submit)="salvarEmpresa($event, dados)"
+      novalidate
+    >
+      <h3 class="h5 mb-3">Cadastro da empresa</h3>
+      <app-empresa-form
+        prefixo="editar-empresa"
+        [form]="empresaForm"
+        [mostrarCnpj]="false"
+      />
+      @if (conta()?.role === 'ADMIN') {
+        <div class="form-check mt-3">
+          <input
+            type="checkbox"
+            id="empresa-ativa"
+            class="form-check-input"
+            [formControl]="ativa"
+          />
+          <label for="empresa-ativa" class="form-check-label"
+            >Empresa ativa</label
+          >
+        </div>
+      }
+      <div class="mt-3">
+        <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+          Salvar empresa
+        </button>
+      </div>
+    </form>
+
+    <section class="card bg-body-tertiary shadow-sm p-3 p-md-4">
+      <h3 class="h5 mb-3">Membros e vínculos</h3>
+      @if (dados.ativa) {
+        <form
+          class="bg-body border rounded-3 p-3 mb-3"
+          (submit)="convidar($event, dados.id)"
+          novalidate
+        >
+          <h4 class="h6">Convidar por e-mail</h4>
+          <div class="row g-3 align-items-end">
+            <div class="col-md">
+              <app-campo-cadastro
+                campoId="membro-nome"
+                rotulo="Nome completo"
+                [controle]="conviteForm.controls.nome"
+              />
+            </div>
+            <div class="col-md">
+              <app-campo-cadastro
+                campoId="membro-email"
+                rotulo="E-mail de acesso"
+                tipo="email"
+                [controle]="conviteForm.controls.email"
+                erro="Informe um e-mail válido."
+              />
+            </div>
+            <div class="col-md">
+              <label for="papel-convite" class="form-label">Papel</label>
+              <select
+                id="papel-convite"
+                class="form-select"
+                [formControl]="conviteForm.controls.papel"
+              >
+                <option value="MEMBRO">Membro</option>
+                <option value="ADMINISTRADOR">Administrador da empresa</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="enviando()"
+              >
+                Enviar convite
+              </button>
+            </div>
+          </div>
+        </form>
+      }
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Usuário</th>
+              <th scope="col">Papel</th>
+              <th scope="col">Vínculo</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (vinculo of vinculos(); track vinculo.id) {
+              <tr>
+                <td>
+                  {{ vinculo.usuario.nome || vinculo.usuario.email
+                  }}<small class="d-block text-body-secondary">{{
+                    vinculo.usuario.email
+                  }}</small>
+                </td>
+                <td>
+                  @if (podeAlterar(vinculo)) {
+                    <select
+                      class="form-select form-select-sm"
+                      [attr.aria-label]="'Papel de ' + vinculo.usuario.email"
+                      [value]="vinculo.papel"
+                      [disabled]="enviando()"
+                      (change)="alterarPapel(dados.id, vinculo, $event)"
+                    >
+                      <option value="ADMINISTRADOR">Administrador</option>
+                      <option value="MEMBRO">Membro</option>
+                    </select>
+                  } @else {
+                    Administrador
+                  }
+                </td>
+                <td>
+                  {{
+                    vinculo.status === 'ATIVO'
+                      ? 'Ativo'
+                      : vinculo.status === 'PENDENTE'
+                        ? 'Pendente'
+                        : 'Inativo'
+                  }}
+                </td>
+                <td>
+                  @if (podeAlterar(vinculo)) {
+                    <div class="d-flex flex-wrap gap-2">
+                      @if (vinculo.status !== 'INATIVO' || vinculo.ativadoEm) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          [disabled]="enviando()"
+                          (click)="alternarStatus(dados.id, vinculo)"
+                        >
+                          {{
+                            vinculo.status === 'INATIVO'
+                              ? 'Reativar'
+                              : vinculo.status === 'PENDENTE'
+                                ? 'Revogar'
+                                : 'Desativar'
+                          }}
+                        </button>
+                      }
+                      @if (!vinculo.ativadoEm && dados.ativa) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-primary"
+                          [disabled]="enviando()"
+                          (click)="reenviar(dados.id, vinculo.id)"
+                        >
+                          Reenviar convite
+                        </button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">Nenhum vínculo encontrado.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (dados.nomeFantasia) {
+    <p>Nome fantasia · {{ dados.nomeFantasia }}</p>
+  }
+}
