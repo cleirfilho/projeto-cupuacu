@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HotToastService } from '@ngxpert/hot-toast';
@@ -20,14 +20,23 @@ export class LoginComponent {
   private readonly toast = inject(HotToastService);
 
   protected submitted = false;
-  protected loading = false;
+  protected readonly ready = signal(false);
+  protected readonly loading = signal(false);
   protected readonly loginForm = this.formBuilder.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', Validators.required],
     senha: ['', [Validators.required, Validators.minLength(8)]],
   });
 
-  protected onSubmit(): void {
+  constructor() {
+    afterNextRender(() => this.ready.set(true));
+  }
+
+  protected onSubmit(emailDigitado: string, senha: string): void {
+    if (!this.ready() || this.loading()) return;
     this.submitted = true;
+    // Alguns preenchimentos automáticos alteram o input sem emitir input.
+    const email = emailDigitado.trim();
+    this.loginForm.setValue({ email, senha });
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -35,12 +44,11 @@ export class LoginComponent {
       return;
     }
 
-    const { email, senha } = this.loginForm.getRawValue();
-    this.loading = true;
+    this.loading.set(true);
 
     this.authService
       .login(email, senha)
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => void this.router.navigate(['/admin']),
         error: (error: unknown) => {
@@ -68,13 +76,14 @@ export class LoginComponent {
     }
 
     if (email.invalid) {
-      this.toast.error('Informe um e-mail válido.');
+      this.toast.error('Informe seu e-mail.');
     }
   }
 
   private getLoginError(error: unknown): string {
-    if (error instanceof HttpErrorResponse && error.status === 401) {
-      return 'E-mail ou senha inválidos.';
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) return 'E-mail ou senha inválidos.';
+      if (error.status === 400) return 'Confira o e-mail e a senha informados.';
     }
 
     return 'Não foi possível acessar o servidor. Tente novamente em instantes.';

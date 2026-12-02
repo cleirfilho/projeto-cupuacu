@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -80,26 +79,29 @@ export class DocumentosService {
     return this.transacoes.run(async (manager) => {
       const minuta = await this.minuta(manager, tipo);
       this.validarRevisao(minuta, dto.revisao);
-      const existente = await manager.findOneBy(DocumentoLegal, {
-        tipo,
-        versao: dto.versao,
-      });
-      if (existente && existente.id !== minuta?.id) {
-        throw new ConflictException(
-          'Informe uma versão nova para este documento.',
-        );
-      }
       const documento =
         minuta ??
         manager.create(DocumentoLegal, {
           tipo,
+          versao: await this.proximaVersao(manager, tipo),
           publicado: false,
           vigenteDesde: null,
         });
-      documento.versao = dto.versao;
       documento.conteudo = dto.conteudo;
       return this.comRevisao(await manager.save(DocumentoLegal, documento));
     });
+  }
+
+  private async proximaVersao(manager: EntityManager, tipo: TipoDocumento) {
+    const documentos = await manager.find(DocumentoLegal, {
+      where: { tipo },
+      select: { versao: true },
+    });
+    const maiorNumero = documentos.reduce((maior, { versao }) => {
+      const numero = BigInt(/^\d+/.exec(versao)?.[0] ?? '0');
+      return numero > maior ? numero : maior;
+    }, 0n);
+    return `${maiorNumero + 1n}.0`;
   }
 
   publicar(tipo: TipoDocumento, dto: PublicarDocumentoDto) {
@@ -108,11 +110,6 @@ export class DocumentosService {
       if (!minuta)
         throw new ConflictException('Salve uma minuta antes de publicar.');
       this.validarRevisao(minuta, dto.revisao);
-      if (/\[[^\r\n]+?\]/.test(minuta.conteudo)) {
-        throw new BadRequestException(
-          'Preencha os campos entre colchetes antes de publicar.',
-        );
-      }
       minuta.publicado = true;
       minuta.vigenteDesde = new Date();
       return manager.save(DocumentoLegal, minuta);

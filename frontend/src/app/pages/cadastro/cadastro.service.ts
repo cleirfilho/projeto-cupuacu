@@ -234,7 +234,7 @@ export class CadastroService {
 
   salvarMinuta(
     tipo: TipoDocumento,
-    dto: { versao: string; conteudo: string; revisao: string | null },
+    dto: { conteudo: string; revisao: string | null },
   ) {
     return this.http.put<MinutaLegal>(
       this.api + '/admin/documentos-legais/' + tipo,

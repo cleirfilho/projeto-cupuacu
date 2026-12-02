@@ -45,10 +45,7 @@ import { documentosLinks } from './confirmacao-documentos.component';
             }
           </p>
           @if (!documento.publicado) {
-            <p class="alert alert-warning">
-              Minuta para revisão. A publicação depende do preenchimento das
-              informações do operador e da revisão jurídica.
-            </p>
+            <p class="alert alert-warning">Minuta para revisão.</p>
           }
           @for (linha of dados.linhas; track $index) {
             @if (linha.startsWith('## ')) {

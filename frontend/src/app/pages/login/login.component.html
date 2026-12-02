@@ -36,16 +36,23 @@
           <app-theme-picker class="ms-auto" />
         </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <form
+          [formGroup]="loginForm"
+          (ngSubmit)="onSubmit(emailInput.value, senhaInput.value)"
+          novalidate
+        >
           <div class="mb-3">
             <label for="email" class="form-label fw-semibold">E-mail</label>
             <input
+              #emailInput
               id="email"
+              name="email"
               type="email"
               class="form-control form-control-lg"
               formControlName="email"
               placeholder="nome@empresa.com.br"
               autocomplete="email"
+              [readOnly]="!ready()"
               [class.is-invalid]="isInvalid('email')"
               [attr.aria-invalid]="isInvalid('email')"
               [attr.aria-describedby]="
@@ -54,11 +61,7 @@
             />
             @if (isInvalid('email')) {
               <div class="invalid-feedback" id="login-email-error">
-                @if (loginForm.controls.email.hasError('required')) {
-                  Informe seu e-mail.
-                } @else {
-                  Informe um e-mail válido.
-                }
+                Informe seu e-mail.
               </div>
             }
           </div>
@@ -66,12 +69,15 @@
           <div class="mb-4">
             <label for="senha" class="form-label fw-semibold">Senha</label>
             <input
+              #senhaInput
               id="senha"
+              name="senha"
               type="password"
               class="form-control form-control-lg"
               formControlName="senha"
               placeholder="Digite sua senha"
               autocomplete="current-password"
+              [readOnly]="!ready()"
               [class.is-invalid]="isInvalid('senha')"
               [attr.aria-invalid]="isInvalid('senha')"
               [attr.aria-describedby]="
@@ -92,9 +98,9 @@
           <button
             type="submit"
             class="btn btn-primary btn-lg w-100"
-            [disabled]="loading"
+            [disabled]="!ready() || loading()"
           >
-            @if (loading) {
+            @if (loading()) {
               <span
                 class="spinner-border spinner-border-sm me-2"
                 aria-hidden="true"

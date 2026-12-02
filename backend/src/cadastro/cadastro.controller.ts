@@ -83,11 +83,9 @@ export class AdminDocumentosController {
   }
 
   @Put(':tipo')
-  @ApiOperation({ summary: 'Criar ou salvar a minuta privada' })
+  @ApiOperation({ summary: 'Salvar o texto da minuta com versão automática' })
   @ApiOkResponse({ type: MinutaLegalDto })
-  @ApiConflictResponse({
-    description: 'Versão já utilizada ou revisão alterada',
-  })
+  @ApiConflictResponse({ description: 'Revisão da minuta alterada' })
   salvarMinuta(
     @Param('tipo', new ParseEnumPipe(TipoDocumento)) tipo: TipoDocumento,
     @Body() dto: SalvarMinutaDto,

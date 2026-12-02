@@ -429,12 +429,6 @@ export class EditorDocumentoDto {
 }
 
 export class SalvarMinutaDto {
-  @ApiProperty({ example: '1.0', maxLength: 40 })
-  @trim()
-  @Matches(/^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$/)
-  @MaxLength(40)
-  versao: string;
-
   @ApiProperty({ maxLength: 20000 })
   @trim()
   @IsString()

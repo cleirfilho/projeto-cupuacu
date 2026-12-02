@@ -319,9 +319,9 @@ describe('Cadastro, empresas e documentos HTTP', () => {
     ).toBe(true);
   });
 
-  it('cria uma conta com os aceites e permite o login sem cadastrar uma empresa', async () => {
+  it('permite o login sem empresa com e-mail acentuado, espaços e maiúsculas', async () => {
     const empresasAntes = await db.manager.count(Empresa);
-    const email = 'sem-empresa@example.test';
+    const email = 'usuário-sem-empresa@example.test';
     const dados = novoCadastro(undefined, email);
     dados.responsavel.cpf = '123.456.789-09';
 
@@ -340,7 +340,12 @@ describe('Cadastro, empresas e documentos HTTP', () => {
         origem: OrigemAceite.AUTOCADASTRO,
       }),
     ).toBe(2);
-    const token = await login(email);
+    const token = await login('  USUÁRIO-SEM-EMPRESA@EXAMPLE.TEST\u00a0');
+    const conta = await server
+      .get('/api/conta')
+      .auth(token, { type: 'bearer' })
+      .expect(200);
+    expect(conta.body).toMatchObject({ id: usuarioId, role: Role.USUARIO });
     const empresas = await server
       .get('/api/empresas')
       .auth(token, { type: 'bearer' })
@@ -673,7 +678,7 @@ describe('Cadastro, empresas e documentos HTTP', () => {
     await server
       .put(rota)
       .auth(responsavel, auth)
-      .send({ versao: '3.0', conteudo: 'Texto da minuta', revisao: null })
+      .send({ conteudo: 'Texto da minuta', revisao: null })
       .expect(403);
     await server
       .post(rota + '/publicar')
@@ -682,7 +687,7 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       .expect(403);
   });
 
-  it('mantém a minuta privada, exige revisão e conserva a versão publicada anterior', async () => {
+  it('publica o texto com colchetes e conserva as versões anteriores', async () => {
     const rota = '/api/admin/documentos-legais/PRIVACIDADE';
     const rotaPublica = '/api/documentos-legais/PRIVACIDADE';
     const auth = { type: 'bearer' as const };
@@ -692,7 +697,6 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       conteudo: string;
     };
     const dados = {
-      versao: '3.0',
       conteudo: '## Controlador\n[RAZÃO SOCIAL]',
       revisao: null,
     };
@@ -705,30 +709,30 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       .put(rota)
       .auth(admin, auth)
       .send({ ...dados, versao: anterior.versao })
-      .expect(409);
+      .expect(400);
     const salvar = await server
       .put(rota)
       .auth(admin, auth)
       .send(dados)
       .expect(200);
-    const minuta = salvar.body as { id: number; revisao: string };
+    const minuta = salvar.body as {
+      id: number;
+      revisao: string;
+      versao: string;
+    };
+    expect(minuta.versao).toBe('2.0');
     const visivel = await server.get(rotaPublica).expect(200);
     expect(visivel.body).toMatchObject(anterior);
-    await server.get(rotaPublica + '?versao=3.0').expect(404);
-    await server
-      .post(rota + '/publicar')
-      .auth(admin, auth)
-      .send({ revisao: minuta.revisao, revisado: true })
-      .expect(400);
-
-    const texto = '## Controlador\nOperador fictício para este teste.';
+    await server.get(rotaPublica + '?versao=' + minuta.versao).expect(404);
+    const texto = '## Controlador\nOperador [RAZÃO SOCIAL] para este teste.';
     const alterada = (
       await server
         .put(rota)
         .auth(admin, auth)
         .send({ ...dados, conteudo: texto, revisao: minuta.revisao })
         .expect(200)
-    ).body as { revisao: string };
+    ).body as { id: number; revisao: string; versao: string };
+    expect(alterada).toMatchObject({ id: minuta.id, versao: minuta.versao });
     await server
       .put(rota)
       .auth(admin, auth)
@@ -753,7 +757,7 @@ describe('Cadastro, empresas e documentos HTTP', () => {
     const publicada = await server.get(rotaPublica).expect(200);
     expect(publicada.body).toMatchObject({
       id: minuta.id,
-      versao: '3.0',
+      versao: minuta.versao,
       conteudo: texto,
       publicado: true,
     });
@@ -766,5 +770,11 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       referencia: { id: minuta.id },
       minuta: null,
     });
+    const proxima = await server
+      .put(rota)
+      .auth(admin, auth)
+      .send({ conteudo: 'Texto para a próxima publicação.', revisao: null })
+      .expect(200);
+    expect(proxima.body).toMatchObject({ versao: '3.0', publicado: false });
   });
 });

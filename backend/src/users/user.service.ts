@@ -77,7 +77,9 @@ export class UserService implements OnApplicationBootstrap {
     return this.userRepository
       .createQueryBuilder('user')
       .addSelect(['user.senha', 'user.pendenteAtivacao'])
-      .where('LOWER(TRIM(user.email)) = LOWER(:email)', { email: email.trim() })
+      .where('LOWER(TRIM(user.email)) = :email', {
+        email: email.trim().toLowerCase(),
+      })
       .getOne();
   }
 

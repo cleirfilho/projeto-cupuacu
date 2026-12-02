@@ -16,7 +16,7 @@
           [queryParams]="{ versao: dados.referencia.versao }"
           target="_blank"
           rel="noopener"
-          >Versão {{ dados.referencia.versao }}</a
+          >Ver texto publicado</a
         >
       } @else {
         A página pública exibe a minuta inicial.
@@ -25,23 +25,6 @@
 
     <form (submit)="salvar($event)" novalidate>
       <fieldset [disabled]="ocupado()">
-        <div class="mb-3 col-sm-6 col-lg-4">
-          <label class="form-label" [for]="tipo() + '-versao'"
-            >Versão da minuta</label
-          >
-          <input
-            class="form-control"
-            [id]="tipo() + '-versao'"
-            type="text"
-            [formControl]="form.controls.versao"
-            [class.is-invalid]="
-              form.controls.versao.touched && form.controls.versao.invalid
-            "
-            placeholder="Ex.: 1.0"
-            maxlength="40"
-            required
-          />
-        </div>
         <label class="form-label" [for]="tipo() + '-conteudo'"
           >Texto do documento</label
         >
@@ -51,14 +34,15 @@
           rows="14"
           maxlength="20000"
           [attr.aria-describedby]="tipo() + '-ajuda'"
-          [formControl]="form.controls.conteudo"
+          [formControl]="conteudo"
+          [class.is-invalid]="conteudo.touched && conteudo.invalid"
           required
         ></textarea>
         <p class="form-text mb-3" [id]="tipo() + '-ajuda'">
           Use <code>##</code> no início de uma linha para criar um subtítulo.
         </p>
 
-        @if (dados.minuta && !form.dirty) {
+        @if (dados.minuta && !conteudo.dirty) {
           <div class="form-check mb-3">
             <input
               class="form-check-input"
@@ -80,9 +64,9 @@
             type="button"
             class="btn btn-primary"
             (click)="publicar()"
-            [disabled]="!dados.minuta || form.dirty || !revisado.value"
+            [disabled]="!dados.minuta || conteudo.dirty || !revisado.value"
           >
-            Publicar versão
+            Publicar
           </button>
         </div>
       </fieldset>
