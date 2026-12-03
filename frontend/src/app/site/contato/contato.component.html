@@ -53,96 +53,33 @@
         </address>
       </div>
       <div class="col-lg-7">
-        <form
-          class="card bg-body-tertiary rounded-4 border-0 shadow-sm"
-          [formGroup]="form"
-          (ngSubmit)="submit()"
-          novalidate
+        <div
+          class="whatsapp-card d-flex h-100 flex-column align-items-center justify-content-center rounded-4 px-3 py-5 px-sm-5 text-center text-white"
         >
-          <div class="card-body p-4 p-md-5">
-            <fieldset class="row g-3" [disabled]="sending()">
-              <div class="col-md-6">
-                <label for="nome" class="form-label fw-semibold">Nome</label
-                ><input
-                  id="nome"
-                  class="form-control"
-                  formControlName="nome"
-                  maxlength="120"
-                  [class.is-invalid]="invalid('nome')"
-                  [attr.aria-invalid]="invalid('nome')"
-                  [attr.aria-describedby]="
-                    invalid('nome') ? 'contato-nome-error' : null
-                  "
-                />
-                <div class="invalid-feedback" id="contato-nome-error">
-                  Informe seu nome.
-                </div>
-              </div>
-              <div class="col-md-6">
-                <label for="email-contato" class="form-label fw-semibold"
-                  >Email</label
-                ><input
-                  id="email-contato"
-                  type="email"
-                  class="form-control"
-                  formControlName="email"
-                  maxlength="254"
-                  [class.is-invalid]="invalid('email')"
-                  [attr.aria-invalid]="invalid('email')"
-                  [attr.aria-describedby]="
-                    invalid('email') ? 'contato-email-error' : null
-                  "
-                />
-                <div class="invalid-feedback" id="contato-email-error">
-                  Informe um email válido.
-                </div>
-              </div>
-              <div class="col-12">
-                <label for="telefone" class="form-label fw-semibold"
-                  >Telefone</label
-                ><input
-                  id="telefone"
-                  type="tel"
-                  class="form-control"
-                  formControlName="telefone"
-                  maxlength="40"
-                  [class.is-invalid]="invalid('telefone')"
-                  [attr.aria-invalid]="invalid('telefone')"
-                  [attr.aria-describedby]="
-                    invalid('telefone') ? 'contato-telefone-error' : null
-                  "
-                />
-                <div class="invalid-feedback" id="contato-telefone-error">
-                  Informe seu telefone.
-                </div>
-              </div>
-              <div class="col-12">
-                <label for="mensagem" class="form-label fw-semibold"
-                  >Mensagem</label
-                ><textarea
-                  id="mensagem"
-                  class="form-control"
-                  rows="5"
-                  formControlName="mensagem"
-                  maxlength="5000"
-                  [class.is-invalid]="invalid('mensagem')"
-                  [attr.aria-invalid]="invalid('mensagem')"
-                  [attr.aria-describedby]="
-                    invalid('mensagem') ? 'contato-mensagem-error' : null
-                  "
-                ></textarea>
-                <div class="invalid-feedback" id="contato-mensagem-error">
-                  Escreva uma mensagem com pelo menos 10 caracteres.
-                </div>
-              </div>
-              <div class="col-12">
-                <button type="submit" class="btn btn-primary btn-lg">
-                  {{ sending() ? 'Enviando…' : 'Enviar Mensagem' }}
-                </button>
-              </div>
-            </fieldset>
-          </div>
-        </form>
+          <i
+            class="whatsapp-icon bi bi-whatsapp d-inline-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 fs-1"
+            aria-hidden="true"
+          ></i>
+          <h3 class="section-title my-4 text-white">
+            Fale com um contador agora.
+          </h3>
+          <p class="fs-5 mb-4">
+            Tire suas dúvidas pelo WhatsApp. Nossa equipe atende você sem robôs.
+          </p>
+          <a
+            class="whatsapp-link btn btn-light btn-lg d-inline-flex align-items-center justify-content-center gap-2 rounded-4 px-3 px-sm-4 py-3 fw-bold"
+            [href]="whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="bi bi-whatsapp fs-4" aria-hidden="true"></i>
+            <span
+              >Conversar pelo WhatsApp<span class="visually-hidden">
+                (abre em nova aba)</span
+              ></span
+            >
+          </a>
+        </div>
       </div>
     </div>
   </div>

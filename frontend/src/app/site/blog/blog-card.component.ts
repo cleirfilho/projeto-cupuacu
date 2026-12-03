@@ -13,5 +13,4 @@ import { BlogCard } from './blog.types';
 export class BlogCardComponent {
   readonly post = input.required<BlogCard>();
   readonly featured = input(false);
-  readonly home = input(false);
 }

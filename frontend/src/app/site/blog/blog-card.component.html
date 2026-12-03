@@ -1,10 +1,5 @@
 <article
-  class="h-100"
-  [class.card]="!home()"
-  [class.bg-body-tertiary]="!home()"
-  [class.overflow-hidden]="!home()"
-  [class.shadow-sm]="!home()"
-  [class.home-card]="home()"
+  class="card h-100 bg-body-tertiary overflow-hidden shadow-sm"
   [class.featured-card]="featured()"
   [class.flex-md-row]="featured()"
 >
@@ -24,7 +19,7 @@
       />
     </a>
   }
-  <div class="card-body" [class.p-4]="!home()" [class.p-0]="home()">
+  <div class="card-body p-4">
     <p class="small text-body-secondary mb-2">
       <span class="section-kicker">{{ post().category.name }}</span>
       @if (post().publishedAt; as date) {

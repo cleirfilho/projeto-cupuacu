@@ -22,9 +22,3 @@
     font-size: clamp(1.4rem, 3vw, 2rem);
   }
 }
-
-.home-card .cover {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--bs-border-radius-lg);
-  margin-bottom: 1rem;
-}

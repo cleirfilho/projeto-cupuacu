@@ -33,7 +33,7 @@ import { BlogCard } from './blog.types';
           <div class="row g-3 g-lg-4">
             @for (post of posts(); track post.id) {
               <div class="col-sm-6 col-lg-4">
-                <app-blog-card [post]="post" [home]="true" />
+                <app-blog-card [post]="post" />
               </div>
             }
           </div>
