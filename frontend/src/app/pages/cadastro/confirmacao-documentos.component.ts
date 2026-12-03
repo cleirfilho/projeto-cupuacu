@@ -77,7 +77,7 @@ export function confirmacao(
             </p>
           }
         }
-        @if (publicados()) {
+        @if (publicados() && !somenteConsulta()) {
           <div class="form-check mt-3">
             <input
               class="form-check-input"
@@ -115,6 +115,7 @@ export function confirmacao(
   `,
 })
 export class ConfirmacaoDocumentosComponent {
+  readonly somenteConsulta = input(false);
   readonly form = input.required<ReturnType<typeof documentosForm>>();
   readonly documentos = input.required<DocumentoLegal[]>();
   protected readonly tipos = ['TERMOS', 'PRIVACIDADE'] as const;

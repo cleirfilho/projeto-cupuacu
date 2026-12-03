@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
-import { catchError, finalize, map, of } from 'rxjs';
+import { finalize } from 'rxjs';
 import {
   CadastroService,
   DocumentoLegal,
@@ -14,45 +14,30 @@ import {
   documentosForm,
   publicacaoCompleta,
 } from './confirmacao-documentos.component';
-import { EditorDocumentoComponent } from './editor-documento.component';
 
 @Component({
   selector: 'app-documentos-conta',
-  imports: [ConfirmacaoDocumentosComponent, EditorDocumentoComponent],
+  imports: [ConfirmacaoDocumentosComponent],
   template: `
     <header
       class="mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"
     >
-      <h2 class="h3 mb-0">Documentos da conta</h2>
+      <h2 class="h3 mb-0">Termos de Uso e Política de Privacidade</h2>
     </header>
-    @if (admin()) {
-      <section
-        class="card bg-body-tertiary shadow-sm p-3 p-md-4 mb-4"
-        aria-labelledby="gerenciar-documentos"
-      >
-        <h3 class="h5 mb-3" id="gerenciar-documentos">
-          Gerenciar documentos legais
-        </h3>
-        <div class="d-grid gap-3">
-          <app-editor-documento tipo="TERMOS" />
-          <app-editor-documento tipo="PRIVACIDADE" />
-        </div>
-      </section>
-    }
     @if (carregando()) {
       <p role="status" class="text-body-secondary">Carregando documentos…</p>
-    } @else if (publicados(documentos()) && !pendentes().length) {
-      <p class="alert alert-success" role="status">
-        Sua conta já confirmou as versões vigentes.
-      </p>
     } @else if (documentos().length) {
       <form
         class="card bg-body-tertiary shadow-sm p-3 p-md-4"
         (submit)="confirmar($event)"
         novalidate
       >
-        <app-confirmacao-documentos [form]="form" [documentos]="documentos()" />
-        @if (publicados(documentos())) {
+        <app-confirmacao-documentos
+          [form]="form"
+          [documentos]="documentos()"
+          [somenteConsulta]="publicados(documentos()) && !pendentes().length"
+        />
+        @if (publicados(documentos()) && pendentes().length) {
           <div class="mt-3">
             <button
               type="submit"
@@ -62,6 +47,10 @@ import { EditorDocumentoComponent } from './editor-documento.component';
               Confirmar documentos
             </button>
           </div>
+        } @else if (publicados(documentos())) {
+          <p class="alert alert-success mt-3 mb-0" role="status">
+            Você já confirmou as versões vigentes dos documentos do site.
+          </p>
         }
       </form>
     } @else {
@@ -81,12 +70,6 @@ import { EditorDocumentoComponent } from './editor-documento.component';
 export class DocumentosContaComponent {
   private readonly api = inject(CadastroService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly admin = toSignal(
-    this.api.conta().pipe(
-      map(({ role }) => role === 'ADMIN'),
-      catchError(() => of(false)),
-    ),
-  );
   protected readonly form = documentosForm(inject(FormBuilder));
   protected readonly documentos = signal<DocumentoLegal[]>([]);
   protected readonly pendentes = signal<number[]>([]);
@@ -126,7 +109,7 @@ export class DocumentosContaComponent {
     event.preventDefault();
     this.form.markAllAsTouched();
     const confirmacaoAtual = confirmacao(this.documentos(), this.form);
-    if (!confirmacaoAtual || this.enviando()) return;
+    if (!confirmacaoAtual || !this.pendentes().length || this.enviando()) return;
     this.enviando.set(true);
     this.erro.set('');
     this.api

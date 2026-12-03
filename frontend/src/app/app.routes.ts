@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-import { tabelaComercialGuard } from './pages/admin/tabela-comercial/tabela-comercial.guard';
+import { adminRoleGuard } from './pages/admin/admin-role.guard';
 
 export const appRoutes: Route[] = [
   {
@@ -102,6 +102,21 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'documentos-da-conta',
+        pathMatch: 'full',
+        redirectTo: 'documentos-legais',
+      },
+      {
+        path: 'documentos-legais',
+        title: 'Termos de Uso e Política de Privacidade',
+        canActivate: [adminRoleGuard],
+        loadComponent: () =>
+          import('./pages/cadastro/documentos-legais.component').then(
+            (component) => component.DocumentosLegaisComponent,
+          ),
+      },
+      {
+        path: 'confirmar-documentos',
+        title: 'Termos de Uso e Política de Privacidade',
         loadComponent: () =>
           import('./pages/cadastro/documentos-conta.component').then(
             (component) => component.DocumentosContaComponent,
@@ -110,7 +125,7 @@ export const appRoutes: Route[] = [
       {
         path: 'tabela-comercial',
         title: 'Tabela comercial | Kupuaçu',
-        canActivate: [tabelaComercialGuard],
+        canActivate: [adminRoleGuard],
         loadComponent: () =>
           import(
             './pages/admin/tabela-comercial/tabela-comercial.component'

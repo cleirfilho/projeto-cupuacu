@@ -101,15 +101,30 @@
         >
           <i class="bi bi-calculator me-2" aria-hidden="true"></i>Simulador
         </a>
+        @if (conta()?.role === 'ADMIN') {
+          <a
+            routerLink="/admin/documentos-legais"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            class="nav-link"
+            (click)="closeMenu()"
+          >
+            <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i
+            >Termos de Uso e Política de Privacidade
+          </a>
+        }
         <a
-          routerLink="/admin/documentos-da-conta"
+          routerLink="/admin/confirmar-documentos"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
           class="nav-link"
           (click)="closeMenu()"
         >
           <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i
-          >Documentos da conta
+          >Termos de Uso e Política de Privacidade
+          @if (conta()?.role === 'ADMIN') {
+            <span class="badge text-bg-secondary ms-1">Aceite</span>
+          }
           @if (documentosPendentes()) {
             <span class="badge text-bg-warning ms-1">Pendente</span>
           }

@@ -119,7 +119,7 @@ enquanto não houver versões vigentes. Para completar o texto, preencha a razã
 social, o CNPJ, o endereço, os canais de suporte e privacidade e o encarregado quando
 aplicável. Identifique os provedores efetivamente usados, local de armazenamento,
 transferências, cookies, bases legais e prazos de retenção. Em
-`/admin/documentos-da-conta`, o administrador da plataforma pode editar e
+`/admin/documentos-legais`, o administrador da plataforma pode editar e
 salvar uma minuta privada de cada documento. O sistema atribui a versão
 automaticamente. Após a revisão jurídica, confirme a revisão no painel e use
 **Publicar**. O texto salvo passa a valer imediatamente, inclusive os marcadores
@@ -127,7 +127,7 @@ entre colchetes. A base preserva o conteúdo das versões publicadas.
 
 O autocadastro e a ativação de novas contas aguardam a publicação das duas
 versões. Contas existentes continuam entrando normalmente. Depois da publicação,
-o painel indica a pendência em **Documentos da conta**, onde cada pessoa pode
+o painel indica a pendência em **Termos de Uso e Política de Privacidade**, onde cada pessoa pode
 revisar e confirmar as versões vigentes. Novas versões voltam a aparecer como
 pendentes. Os aceites guardam versão, titular, ação, origem e data. Para contas
 com registros legais, a desativação preserva o histórico.
