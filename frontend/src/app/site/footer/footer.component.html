@@ -11,13 +11,13 @@
         <nav class="d-flex flex-wrap gap-3" aria-label="Links do rodapé">
           <a
             class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
-            href="/#sobre"
-            >Sobre</a
+            href="/#servicos"
+            >Serviços</a
           >
           <a
             class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
-            href="/#servicos"
-            >Serviços</a
+            href="/#sobre"
+            >Sobre</a
           >
           <a
             class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
@@ -55,6 +55,12 @@
     <hr class="my-4" />
     <div class="d-flex flex-wrap justify-content-between gap-3 small">
       <p class="mb-0">© 2026 Kupuassu</p>
+      <a
+        class="link-body-emphasis"
+        [attr.href]="router.url.split('#')[0] + '#topo'"
+      >
+        <i class="bi bi-arrow-up me-1" aria-hidden="true"></i>Voltar ao topo
+      </a>
       <nav aria-label="Documentos legais" class="d-flex flex-wrap gap-3">
         <a routerLink="/termos-de-uso" class="link-body-emphasis"
           >Termos de Uso</a

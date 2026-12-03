@@ -9,6 +9,7 @@
       <a
         class="navbar-brand me-auto d-flex align-items-center gap-2"
         href="/#inicio"
+        aria-label="Kupuassu, página inicial"
         (click)="closeMenu()"
       >
         <app-brand-logo alt="" />
@@ -38,16 +39,16 @@
       >
         <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
           <li class="nav-item">
-            <a class="nav-link fw-semibold" href="/#sobre" (click)="closeMenu()"
-              >Sobre</a
-            >
-          </li>
-          <li class="nav-item">
             <a
               class="nav-link fw-semibold"
               href="/#servicos"
               (click)="closeMenu()"
               >Serviços</a
+            >
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="/#sobre" (click)="closeMenu()"
+              >Sobre</a
             >
           </li>
           <li class="nav-item">

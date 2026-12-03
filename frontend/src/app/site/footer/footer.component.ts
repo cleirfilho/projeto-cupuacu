@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 
 @Component({
@@ -7,4 +7,6 @@ import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
   imports: [BrandLogoComponent, RouterLink],
   templateUrl: './footer.component.html',
 })
-export class FooterComponent {}
+export class FooterComponent {
+  protected readonly router = inject(Router);
+}
