@@ -1,0 +1,234 @@
+<section class="simulador mx-auto" aria-labelledby="simulador-titulo">
+  <div class="text-center mb-4 mb-lg-5">
+    <h2 id="simulador-titulo" class="section-title mb-3">
+      Simule sua <span class="text-primary-emphasis">mensalidade</span>
+    </h2>
+    <p class="text-body-secondary mb-0">
+      Compare as mensalidades estimadas para o perfil da sua empresa.
+    </p>
+  </div>
+
+  <div class="row g-3 g-lg-4">
+    <div class="col-md-6">
+      <div class="card rounded-4 bg-body-tertiary p-3 p-lg-4 d-grid gap-3">
+        <fieldset>
+          <legend class="h6 fw-semibold">Regime tributário</legend>
+          <div class="d-flex flex-wrap gap-2">
+            @for (opcao of regimes; track opcao.id; let i = $index) {
+              <input
+                type="radio"
+                class="btn-check"
+                name="simulador-regime"
+                [id]="'simulador-regime-' + i"
+                [checked]="regime() === opcao.id"
+                (change)="alterar(regime, opcao.id)"
+              />
+              <label
+                class="btn btn-outline-primary flex-fill"
+                [for]="'simulador-regime-' + i"
+              >
+                {{ opcao.nome }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        @for (contador of contadores; track contador.nome) {
+          <fieldset>
+            <legend class="h6 fw-semibold">{{ contador.nome }}</legend>
+            <div class="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [attr.aria-label]="'Diminuir a quantidade de ' + contador.nome"
+                [disabled]="contador.quantidade() === contador.minimo"
+                (click)="
+                  alterar(contador.quantidade, contador.quantidade() - 1)
+                "
+              >
+                −
+              </button>
+              <output class="fw-semibold text-center px-2">{{
+                contador.quantidade()
+              }}</output>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [attr.aria-label]="'Aumentar a quantidade de ' + contador.nome"
+                [disabled]="contador.quantidade() === limitePessoas"
+                (click)="
+                  alterar(contador.quantidade, contador.quantidade() + 1)
+                "
+              >
+                +
+              </button>
+            </div>
+          </fieldset>
+        }
+
+        <div>
+          <label for="simulador-documentos" class="form-label fw-semibold"
+            >Documentos fiscais por mês</label
+          >
+          <select
+            id="simulador-documentos"
+            class="form-select"
+            [ngModel]="documentos()"
+            (ngModelChange)="alterar(documentos, $event)"
+          >
+            @for (faixa of faixasDocumentos; track faixa; let i = $index) {
+              <option [ngValue]="i">{{ faixa }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="simulador-faturamento" class="form-label fw-semibold"
+            >Faturamento mensal</label
+          >
+          <select
+            id="simulador-faturamento"
+            class="form-select"
+            [ngModel]="faturamento()"
+            (ngModelChange)="alterar(faturamento, $event)"
+          >
+            @for (faixa of faixasFaturamento; track faixa; let i = $index) {
+              <option [ngValue]="i">{{ faixa }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label
+            for="simulador-mensalidade-atual"
+            class="form-label fw-semibold"
+          >
+            Quanto você paga hoje?
+            <span class="small fw-normal text-body-secondary">(opcional)</span>
+          </label>
+          <div
+            class="input-group"
+            [class.has-validation]="mensalidadeInvalida()"
+          >
+            <span class="input-group-text" aria-hidden="true">R$</span>
+            <input
+              id="simulador-mensalidade-atual"
+              class="form-control"
+              type="text"
+              inputmode="decimal"
+              placeholder="400,00"
+              [ngModel]="mensalidadeAtual()"
+              (ngModelChange)="alterar(mensalidadeAtual, $event)"
+              [class.is-invalid]="mensalidadeInvalida()"
+              [attr.aria-invalid]="mensalidadeInvalida()"
+              [attr.aria-describedby]="
+                mensalidadeInvalida() ? 'simulador-erro-valor' : null
+              "
+            />
+            @if (mensalidadeInvalida()) {
+              <div id="simulador-erro-valor" class="invalid-feedback">
+                Informe um valor em reais entre 0,00 e 1.000.000,00.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      @let atual = estado();
+      <fieldset class="d-grid gap-3">
+        <legend class="visually-hidden">Escolha um plano para comparar</legend>
+        @for (plano of planos; track plano.id; let i = $index) {
+          <div
+            class="card rounded-4 bg-body-tertiary p-3 p-lg-4 border-2"
+            [class.plano-selecionado]="planoSelecionado() === plano"
+          >
+            <div class="form-check mb-2">
+              <input
+                type="radio"
+                class="form-check-input"
+                name="simulador-plano"
+                [id]="'simulador-plano-' + i"
+                [checked]="planoSelecionado() === plano"
+                (change)="alterar(planoSelecionado, plano)"
+              />
+              <label
+                class="form-check-label stretched-link fw-semibold"
+                [for]="'simulador-plano-' + i"
+              >
+                {{ plano.nome }}
+              </label>
+            </div>
+            <p class="mb-3">
+              <strong class="fs-3 text-body-emphasis">
+                {{
+                  atual.tipo === 'pronto'
+                    ? formatarReais(atual.resultado[plano.id])
+                    : '—'
+                }}
+              </strong>
+              <span class="text-body-secondary small"> / mês</span>
+            </p>
+            <ul class="list-unstyled small d-grid gap-1 mb-0">
+              @for (item of plano.itens; track item) {
+                <li>
+                  <i
+                    class="bi bi-check2 text-primary-emphasis me-1"
+                    aria-hidden="true"
+                  ></i>
+                  {{ item }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </fieldset>
+
+      <div class="small text-body-secondary mt-3" role="status">
+        @if (atual.tipo === 'calculando') {
+          Calculando mensalidades…
+        } @else if (atual.tipo === 'erro') {
+          {{ atual.mensagem }}
+        } @else {
+          <span class="visually-hidden">
+            {{ planoSelecionado().nome }},
+            {{ formatarReais(atual.resultado[planoSelecionado().id]) }} por mês.
+          </span>
+          @let valor = atual.resultado.diferenca;
+          @if (valor !== null) {
+            <p class="mb-0">
+              @if (valor > 0) {
+                Economia estimada de
+                <strong>{{ formatarReais(valor) }}</strong> por mês.
+              } @else if (valor < 0) {
+                Acréscimo estimado de
+                <strong>{{ formatarReais(-valor) }}</strong> por mês.
+              } @else {
+                Mesmo valor da sua mensalidade atual.
+              }
+            </p>
+          }
+        }
+      </div>
+      @if (atual.tipo === 'erro') {
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm mt-2"
+          (click)="recalcular()"
+        >
+          Tentar novamente
+        </button>
+      }
+
+      <a
+        class="btn btn-primary w-100 mt-3"
+        [href]="whatsappUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>
+        Falar com especialista
+        <span class="visually-hidden">pelo WhatsApp (abre em nova aba)</span>
+      </a>
+    </div>
+  </div>
+</section>

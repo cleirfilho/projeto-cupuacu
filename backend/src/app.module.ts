@@ -7,6 +7,8 @@ import { BlogModule } from './blog/blog.module';
 import { CreateCadastro1785801600000 } from './cadastro/cadastro.migration';
 import { CadastroModule } from './cadastro/cadastro.module';
 import { ContactModule } from './contact/contact.module';
+import { MensalidadesModule } from './mensalidades/mensalidades.module';
+import { CreateTabelaComercial1796299200000 } from './mensalidades/tabela-comercial.migration';
 import { UserModule } from './users/user.module';
 
 @Module({
@@ -23,7 +25,11 @@ import { UserModule } from './users/user.module';
         autoLoadEntities: true,
         synchronize: configService.get('NODE_ENV') === 'development',
         busyTimeout: 5_000,
-        migrations: [CreateBlog1770000000000, CreateCadastro1785801600000],
+        migrations: [
+          CreateBlog1770000000000,
+          CreateCadastro1785801600000,
+          CreateTabelaComercial1796299200000,
+        ],
         migrationsRun: true,
       }),
     }),
@@ -32,6 +38,7 @@ import { UserModule } from './users/user.module';
     ContactModule,
     BlogModule,
     CadastroModule,
+    MensalidadesModule,
   ],
 })
 export class AppModule {}

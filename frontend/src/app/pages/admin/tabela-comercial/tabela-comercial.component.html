@@ -1,0 +1,74 @@
+<section aria-labelledby="tabela-comercial-titulo">
+  <h2 id="tabela-comercial-titulo" class="h3 fw-bold">Tabela comercial</h2>
+  <p class="text-body-secondary mb-4">
+    Os valores em reais são aplicados ao simulador do site e da Área do Cliente
+    assim que a tabela for salva. Use zero para faixas sem adicional. Cada valor
+    pode chegar a R$ 1.000.000,00.
+  </p>
+
+  @if (erro()) {
+    <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+  }
+  @if (sucesso()) {
+    <p class="alert alert-success" role="status">{{ sucesso() }}</p>
+  }
+
+  @if (grupos(); as modelo) {
+    <form
+      ngNativeValidate
+      #formulario="ngForm"
+      class="d-grid gap-3"
+      (ngSubmit)="salvar(modelo)"
+    >
+      <fieldset [disabled]="salvando()" class="d-grid gap-3">
+        <legend class="visually-hidden">Valores da tabela comercial</legend>
+        @for (grupo of modelo; track grupo.titulo; let i = $index) {
+          <fieldset class="border rounded-4 bg-body-tertiary p-3 p-md-4">
+            <legend class="h5 fw-semibold mb-3">{{ grupo.titulo }}</legend>
+            <div class="row g-3">
+              @for (campo of grupo.campos; track campo.rotulo; let j = $index) {
+                @let id = 'tabela-valor-' + i + '-' + j;
+                <div class="col-sm-6 col-xl-4">
+                  <label class="form-label" [for]="id">{{
+                    campo.rotulo
+                  }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text" aria-hidden="true">R$</span>
+                    <input
+                      type="number"
+                      class="form-control"
+                      lang="pt-BR"
+                      inputmode="decimal"
+                      min="0"
+                      [max]="limiteReais"
+                      step="0.01"
+                      required
+                      [id]="id"
+                      [name]="id"
+                      [(ngModel)]="campo.valor"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          </fieldset>
+        }
+        <div>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="formulario.invalid || salvando()"
+          >
+            {{ salvando() ? 'Salvando…' : 'Salvar tabela comercial' }}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  } @else if (erro()) {
+    <button type="button" class="btn btn-outline-primary" (click)="carregar()">
+      Tentar novamente
+    </button>
+  } @else {
+    <p role="status">Carregando tabela comercial…</p>
+  }
+</section>

@@ -1,5 +1,6 @@
 import { Route } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { tabelaComercialGuard } from './pages/admin/tabela-comercial/tabela-comercial.guard';
 
 export const appRoutes: Route[] = [
   {
@@ -103,6 +104,23 @@ export const appRoutes: Route[] = [
           import('./pages/cadastro/documentos-conta.component').then(
             (component) => component.DocumentosContaComponent,
           ),
+      },
+      {
+        path: 'tabela-comercial',
+        title: 'Tabela comercial | Kupuaçu',
+        canActivate: [tabelaComercialGuard],
+        loadComponent: () =>
+          import(
+            './pages/admin/tabela-comercial/tabela-comercial.component'
+          ).then((component) => component.TabelaComercialComponent),
+      },
+      {
+        path: 'simulador',
+        title: 'Simulador de mensalidades | Kupuaçu',
+        loadComponent: () =>
+          import(
+            './features/simulador-mensalidade/simulador-mensalidade.component'
+          ).then((component) => component.SimuladorMensalidadeComponent),
       },
       {
         path: 'dashboard',

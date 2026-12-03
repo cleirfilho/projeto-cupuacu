@@ -1,0 +1,7 @@
+.simulador {
+  max-width: 64rem;
+}
+
+.plano-selecionado {
+  --bs-card-border-color: var(--bs-primary-text-emphasis);
+}
