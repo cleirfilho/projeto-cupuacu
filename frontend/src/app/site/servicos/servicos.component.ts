@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { WHATSAPP_URL } from '../../core/whatsapp';
 
 interface Service {
   icon: string;
@@ -8,10 +10,12 @@ interface Service {
 
 @Component({
   selector: 'app-servicos',
+  imports: [RouterLink],
   templateUrl: './servicos.component.html',
   styleUrl: './servicos.component.css',
 })
 export class ServicosComponent {
+  protected readonly whatsappUrl = WHATSAPP_URL;
   protected readonly services: Service[] = [
     {
       icon: 'bi-building',

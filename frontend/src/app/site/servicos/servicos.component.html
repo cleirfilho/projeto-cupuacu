@@ -23,5 +23,37 @@
         </div>
       }
     </div>
+    <section
+      class="bg-primary-subtle border border-primary-subtle rounded-4 p-4 p-lg-5 mt-4"
+      aria-labelledby="abertura-empresa"
+    >
+      <h3 id="abertura-empresa" class="h2 fw-bold">
+        Abra sua empresa sem sair de casa
+      </h3>
+      <p class="text-body-secondary mb-4">
+        Conte com orientação contábil para constituir e registrar seu negócio.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          class="btn btn-outline-primary"
+          [href]="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Tire suas
+          dúvidas<span class="visually-hidden"> (abre em nova aba)</span>
+        </a>
+        <a
+          class="btn btn-primary"
+          routerLink="/cadastro"
+          [queryParams]="{ origem: 'abertura-empresa' }"
+        >
+          Abrir empresa agora<i
+            class="bi bi-arrow-right ms-2"
+            aria-hidden="true"
+          ></i>
+        </a>
+      </div>
+    </section>
   </div>
 </section>

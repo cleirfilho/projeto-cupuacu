@@ -8,9 +8,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
@@ -61,13 +61,24 @@ export class CadastroComponent {
   private readonly tituloEtapa =
     viewChild<ElementRef<HTMLElement>>('tituloEtapa');
 
-  protected readonly etapas = [
-    'Responsável',
-    'Endereço do responsável',
-    'Empresa (opcional)',
-    'Acesso',
-    'Preferências e documentos',
-  ];
+  private readonly route = inject(ActivatedRoute);
+  private readonly parametros = toSignal(this.route.queryParamMap);
+  protected readonly aberturaEmpresa = computed(
+    () => this.parametros()?.get('origem') === 'abertura-empresa',
+  );
+  protected readonly etapas = computed(() => {
+    const etapas = [
+      { id: 'responsavel', nome: 'Responsável' },
+      { id: 'endereco', nome: 'Endereço do responsável' },
+      { id: 'empresa', nome: 'Empresa (opcional)' },
+      { id: 'acesso', nome: 'Acesso' },
+      { id: 'preferencias', nome: 'Preferências e documentos' },
+    ] as const;
+    return this.aberturaEmpresa()
+      ? etapas.filter(({ id }) => id !== 'empresa')
+      : etapas;
+  });
+  protected readonly etapaAtual = computed(() => this.etapas()[this.etapa()]);
   protected readonly etapa = signal(0);
   protected readonly enviando = signal(false);
   protected readonly pronto = signal(false);
@@ -107,6 +118,9 @@ export class CadastroComponent {
   constructor() {
     afterNextRender(() => this.pronto.set(true));
     this.carregarDocumentos();
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.etapa.set(0));
     this.mesmoEndereco.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.usarMesmoEndereco());
@@ -158,14 +172,15 @@ export class CadastroComponent {
     event.preventDefault();
     this.erro.set('');
     const etapa = this.etapa();
-    const incluirEmpresa = this.incluirEmpresa.value;
-    const form = [
-      this.responsavel,
-      this.endereco,
-      incluirEmpresa ? this.empresa : undefined,
-      this.acesso,
-      this.preferencias,
-    ][etapa];
+    const incluirEmpresa = !this.aberturaEmpresa() && this.incluirEmpresa.value;
+    const forms = {
+      responsavel: this.responsavel,
+      endereco: this.endereco,
+      empresa: incluirEmpresa ? this.empresa : undefined,
+      acesso: this.acesso,
+      preferencias: this.preferencias,
+    };
+    const form = forms[this.etapaAtual().id];
     form?.markAllAsTouched();
     if (form?.invalid) {
       const formulario = event.currentTarget as HTMLFormElement | null;
@@ -175,7 +190,7 @@ export class CadastroComponent {
       return;
     }
 
-    if (etapa < this.etapas.length - 1) {
+    if (etapa < this.etapas().length - 1) {
       this.etapa.update((atual) => atual + 1);
       this.tituloEtapa()?.nativeElement.focus();
       return;

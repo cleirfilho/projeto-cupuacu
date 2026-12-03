@@ -16,6 +16,11 @@
     <section class="card bg-body-tertiary rounded-4 shadow-sm">
       <div class="card-body p-3 p-sm-4 p-lg-5">
         <h1 class="h2 fw-bold mb-4">Criar conta</h1>
+        @if (aberturaEmpresa() && !concluido()) {
+          <p class="text-body-secondary">
+            Crie sua conta para iniciar a abertura da sua empresa.
+          </p>
+        }
         @if (concluido(); as cadastro) {
           <p class="alert alert-success" role="status">
             {{
@@ -28,7 +33,7 @@
         } @else {
           <nav aria-label="Etapas do cadastro" class="mb-4">
             <ol class="list-unstyled d-flex flex-wrap gap-2 m-0">
-              @for (nome of etapas; track nome; let i = $index) {
+              @for (passo of etapas(); track passo.id; let i = $index) {
                 <li
                   class="px-2 py-1 small rounded-2"
                   [class.bg-primary-subtle]="i === etapa()"
@@ -36,7 +41,7 @@
                   [class.text-body-secondary]="i !== etapa()"
                   [attr.aria-current]="i === etapa() ? 'step' : null"
                 >
-                  {{ i + 1 }}. {{ nome }}
+                  {{ i + 1 }}. {{ passo.nome }}
                 </li>
               }
             </ol>
@@ -48,10 +53,10 @@
             novalidate
           >
             <h2 class="h4 mb-4" tabindex="-1" #tituloEtapa>
-              {{ etapas[etapa()] }}
+              {{ etapaAtual().nome }}
             </h2>
-            @switch (etapa()) {
-              @case (0) {
+            @switch (etapaAtual().id) {
+              @case ('responsavel') {
                 <div class="row g-3">
                   <div class="col-12">
                     <app-campo-cadastro
@@ -102,10 +107,10 @@
                   </div>
                 </div>
               }
-              @case (1) {
+              @case ('endereco') {
                 <app-endereco prefixo="responsavel" [form]="endereco" />
               }
-              @case (2) {
+              @case ('empresa') {
                 <p class="text-body-secondary">
                   Se você ainda está abrindo sua empresa, pode continuar sem
                   CNPJ.
@@ -141,10 +146,10 @@
                   </app-empresa-form>
                 }
               }
-              @case (3) {
+              @case ('acesso') {
                 <app-acesso-form [form]="acesso" />
               }
-              @case (4) {
+              @case ('preferencias') {
                 <div class="mb-3">
                   <label class="form-label" for="como-conheceu"
                     >Como conheceu o Kupuassu? (opcional)</label
@@ -226,12 +231,12 @@
                 type="submit"
                 [disabled]="
                   enviando() ||
-                  (etapa() === etapas.length - 1 &&
+                  (etapa() === etapas().length - 1 &&
                     (!publicados() || carregandoDocumentos()))
                 "
               >
                 {{
-                  etapa() < etapas.length - 1
+                  etapa() < etapas().length - 1
                     ? 'Continuar'
                     : enviando()
                       ? 'Cadastrando…'
