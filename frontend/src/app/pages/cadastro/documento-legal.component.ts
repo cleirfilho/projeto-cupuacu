@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
 import { FooterComponent } from '../../site/footer/footer.component';
 import {
@@ -14,15 +15,23 @@ import { documentosLinks } from './confirmacao-documentos.component';
 
 @Component({
   selector: 'app-documento-legal',
-  imports: [DatePipe, RouterLink, ThemePickerComponent, FooterComponent],
+  imports: [
+    DatePipe,
+    RouterLink,
+    BrandLogoComponent,
+    ThemePickerComponent,
+    FooterComponent,
+  ],
   template: `
     <main class="container py-4 py-md-5" style="max-width: 52rem">
       <header class="d-flex justify-content-between align-items-center mb-4">
         <a
           routerLink="/"
-          class="fw-bold text-body-emphasis text-decoration-none"
-          >Kupuaçu</a
+          class="d-flex align-items-center gap-2 fw-bold text-body-emphasis text-decoration-none"
         >
+          <app-brand-logo [tamanho]="48" alt="" />
+          Kupuaçu
+        </a>
         <app-theme-picker />
       </header>
       <h1 class="display-6 fw-bold mb-3">{{ titulo }}</h1>

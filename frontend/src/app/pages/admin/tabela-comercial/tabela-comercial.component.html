@@ -9,9 +9,6 @@
   @if (erro()) {
     <p class="alert alert-danger" role="alert">{{ erro() }}</p>
   }
-  @if (sucesso()) {
-    <p class="alert alert-success" role="status">{{ sucesso() }}</p>
-  }
 
   @if (grupos(); as modelo) {
     <form

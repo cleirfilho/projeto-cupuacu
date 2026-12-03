@@ -10,6 +10,7 @@ import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
+import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { AcessoFormComponent } from './acesso-form.component';
 import {
   CadastroService,
@@ -30,6 +31,7 @@ import { acessoForm } from './formulario';
   selector: 'app-ativar-conta',
   imports: [
     RouterLink,
+    BrandLogoComponent,
     ThemePickerComponent,
     AcessoFormComponent,
     ConfirmacaoDocumentosComponent,
@@ -40,9 +42,11 @@ import { acessoForm } from './formulario';
         <header class="d-flex justify-content-between align-items-center mb-4">
           <a
             routerLink="/"
-            class="fw-bold text-body-emphasis text-decoration-none"
-            >Kupuaçu</a
+            class="d-flex align-items-center gap-2 fw-bold text-body-emphasis text-decoration-none"
           >
+            <app-brand-logo [tamanho]="48" alt="" />
+            Kupuaçu
+          </a>
           <app-theme-picker />
         </header>
         <section class="card bg-body-tertiary rounded-4 shadow-sm">

@@ -13,18 +13,6 @@
   max-width: 32rem;
 }
 
-.brand-mark {
-  width: 4.5rem;
-  height: 4.5rem;
-  place-items: center;
-  background: var(--brand-gradient);
-}
-
-.brand-mark-sm {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
 @media (min-width: 992px) {
   .login-shell {
     display: grid;

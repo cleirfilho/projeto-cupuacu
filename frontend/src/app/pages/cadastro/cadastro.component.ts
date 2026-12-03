@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
 import { AcessoFormComponent } from './acesso-form.component';
 import {
@@ -39,6 +40,7 @@ import {
 @Component({
   selector: 'app-cadastro',
   imports: [
+    BrandLogoComponent,
     ReactiveFormsModule,
     RouterLink,
     ThemePickerComponent,

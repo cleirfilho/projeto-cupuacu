@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { HotToastService } from '@ngxpert/hot-toast';
 import { finalize } from 'rxjs';
 import {
   FAIXAS_DOCUMENTOS,
@@ -33,10 +34,10 @@ interface Grupo {
 export class TabelaComercialComponent {
   private readonly api = inject(MensalidadesService);
   private readonly destroy = inject(DestroyRef);
+  private readonly toast = inject(HotToastService);
 
   protected readonly grupos = signal<Grupo[] | null>(null);
   protected readonly erro = signal('');
-  protected readonly sucesso = signal('');
   protected readonly salvando = signal(false);
   protected readonly limiteReais = LIMITE_VALOR_CENTAVOS / 100;
 
@@ -61,7 +62,6 @@ export class TabelaComercialComponent {
 
   protected salvar(grupos: Grupo[]): void {
     this.erro.set('');
-    this.sucesso.set('');
     const valores = grupos.map(({ campos }) =>
       campos.map(({ valor }) =>
         valor === null ? NaN : Math.round(valor * 100),
@@ -106,7 +106,7 @@ export class TabelaComercialComponent {
       .subscribe({
         next: (tabela) => {
           this.preencher(tabela);
-          this.sucesso.set(
+          this.toast.success(
             'Tabela comercial salva. Os novos valores já estão em uso.',
           );
         },

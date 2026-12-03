@@ -5,11 +5,17 @@ import { Router, RouterLink } from '@angular/router';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ThemePickerComponent, ReactiveFormsModule, RouterLink],
+  imports: [
+    BrandLogoComponent,
+    ThemePickerComponent,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })

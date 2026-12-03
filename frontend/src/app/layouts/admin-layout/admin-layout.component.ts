@@ -11,11 +11,13 @@ import {
 import { CadastroService } from '../../pages/cadastro/cadastro.service';
 import { AdminBlogService } from '../../pages/admin/blog/admin-blog.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
 
 @Component({
   selector: 'app-admin-layout',
   imports: [
+    BrandLogoComponent,
     ThemePickerComponent,
     NgbCollapse,
     RouterLink,

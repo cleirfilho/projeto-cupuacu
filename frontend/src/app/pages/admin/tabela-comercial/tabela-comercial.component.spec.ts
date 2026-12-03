@@ -4,11 +4,14 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { HotToastService } from '@ngxpert/hot-toast';
+import { vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TabelaComercialComponent } from './tabela-comercial.component';
 
 describe('TabelaComercialComponent', () => {
   it('carrega a tabela em reais e salva os valores editados em centavos', async () => {
+    const toast = { success: vi.fn() };
     const url = '/api/admin/tabela-comercial';
     const tabela = {
       simples: 24990,
@@ -23,6 +26,7 @@ describe('TabelaComercialComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: HotToastService, useValue: toast },
         {
           provide: AuthService,
           useValue: { getAccessToken: () => 'token-admin' },
@@ -68,8 +72,8 @@ describe('TabelaComercialComponent', () => {
     );
     atualizacao.flush(atualizada);
     fixture.detectChanges();
-    expect(tela.querySelector('[role="status"]')?.textContent).toContain(
-      'Tabela comercial salva',
+    expect(toast.success).toHaveBeenCalledWith(
+      'Tabela comercial salva. Os novos valores já estão em uso.',
     );
     http.verify();
   });
