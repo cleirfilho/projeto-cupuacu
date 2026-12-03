@@ -45,13 +45,13 @@ import { acessoForm } from './formulario';
             class="d-flex align-items-center gap-2 fw-bold text-body-emphasis text-decoration-none"
           >
             <app-brand-logo [tamanho]="48" alt="" />
-            Kupuaçu
+            Kupuassu
           </a>
           <app-theme-picker />
         </header>
         <section class="card bg-body-tertiary rounded-4 shadow-sm">
           <div class="card-body p-4 p-md-5">
-            <h1 class="h2 fw-bold mb-3">Convite para o Kupuaçu</h1>
+            <h1 class="h2 fw-bold mb-3">Convite para o Kupuassu</h1>
             @if (concluido()) {
               <p class="alert alert-success" role="status">
                 Convite aceito. Entre para acessar a empresa.

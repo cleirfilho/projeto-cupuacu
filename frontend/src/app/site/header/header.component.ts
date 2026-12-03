@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
 import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
@@ -18,6 +18,7 @@ import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
   host: { class: 'd-block sticky-top' },
 })
 export class SiteHeaderComponent {
+  protected readonly router = inject(Router);
   protected menuCollapsed = true;
 
   protected closeMenu() {

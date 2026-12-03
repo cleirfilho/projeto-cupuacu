@@ -28,3 +28,18 @@
   outline: 0.1875rem solid #115b34;
   outline-offset: 0.1875rem;
 }
+
+@media (max-width: 767.98px) {
+  .whatsapp-button {
+    position: static;
+    margin: 0.75rem 1rem 0.75rem auto;
+    width: fit-content;
+    height: auto;
+    padding: 0.625rem 0.875rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    border-radius: var(--bs-border-radius);
+    font-size: 1rem;
+  }
+}

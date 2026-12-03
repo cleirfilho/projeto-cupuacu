@@ -2,10 +2,10 @@
   <div class="container py-5">
     <div class="row align-items-center g-4">
       <div class="col-lg-5">
-        <h2 class="h5 mb-3"><app-brand-logo [tamanho]="104" /></h2>
-        <p class="mb-0">
-          Contabilidade inteligente para empresas que querem crescer.
-        </p>
+        <a routerLink="/" aria-label="Kupuassu, página inicial"
+          ><app-brand-logo [tamanho]="80"
+        /></a>
+        <p class="mt-2 mb-0">Assessoria contábil</p>
       </div>
       <div class="col-lg-4">
         <nav class="d-flex flex-wrap gap-3" aria-label="Links do rodapé">
@@ -26,7 +26,7 @@
           >
           <a
             class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
-            href="/blog"
+            routerLink="/blog"
             >Blog</a
           >
         </nav>
@@ -54,7 +54,7 @@
     </div>
     <hr class="my-4" />
     <div class="d-flex flex-wrap justify-content-between gap-3 small">
-      <p class="mb-0">© 2026 Todos os direitos reservados</p>
+      <p class="mb-0">© 2026 Kupuassu</p>
       <nav aria-label="Documentos legais" class="d-flex flex-wrap gap-3">
         <a routerLink="/termos-de-uso" class="link-body-emphasis"
           >Termos de Uso</a

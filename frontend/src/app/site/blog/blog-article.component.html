@@ -84,7 +84,7 @@
           <div class="d-flex flex-wrap gap-2">
             @for (link of shareLinks(); track link.name) {
               <a
-                class="btn btn-outline-primary btn-sm"
+                class="btn btn-outline-primary"
                 [href]="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -99,7 +99,7 @@
             }
             <button
               type="button"
-              class="btn btn-outline-primary btn-sm"
+              class="btn btn-outline-primary"
               (click)="copy()"
             >
               Copiar link
@@ -107,7 +107,7 @@
             @if (nativeShare()) {
               <button
                 type="button"
-                class="btn btn-outline-primary btn-sm"
+                class="btn btn-outline-primary"
                 (click)="share()"
               >
                 Mais opções

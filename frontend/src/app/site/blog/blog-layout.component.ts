@@ -5,6 +5,7 @@ import { SiteHeaderComponent } from '../header/header.component';
 
 @Component({
   imports: [RouterOutlet, FooterComponent, SiteHeaderComponent],
-  template: '<app-site-header /><main><router-outlet /></main><app-footer />',
+  template:
+    '<app-site-header /><main id="conteudo-principal" tabindex="-1"><router-outlet /></main><app-footer />',
 })
 export class BlogLayoutComponent {}

@@ -1,5 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, Component, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HotToastService } from '@ngxpert/hot-toast';
@@ -25,6 +32,11 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(HotToastService);
 
+  private readonly emailInput =
+    viewChild<ElementRef<HTMLInputElement>>('emailInput');
+  private readonly senhaInput =
+    viewChild<ElementRef<HTMLInputElement>>('senhaInput');
+
   protected submitted = false;
   protected readonly ready = signal(false);
   protected readonly loading = signal(false);
@@ -46,6 +58,10 @@ export class LoginComponent {
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
+      const campo = this.loginForm.controls.email.invalid
+        ? this.emailInput()
+        : this.senhaInput();
+      campo?.nativeElement.focus();
       this.showValidationError();
       return;
     }
@@ -71,6 +87,11 @@ export class LoginComponent {
   private showValidationError(): void {
     const { email, senha } = this.loginForm.controls;
 
+    if (email.invalid) {
+      this.toast.error('Informe seu e-mail.');
+      return;
+    }
+
     if (senha.hasError('required')) {
       this.toast.error('Informe sua senha.');
       return;
@@ -79,10 +100,6 @@ export class LoginComponent {
     if (senha.hasError('minlength')) {
       this.toast.error('A senha deve ter pelo menos 8 caracteres.');
       return;
-    }
-
-    if (email.invalid) {
-      this.toast.error('Informe seu e-mail.');
     }
   }
 

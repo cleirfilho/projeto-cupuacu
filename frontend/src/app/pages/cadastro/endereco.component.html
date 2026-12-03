@@ -60,19 +60,22 @@
   </div>
   <div class="col-5 col-sm-4">
     <label [for]="prefixo() + '-uf'" class="form-label">UF</label>
+    @let ufInvalida = form().controls.uf.invalid && form().controls.uf.touched;
     <select
       [id]="prefixo() + '-uf'"
       class="form-select"
       [formControl]="form().controls.uf"
-      [class.is-invalid]="
-        form().controls.uf.invalid && form().controls.uf.touched
-      "
+      [class.is-invalid]="ufInvalida"
+      [attr.aria-invalid]="ufInvalida"
+      [attr.aria-describedby]="ufInvalida ? prefixo() + '-uf-erro' : null"
     >
       <option value="">Selecione</option>
       @for (uf of ufs; track uf) {
         <option [value]="uf">{{ uf }}</option>
       }
     </select>
-    <div class="invalid-feedback">Selecione a UF.</div>
+    <div class="invalid-feedback" [id]="prefixo() + '-uf-erro'">
+      Selecione a UF.
+    </div>
   </div>
 </div>

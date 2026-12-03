@@ -9,15 +9,16 @@ import { AcessoForm } from './formulario';
     <div class="row g-3">
       <div class="col-sm-6">
         <label class="form-label" for="nova-senha">Senha</label>
+        @let senhaInvalida =
+          form().controls.senha.invalid && form().controls.senha.touched;
         <input
           id="nova-senha"
           [type]="visivel() ? 'text' : 'password'"
           class="form-control"
           autocomplete="new-password"
           [formControl]="form().controls.senha"
-          [class.is-invalid]="
-            form().controls.senha.invalid && form().controls.senha.touched
-          "
+          [class.is-invalid]="senhaInvalida"
+          [attr.aria-invalid]="senhaInvalida"
           aria-describedby="nova-senha-ajuda"
         />
         <div id="nova-senha-ajuda" class="form-text">
@@ -26,18 +27,19 @@ import { AcessoForm } from './formulario';
       </div>
       <div class="col-sm-6">
         <label class="form-label" for="confirmar-senha">Confirme a senha</label>
+        @let confirmacaoInvalida =
+          form().controls.confirmarSenha.touched &&
+          form().invalid &&
+          (form().controls.confirmarSenha.invalid ||
+            form().hasError('senhasDiferentes'));
         <input
           id="confirmar-senha"
           [type]="visivel() ? 'text' : 'password'"
           class="form-control"
           autocomplete="new-password"
           [formControl]="form().controls.confirmarSenha"
-          [class.is-invalid]="
-            form().controls.confirmarSenha.touched &&
-            form().invalid &&
-            (form().controls.confirmarSenha.invalid ||
-              form().hasError('senhasDiferentes'))
-          "
+          [class.is-invalid]="confirmacaoInvalida"
+          [attr.aria-invalid]="confirmacaoInvalida"
           aria-describedby="confirmar-senha-ajuda"
         />
         <div id="confirmar-senha-ajuda" class="form-text" aria-live="polite">
@@ -56,6 +58,7 @@ import { AcessoForm } from './formulario';
         <button
           type="button"
           class="btn btn-sm btn-outline-secondary"
+          [attr.aria-pressed]="visivel()"
           (click)="visivel.set(!visivel())"
         >
           {{ visivel() ? 'Ocultar senhas' : 'Exibir senhas' }}

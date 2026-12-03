@@ -30,7 +30,7 @@ import { documentosLinks } from './confirmacao-documentos.component';
           class="d-flex align-items-center gap-2 fw-bold text-body-emphasis text-decoration-none"
         >
           <app-brand-logo [tamanho]="48" alt="" />
-          Kupuaçu
+          Kupuassu
         </a>
         <app-theme-picker />
       </header>

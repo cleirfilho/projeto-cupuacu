@@ -6,6 +6,7 @@ export const appRoutes: Route[] = [
   {
     path: '',
     pathMatch: 'full',
+    title: 'Kupuassu | Assessoria contábil',
     loadComponent: () =>
       import('./site/site.component').then(
         (component) => component.SiteComponent,
@@ -18,6 +19,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'login',
+    title: 'Entrar na conta | Kupuassu',
     loadComponent: () =>
       import('./pages/login/login.component').then(
         (component) => component.LoginComponent,
@@ -25,7 +27,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'cadastro',
-    title: 'Criar conta | Kupuaçu',
+    title: 'Criar conta | Kupuassu',
     loadComponent: () =>
       import('./pages/cadastro/cadastro.component').then(
         (component) => component.CadastroComponent,
@@ -33,7 +35,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'ativar-conta',
-    title: 'Convite | Kupuaçu',
+    title: 'Convite | Kupuassu',
     loadComponent: () =>
       import('./pages/cadastro/ativar-conta.component').then(
         (component) => component.AtivarContaComponent,
@@ -41,7 +43,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'termos-de-uso',
-    title: 'Termos de Uso | Kupuaçu',
+    title: 'Termos de Uso | Kupuassu',
     data: { tipo: 'TERMOS' },
     loadComponent: () =>
       import('./pages/cadastro/documento-legal.component').then(
@@ -50,7 +52,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'politica-de-privacidade',
-    title: 'Política de Privacidade | Kupuaçu',
+    title: 'Política de Privacidade | Kupuassu',
     data: { tipo: 'PRIVACIDADE' },
     loadComponent: () =>
       import('./pages/cadastro/documento-legal.component').then(

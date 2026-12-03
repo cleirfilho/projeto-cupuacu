@@ -1,3 +1,8 @@
+<a
+  class="skip-link visually-hidden-focusable btn btn-primary"
+  [attr.href]="router.url.split('#')[0] + '#conteudo-principal'"
+  >Pular para o conteúdo</a
+>
 <header class="bg-body border-bottom">
   <nav class="navbar navbar-expand-xl" aria-label="Navegação principal">
     <div class="container gap-1 gap-sm-2">
@@ -9,9 +14,7 @@
         <app-brand-logo alt="" />
         <span>
           <strong class="d-block fs-6">Kupuassu</strong>
-          <small class="d-block text-body-secondary"
-            >Contabilidade inteligente</small
-          >
+          <small class="d-block text-body-secondary">Assessoria contábil</small>
         </span>
       </a>
 
@@ -35,14 +38,6 @@
       >
         <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
           <li class="nav-item">
-            <a
-              class="nav-link fw-semibold"
-              href="/#inicio"
-              (click)="closeMenu()"
-              >Início</a
-            >
-          </li>
-          <li class="nav-item">
             <a class="nav-link fw-semibold" href="/#sobre" (click)="closeMenu()"
               >Sobre</a
             >
@@ -53,14 +48,6 @@
               href="/#servicos"
               (click)="closeMenu()"
               >Serviços</a
-            >
-          </li>
-          <li class="nav-item">
-            <a
-              class="nav-link fw-semibold"
-              href="/#diferenciais"
-              (click)="closeMenu()"
-              >Diferenciais</a
             >
           </li>
           <li class="nav-item">
@@ -91,7 +78,7 @@
           </li>
         </ul>
         <a
-          class="btn btn-primary ms-xl-3 mt-3 mt-xl-0"
+          class="btn btn-outline-primary ms-xl-3 mt-3 mt-xl-0"
           routerLink="/login"
           (click)="closeMenu()"
         >

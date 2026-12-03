@@ -24,11 +24,8 @@ import { BlogCard } from './blog.types';
           <div class="section-heading mb-4">
             <span class="section-kicker">Blog</span>
             <h2 id="home-blog-title" class="section-title mt-3">
-              Novidades e Conteúdos
+              Publicações em destaque
             </h2>
-            <p class="section-copy mb-0">
-              Acompanhe nossas novidades, informações e conteúdos especiais.
-            </p>
           </div>
           <div class="row g-3 g-lg-4">
             @for (post of posts(); track post.id) {

@@ -1,85 +1,25 @@
-<section id="contato" class="site-section bg-body">
+<section id="contato" class="site-section bg-body-tertiary border-top">
   <div class="container">
-    <div class="row gy-5 gx-4 gx-lg-5">
-      <div class="col-lg-5">
-        <span class="section-kicker">Fale Conosco</span>
-        <h2 class="section-title mt-3">
-          Vamos conversar sobre o futuro da sua empresa
-        </h2>
-        <p class="section-copy">
-          Conte com nosso time para simplificar sua rotina contábil e apoiar
-          seus próximos passos.
-        </p>
-        <address class="d-grid gap-3 mt-4 mb-0 text-break">
-          <div class="d-flex gap-3 align-items-start">
-            <i
-              class="feature-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-primary-subtle text-primary-emphasis bi bi-geo-alt"
-            ></i
-            ><span
-              ><strong class="d-block text-body-emphasis">Endereço</strong>Av.
-              das Castanheiras, 1200, Belém - PA</span
-            >
-          </div>
-          <div class="d-flex gap-3 align-items-start">
-            <i
-              class="feature-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-primary-subtle text-primary-emphasis bi bi-telephone"
-            ></i
-            ><span
-              ><strong class="d-block text-body-emphasis">Telefone</strong>(91)
-              3200-2026</span
-            >
-          </div>
-          <div class="d-flex gap-3 align-items-start">
-            <i
-              class="feature-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-primary-subtle text-primary-emphasis bi bi-whatsapp"
-              aria-hidden="true"
-            ></i>
-            <span>
-              <strong class="d-block text-body-emphasis">WhatsApp</strong>
-              <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
-                {{ whatsappNumber }}
-              </a>
-            </span>
-          </div>
-          <div class="d-flex gap-3 align-items-start">
-            <i
-              class="feature-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-primary-subtle text-primary-emphasis bi bi-envelope"
-            ></i
-            ><span
-              ><strong class="d-block text-body-emphasis">E-mail</strong
-              >contato&#64;kupuassu.com.br</span
-            >
-          </div>
-        </address>
-      </div>
+    <div class="row gy-4 align-items-center justify-content-between">
       <div class="col-lg-7">
-        <div
-          class="whatsapp-card d-flex h-100 flex-column align-items-center justify-content-center rounded-4 px-3 py-5 px-sm-5 text-center text-white"
+        <p class="section-kicker mb-2">Contato</p>
+        <h2 class="section-title mb-3">Converse com a equipe</h2>
+        <p class="section-copy mb-0">
+          Envie sua dúvida sobre serviços, mensalidades ou acesso à conta pelo
+          WhatsApp da Kupuassu.
+        </p>
+      </div>
+      <div class="col-lg-auto">
+        <a
+          class="whatsapp-link btn btn-primary btn-lg"
+          [href]="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <i
-            class="whatsapp-icon bi bi-whatsapp d-inline-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 fs-1"
-            aria-hidden="true"
-          ></i>
-          <h3 class="section-title my-4 text-white">
-            Fale com um contador agora.
-          </h3>
-          <p class="fs-5 mb-4">
-            Tire suas dúvidas pelo WhatsApp. Nossa equipe atende você sem robôs.
-          </p>
-          <a
-            class="whatsapp-link btn btn-light btn-lg d-inline-flex align-items-center justify-content-center gap-2 rounded-4 px-3 px-sm-4 py-3 fw-bold"
-            [href]="whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <i class="bi bi-whatsapp fs-4" aria-hidden="true"></i>
-            <span
-              >Conversar pelo WhatsApp<span class="visually-hidden">
-                (abre em nova aba)</span
-              ></span
-            >
-          </a>
-        </div>
+          <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Conversar pelo
+          WhatsApp<span class="visually-hidden"> (abre em nova aba)</span>
+        </a>
+        <p class="small text-body-secondary mt-2 mb-0">{{ whatsappNumber }}</p>
       </div>
     </div>
   </div>

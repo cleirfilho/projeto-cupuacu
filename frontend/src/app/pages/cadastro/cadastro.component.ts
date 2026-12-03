@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
@@ -69,6 +70,7 @@ export class CadastroComponent {
   ];
   protected readonly etapa = signal(0);
   protected readonly enviando = signal(false);
+  protected readonly pronto = signal(false);
   protected readonly carregandoDocumentos = signal(false);
   protected readonly documentos = signal<DocumentoLegal[]>([]);
   protected readonly publicados = computed(() =>
@@ -103,6 +105,7 @@ export class CadastroComponent {
   protected readonly confirmacoes = documentosForm(this.fb);
 
   constructor() {
+    afterNextRender(() => this.pronto.set(true));
     this.carregarDocumentos();
     this.mesmoEndereco.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -164,7 +167,13 @@ export class CadastroComponent {
       this.preferencias,
     ][etapa];
     form?.markAllAsTouched();
-    if (form?.invalid) return;
+    if (form?.invalid) {
+      const formulario = event.currentTarget as HTMLFormElement | null;
+      formulario
+        ?.querySelector<HTMLElement>('input.ng-invalid, select.ng-invalid')
+        ?.focus();
+      return;
+    }
 
     if (etapa < this.etapas.length - 1) {
       this.etapa.update((atual) => atual + 1);

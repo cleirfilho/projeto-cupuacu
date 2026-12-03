@@ -5,29 +5,28 @@
       aria-label="Apresentação"
     >
       <app-brand-logo class="align-self-start mb-4" [tamanho]="112" alt="" />
-      <p class="text-uppercase fw-semibold small mb-3">Gestão contábil</p>
-      <h1 class="display-5 fw-bold mb-4">
-        Contabilidade com clareza e organização.
-      </h1>
+      <p class="section-kicker mb-3">Kupuassu</p>
+      <p class="display-5 fw-bold mb-3">Área do cliente</p>
       <p class="lead text-body-secondary mb-0">
-        Centralize usuários, clientes, empresas e pendências em uma experiência
-        simples e profissional.
+        Acesse o simulador de mensalidades e consulte os documentos da sua
+        conta.
       </p>
     </section>
 
-    <section class="card bg-body-tertiary rounded-4 shadow-lg">
+    <section class="card bg-body-tertiary rounded-4 shadow-sm">
       <div class="card-body p-4 p-sm-5">
         <div class="d-flex align-items-center flex-wrap gap-2 mb-4">
-          <app-brand-logo alt="" />
-          <div>
-            <h2 class="h3 fw-bold mb-1">Kupuassu</h2>
-            <p class="text-body-secondary small mb-0">
-              Sistema de gestão contábil
-            </p>
-          </div>
+          <a
+            routerLink="/"
+            class="d-flex align-items-center gap-2 text-body-emphasis text-decoration-none fw-bold"
+            aria-label="Kupuassu, página inicial"
+          >
+            <app-brand-logo alt="" /> Kupuassu
+          </a>
           <app-theme-picker class="ms-auto" />
         </div>
 
+        <h1 class="h3 fw-bold mb-4">Entrar na conta</h1>
         <form
           [formGroup]="loginForm"
           (ngSubmit)="onSubmit(emailInput.value, senhaInput.value)"
@@ -105,9 +104,8 @@
         </form>
 
         <p class="login-note text-body-secondary small text-center mb-0 mt-4">
-          <a routerLink="/cadastro" class="link-primary fw-semibold"
-            >Criar conta</a
-          >
+          Primeiro acesso?
+          <a routerLink="/cadastro" class="fw-semibold">Criar conta</a>
         </p>
       </div>
     </section>

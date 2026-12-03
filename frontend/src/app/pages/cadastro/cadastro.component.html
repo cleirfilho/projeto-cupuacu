@@ -6,7 +6,7 @@
         class="d-flex align-items-center gap-2 text-body-emphasis text-decoration-none fw-bold"
       >
         <app-brand-logo [tamanho]="48" alt="" />
-        Kupuaçu
+        Kupuassu
       </a>
       <div class="ms-auto d-flex align-items-center gap-3">
         <a routerLink="/login" class="link-body-emphasis">Já tenho conta</a>
@@ -41,7 +41,12 @@
               }
             </ol>
           </nav>
-          <form (submit)="avancar($event)" novalidate>
+          <form
+            (submit)="avancar($event)"
+            [attr.inert]="pronto() ? null : ''"
+            [attr.aria-busy]="!pronto()"
+            novalidate
+          >
             <h2 class="h4 mb-4" tabindex="-1" #tituloEtapa>
               {{ etapas[etapa()] }}
             </h2>
@@ -53,6 +58,7 @@
                       campoId="responsavel-nome"
                       [controle]="responsavel.controls.nome"
                       rotulo="Nome completo"
+                      erro="Informe o nome completo do responsável."
                       autocomplete="name"
                     />
                   </div>
@@ -141,7 +147,7 @@
               @case (4) {
                 <div class="mb-3">
                   <label class="form-label" for="como-conheceu"
-                    >Como conheceu o Kupuaçu? (opcional)</label
+                    >Como conheceu o Kupuassu? (opcional)</label
                   >
                   <select
                     class="form-select"

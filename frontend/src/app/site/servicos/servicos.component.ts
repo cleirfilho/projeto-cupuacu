@@ -17,37 +17,37 @@ export class ServicosComponent {
       icon: 'bi-building',
       title: 'Contabilidade Empresarial',
       description:
-        'Gestão contábil completa para apoiar decisões e manter sua empresa em conformidade.',
+        'Organização dos registros contábeis e acompanhamento dos resultados da empresa.',
     },
     {
       icon: 'bi-rocket-takeoff',
       title: 'Abertura de Empresas',
       description:
-        'Orientação em todas as etapas para começar seu negócio com a estrutura ideal.',
+        'Orientação sobre a constituição e o registro do seu negócio.',
     },
     {
       icon: 'bi-calculator',
       title: 'Planejamento Tributário',
       description:
-        'Estratégias legais para otimizar tributos e melhorar a rentabilidade.',
+        'Análise do regime de tributação e das obrigações fiscais da empresa.',
     },
     {
       icon: 'bi-people',
       title: 'Departamento Pessoal',
       description:
-        'Rotinas trabalhistas, folha de pagamento e obrigações conduzidas com precisão.',
+        'Processamento da folha de pagamento e acompanhamento das obrigações trabalhistas.',
     },
     {
       icon: 'bi-bar-chart-line',
       title: 'Consultoria Financeira',
       description:
-        'Indicadores claros e acompanhamento para uma gestão financeira mais segura.',
+        'Análise de indicadores financeiros para apoiar decisões de gestão.',
     },
     {
       icon: 'bi-file-earmark-check',
       title: 'Regularização Fiscal',
       description:
-        'Diagnóstico e solução de pendências para recuperar a tranquilidade fiscal.',
+        'Identificação de pendências fiscais e orientação para regularizá-las.',
     },
   ];
 }

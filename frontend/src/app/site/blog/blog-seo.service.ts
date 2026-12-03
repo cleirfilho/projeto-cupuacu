@@ -20,9 +20,9 @@ export class BlogSeoService {
   private readonly meta = inject(Meta);
   private readonly title = inject(Title);
   readonly origin = blogOrigin();
-  private readonly defaultTitle = 'Kupuassu | Contabilidade Inteligente';
+  private readonly defaultTitle = 'Kupuassu | Assessoria contábil';
   private readonly defaultDescription =
-    'Kupuassu oferece serviços de contabilidade empresarial, consultoria tributária e soluções financeiras para empresas de todos os portes.';
+    'Conheça os serviços contábeis da Kupuassu, simule a mensalidade da sua empresa e fale com a equipe.';
   private readonly tags = new Set<string>();
   private canonical?: HTMLLinkElement;
   private structuredData?: HTMLScriptElement;

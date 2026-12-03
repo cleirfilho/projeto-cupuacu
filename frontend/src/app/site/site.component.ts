@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { SimuladorMensalidadeComponent } from '../features/simulador-mensalidade/simulador-mensalidade.component';
 import { SiteHeaderComponent } from './header/header.component';
 import { BlogHomeComponent } from './blog/blog-home.component';
-import { ClientesComponent } from './clientes/clientes.component';
 import { ContatoComponent } from './contato/contato.component';
 import { DiferenciaisComponent } from './diferenciais/diferenciais.component';
 import { FooterComponent } from './footer/footer.component';
@@ -20,7 +19,6 @@ import { SobreComponent } from './sobre/sobre.component';
     ServicosComponent,
     DiferenciaisComponent,
     SimuladorMensalidadeComponent,
-    ClientesComponent,
     ContatoComponent,
     FooterComponent,
   ],

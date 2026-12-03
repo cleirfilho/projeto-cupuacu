@@ -8,16 +8,26 @@
       <a class="btn btn-outline-primary" href="/blog">Recarregar</a>
     </section>
   } @else {
-    <header class="bg-primary-subtle py-5 border-bottom border-primary-subtle">
-      <div class="container section-copy">
-        <nav aria-label="Localização">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a routerLink="/">Início</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Blog</li>
-          </ol>
-        </nav>
-        <h1 class="section-title">{{ data.heading.title }}</h1>
-        <p class="mb-0">{{ data.heading.description }}</p>
+    <header class="blog-banner" data-bs-theme="dark">
+      <img
+        class="blog-banner-photo"
+        src="/Images/blog-kupuassu.webp"
+        alt=""
+        width="1092"
+        height="709"
+        fetchpriority="high"
+      />
+      <div class="container position-relative">
+        <div class="blog-banner-copy">
+          <nav aria-label="Localização">
+            <ol class="breadcrumb small mb-3">
+              <li class="breadcrumb-item"><a routerLink="/">Início</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Blog</li>
+            </ol>
+          </nav>
+          <h1>{{ data.heading.title }}</h1>
+          <p class="mb-0">{{ data.heading.description }}</p>
+        </div>
       </div>
     </header>
     <div class="container py-5">
@@ -69,12 +79,16 @@
 
       <div class="row g-4" [attr.aria-busy]="pending()">
         <div [class]="data.popular.length ? 'col-lg-9' : 'col-12'">
-          @for (post of data.featured; track post.id) {
+          @if (data.featured.length) {
             <section class="mb-4" aria-labelledby="blog-featured">
               <h2 id="blog-featured" class="section-kicker mb-3">
                 Em destaque
               </h2>
-              <app-blog-card [post]="post" [featured]="true" />
+              <div class="d-grid gap-3">
+                @for (post of data.featured; track post.id) {
+                  <app-blog-card [post]="post" [featured]="true" />
+                }
+              </div>
             </section>
           }
           <h2 class="h4 fw-bold mb-3">Publicações</h2>
@@ -85,6 +99,11 @@
               </div>
             } @empty {
               <p class="text-body-secondary">Nenhuma publicação encontrada.</p>
+              @if (
+                data.filters.search || data.filters.category || data.filters.tag
+              ) {
+                <p><a routerLink="/blog">Ver todas as publicações</a></p>
+              }
             }
           </div>
           @if (data.posts.total > data.posts.pageSize || data.posts.page > 1) {
