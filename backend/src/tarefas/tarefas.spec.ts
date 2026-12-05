@@ -630,4 +630,30 @@ describe('Tarefas contábeis e chamados via HTTP', () => {
       ),
     ).toEqual([{ empresa: null, destinatario: dono }]);
   });
+
+  it('abre chamado pessoal e restringe o acesso e os avisos à conta solicitante', async () => {
+    const {
+      body: { id },
+    }: { body: { id: number } } = await post('chamados', cliente, {
+      empresa: null,
+      titulo: 'Dúvida sobre minha conta',
+      categoria: 'Outros',
+      descricao: 'Preciso de orientação.',
+    }).expect(201);
+
+    await get(`itens/${id}`, vizinho).expect(403);
+    expect((await get('itens/pessoais', cliente)).body).toContainEqual(
+      expect.objectContaining({ id, tipo: 'Chamado', empresa: null }),
+    );
+    expect((await get('itens/pessoais', vizinho)).body).not.toContainEqual(
+      expect.objectContaining({ id }),
+    );
+    await agir(id, admin, 'Responder', { texto: 'Vamos ajudar.' }).expect(201);
+    expect((await get('avisos', cliente)).body).toContainEqual(
+      expect.objectContaining({ item: id, mensagem: 'Resposta da equipe' }),
+    );
+    expect((await get('avisos', vizinho)).body).not.toContainEqual(
+      expect.objectContaining({ item: id }),
+    );
+  });
 });

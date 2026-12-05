@@ -1,11 +1,70 @@
 <header class="mb-4">
-  <h1 class="h2">Tarefas e solicitações</h1>
+  <div
+    class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+  >
+    <h2 class="h2 fw-semibold mb-0">
+      {{ tela === 'Painel' ? 'Tarefas e chamados' : tela }}
+    </h2>
+    @if (
+      config &&
+      !central &&
+      !detalhe &&
+      !formulario &&
+      tela !== 'Chamados recebidos'
+    ) {
+      <button
+        type="button"
+        class="btn btn-primary py-2"
+        [disabled]="ocupado()"
+        (click)="novo()"
+      >
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i
+        >{{
+          tela === 'Painel'
+            ? 'Nova solicitação'
+            : tela === 'Modelos recorrentes'
+              ? 'Novo modelo'
+              : 'Nova tarefa'
+        }}
+      </button>
+    }
+  </div>
   @if (admin) {
-    <nav aria-label="Gestão contábil" class="nav gap-3">
-      <a routerLink="/admin/tarefas">Painel</a
-      ><a routerLink="/admin/tarefas/publicadas">Tarefas publicadas</a
-      ><a routerLink="/admin/tarefas/modelos">Modelos recorrentes</a
-      ><a routerLink="/admin/tarefas/chamados">Chamados recebidos</a>
+    <nav aria-label="Gestão contábil" class="nav nav-pills gap-1 mt-3">
+      <a
+        class="nav-link"
+        routerLink="/admin/tarefas"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }"
+        ariaCurrentWhenActive="page"
+        >Painel</a
+      >
+      <a
+        class="nav-link"
+        routerLink="/admin/tarefas/publicadas"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Tarefas publicadas</a
+      >
+      <a
+        class="nav-link"
+        routerLink="/admin/tarefas/modelos"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Modelos recorrentes</a
+      >
+      <a
+        class="nav-link"
+        routerLink="/admin/tarefas/chamados"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Chamados recebidos</a
+      >
     </nav>
   }
 </header>
@@ -18,56 +77,55 @@
     <button class="btn btn-link p-0" (click)="recarregar()">Recarregar</button>
   </p>
 }
-@if (sucesso()) {
-  <p role="status" class="alert alert-success">{{ sucesso() }}</p>
-}
 @if (config; as cfg) {
-  <fieldset [disabled]="ocupado()" class="border-0 p-0">
-    <div class="d-flex flex-wrap gap-3 align-items-end mb-4">
-      @if (tela !== 'Modelos recorrentes') {
-        <label
-          >Exibir<select
-            class="form-select"
-            [(ngModel)]="empresa"
-            (ngModelChange)="trocar()"
-          >
-            @if (admin && tela !== 'Painel') {
-              <option [ngValue]="0">Todos os destinatários</option>
-            }
-            @if (tela === 'Painel') {
-              <option [ngValue]="null">Minhas tarefas</option>
-            }
-            @for (e of empresas; track e.id) {
-              <option [ngValue]="e.id">
-                {{ e.nomeFantasia || e.razaoSocial }}
-              </option>
-            }
-          </select></label
-        >
-      }
-      <button
-        class="btn btn-outline-primary"
-        (click)="central = !central; detalhe = undefined; formulario = false"
+  <fieldset
+    [disabled]="ocupado()"
+    class="border-0 p-0"
+    [attr.aria-busy]="ocupado()"
+  >
+    @if (!detalhe && !formulario) {
+      <div
+        class="d-flex flex-wrap gap-3 align-items-end mb-4 border rounded-4 bg-body-tertiary p-3"
       >
-        Notificações ({{ naoLidas }} não lidas)
-      </button>
-      @if (!central && !detalhe && !formulario) {
-        @if (tela === 'Painel') {
-          <button
-            class="btn btn-primary"
-            [disabled]="!empresa"
-            (click)="novo()"
+        @if (tela !== 'Modelos recorrentes') {
+          <label class="flex-grow-1"
+            >Empresa ou conta<select
+              class="form-select"
+              [(ngModel)]="empresa"
+              (ngModelChange)="trocar()"
+            >
+              @if (admin) {
+                <option [ngValue]="0">Todos os destinatários</option>
+              }
+              @if (tela === 'Painel') {
+                <option [ngValue]="null">
+                  Minhas tarefas e chamados pessoais
+                </option>
+              }
+              @for (e of empresas; track e.id) {
+                <option [ngValue]="e.id">
+                  {{ e.nomeFantasia || e.razaoSocial }}
+                </option>
+              }
+            </select></label
           >
-            Nova solicitação
-          </button>
         }
-        @if (tela === 'Tarefas publicadas' || tela === 'Modelos recorrentes') {
-          <button class="btn btn-primary" (click)="novo()">
-            {{ tela === 'Modelos recorrentes' ? 'Novo modelo' : 'Nova tarefa' }}
-          </button>
-        }
-      }
-    </div>
+        <button
+          class="btn btn-outline-primary"
+          [attr.aria-pressed]="central"
+          (click)="central = !central; detalhe = undefined; formulario = false"
+        >
+          <i class="bi bi-bell me-2" aria-hidden="true"></i
+          >{{ central ? 'Voltar à lista' : 'Notificações' }}
+          @if (!central && naoLidas) {
+            <span class="badge text-bg-primary ms-1"
+              >{{ naoLidas }}
+              {{ naoLidas === 1 ? 'não lida' : 'não lidas' }}</span
+            >
+          }
+        </button>
+      </div>
+    }
     @if (central) {
       <h2 class="h4">Central de notificações</h2>
       <div class="d-flex flex-wrap gap-2 mb-3">
@@ -81,7 +139,7 @@
         @for (n of avisos; track n.id) {
           <button
             class="list-group-item list-group-item-action"
-            (click)="verAviso(n)"
+            (click)="ver(n.item)"
           >
             {{ n.mensagem }} · {{ n.momento.replace('T', ' ') }}
             @if (!n.lida) {
@@ -96,15 +154,24 @@
       <button class="btn btn-link px-0 mb-3" (click)="voltar()">
         Voltar à lista
       </button>
-      <article class="card card-body mb-4">
+      <article
+        class="card card-body rounded-4 bg-body-tertiary p-3 p-md-4 mb-4"
+      >
         <h2 class="h4">{{ d.titulo }}</h2>
-        <p>{{ d.tipo }} · {{ d.status }}</p>
+        <p
+          class="d-flex flex-wrap align-items-center gap-2 text-body-secondary"
+        >
+          {{ d.tipo }} <span class="badge text-bg-primary">{{ d.status }}</span>
+        </p>
         @if (d.destinatario) {
           <p>Destinatário: {{ d.nomeDestinatario }}</p>
         }
         <p class="text-break">{{ d.descricao }}</p>
         @if (d.prazo) {
-          <p>Vencimento {{ d.prazo }} · {{ d.periodicidade }}</p>
+          <p>
+            <strong>Vencimento</strong> {{ d.prazo | date: 'dd/MM/yyyy' }} ·
+            {{ d.periodicidade }}
+          </p>
           <p>{{ d.instrucoes }}</p>
           <p>Resposta exigida: {{ d.exigencia }}</p>
         }
@@ -138,7 +205,10 @@
         }
       </ol>
       @if (acoes.length) {
-        <form (ngSubmit)="aplicar(arquivo)" class="card card-body gap-2">
+        <form
+          (ngSubmit)="aplicar(arquivo)"
+          class="card card-body rounded-4 bg-body-tertiary p-3 p-md-4 gap-3"
+        >
           <label
             >Ação<select name="acao" class="form-select" [(ngModel)]="acao">
               @for (v of acoes; track v) {
@@ -214,10 +284,32 @@
       @if (tela === 'Painel') {
         <form
           #chamado="ngForm"
-          class="card card-body gap-3"
-          (ngSubmit)="enviarChamado(anexos)"
+          class="card card-body rounded-4 bg-body-tertiary p-3 p-md-4 gap-3"
+          (ngSubmit)="enviarChamado(chamado, anexos)"
         >
           <h2 class="h4">Nova solicitação</h2>
+          @if (empresas.length) {
+            <label>
+              Vincular solicitação a
+              <select
+                class="form-select"
+                name="empresaChamado"
+                [(ngModel)]="empresaChamado"
+              >
+                <option [ngValue]="null">Minha conta</option>
+                @for (e of empresas; track e.id) {
+                  <option [ngValue]="e.id">
+                    {{ e.nomeFantasia || e.razaoSocial }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          @if (empresaChamado === null) {
+            <p class="text-body-secondary mb-0">
+              Solicitação pessoal, vinculada à sua conta.
+            </p>
+          }
           <label
             >Categoria<select
               class="form-select"
@@ -241,21 +333,26 @@
             >Descrição<textarea
               required
               maxlength="6000"
+              rows="5"
               class="form-control"
               name="descricao"
               [(ngModel)]="descricao"
             ></textarea>
           </label>
           <label
-            >Anexos opcionais (até 3 PDF, PNG ou JPEG de 1 MiB cada)<input
+            >Anexos opcionais<input
               #anexos
               type="file"
               multiple
               accept=".pdf,.png,.jpg,.jpeg"
               class="form-control"
-          /></label>
+              aria-describedby="limite-anexos-chamado"
+            /><span class="form-text" id="limite-anexos-chamado"
+              >Até 3 arquivos PDF, PNG ou JPEG de 1 MiB cada.</span
+            ></label
+          >
           <div>
-            <button class="btn btn-primary" [disabled]="chamado.invalid">
+            <button type="submit" class="btn btn-primary py-2">
               Abrir chamado
             </button>
           </div>
@@ -306,51 +403,59 @@
       </div>
     } @else {
       @if (tela === 'Painel') {
-        <div class="row row-cols-2 row-cols-lg-4 g-2 mb-4">
-          @for (t of titulos; track t) {
-            <div class="col">
-              <button
-                class="btn border bg-body-tertiary text-body w-100 h-100 text-start p-3"
-                [attr.aria-pressed]="card === t"
-                [class.border-primary]="card === t"
-                (click)="escolher(t)"
-              >
-                <strong class="d-block h4">{{ total(t) }}</strong
-                >{{ t }}
-              </button>
-            </div>
-          }
+        <div
+          class="btn-group flex-wrap mb-3"
+          role="group"
+          aria-label="Tipo de registro"
+        >
+          <button
+            type="button"
+            class="btn btn-outline-primary py-2"
+            [attr.aria-pressed]="tipo === '' && !card"
+            [class.active]="tipo === '' && !card"
+            (click)="filtrarTipo('')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-primary py-2"
+            [attr.aria-pressed]="tipo === 'Tarefa'"
+            [class.active]="tipo === 'Tarefa'"
+            (click)="filtrarTipo('Tarefa')"
+          >
+            Tarefas
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-primary py-2"
+            [attr.aria-pressed]="tipo === 'Chamado'"
+            [class.active]="tipo === 'Chamado'"
+            (click)="filtrarTipo('Chamado')"
+          >
+            Chamados
+          </button>
         </div>
-        <h2 class="h5">Próximos vencimentos</h2>
-        <ul>
-          @for (i of proximos; track i.id) {
-            <li>
-              <button class="btn btn-link p-0" (click)="ver(i.id)">
-                {{ i.prazo }} · {{ i.titulo }}
-              </button>
-            </li>
-          } @empty {
-            <li>Nenhum vencimento pendente.</li>
-          }
-        </ul>
       }
       <h2 #tituloLista tabindex="-1" class="h4">
-        {{ card || (tela === 'Painel' ? 'Tarefas e chamados' : tela) }}
+        {{ card || 'Registros' }}
       </h2>
       @if (card) {
         <button class="btn btn-link px-0" (click)="escolher('')">
           Ver todos
         </button>
       }
-      <div class="row g-2 mb-3">
-        <label class="col-md-6 form-label"
-          >Busca<input
+      <div
+        class="row g-3 mx-0 mt-0 mb-3 pb-3 px-1 px-md-2 border rounded-4 bg-body-tertiary"
+      >
+        <label class="col-md-8 form-label"
+          >Buscar por título ou descrição<input
             type="search"
             class="form-control"
             [(ngModel)]="busca"
             (ngModelChange)="pagina = 1"
         /></label>
-        <label class="col-6 col-lg-3 form-label"
+        <label class="col-md-4 form-label"
           >Status<select
             class="form-select"
             [(ngModel)]="status"
@@ -362,100 +467,119 @@
             }
           </select></label
         >
-        @if (tela !== 'Chamados recebidos') {
-          <label class="col-6 col-lg-3 form-label"
-            >Periodicidade<select
-              class="form-select"
-              [(ngModel)]="periodicidade"
-              (ngModelChange)="pagina = 1"
+        <details class="col-12">
+          <summary class="text-primary fw-semibold py-2">Mais filtros</summary>
+          <div class="row g-3 pt-2">
+            @if (tela !== 'Chamados recebidos' && tipo !== 'Chamado') {
+              <label class="col-6 col-lg-3 form-label"
+                >Periodicidade<select
+                  class="form-select"
+                  [(ngModel)]="periodicidade"
+                  (ngModelChange)="pagina = 1"
+                >
+                  <option value="">Todos</option>
+                  @for (v of periodos; track v) {
+                    <option>{{ v }}</option>
+                  }
+                </select></label
+              >
+            }
+            @if (tela !== 'Tarefas publicadas') {
+              <label class="col-6 col-lg-3 form-label"
+                >Categoria<select
+                  class="form-select"
+                  [(ngModel)]="categoria"
+                  (ngModelChange)="pagina = 1"
+                >
+                  <option value="">Todos</option>
+                  @for (v of cfg.categorias; track v) {
+                    <option>{{ v }}</option>
+                  }
+                </select></label
+              ><label class="col-6 col-lg-3 form-label"
+                >Prioridade<select
+                  class="form-select"
+                  [(ngModel)]="prioridade"
+                  (ngModelChange)="pagina = 1"
+                >
+                  <option value="">Todos</option>
+                  @for (v of prioridades; track v) {
+                    <option>{{ v }}</option>
+                  }
+                </select></label
+              >
+            }
+            @if (admin) {
+              <label class="col-md-3 form-label"
+                >Responsável<select
+                  class="form-select"
+                  [(ngModel)]="responsavel"
+                  (ngModelChange)="pagina = 1"
+                >
+                  <option [ngValue]="0">Todos</option>
+                  @for (u of cfg.equipe; track u.id) {
+                    <option [ngValue]="u.id">{{ u.nome }}</option>
+                  }
+                </select></label
+              >
+            }
+            <label class="col-6 col-md-3 form-label"
+              >Data inicial<input
+                class="form-control"
+                type="date"
+                [(ngModel)]="inicio"
+                (ngModelChange)="pagina = 1"
+            /></label>
+            <label class="col-6 col-md-3 form-label"
+              >Data final<input
+                class="form-control"
+                type="date"
+                [(ngModel)]="fim"
+                (ngModelChange)="pagina = 1"
+            /></label>
+            <label class="col-md-3 form-label"
+              >Ordenação<select
+                class="form-select"
+                [(ngModel)]="ordem"
+                (ngModelChange)="pagina = 1"
+              >
+                <option>Recentes</option>
+                <option>Vencimento</option>
+                <option>Título</option>
+              </select></label
             >
-              <option value="">Todos</option>
-              @for (v of periodos; track v) {
-                <option>{{ v }}</option>
-              }
-            </select></label
-          >
-        }
-        @if (tela !== 'Tarefas publicadas') {
-          <label class="col-6 col-lg-3 form-label"
-            >Categoria<select
-              class="form-select"
-              [(ngModel)]="categoria"
-              (ngModelChange)="pagina = 1"
-            >
-              <option value="">Todos</option>
-              @for (v of cfg.categorias; track v) {
-                <option>{{ v }}</option>
-              }
-            </select></label
-          ><label class="col-6 col-lg-3 form-label"
-            >Prioridade<select
-              class="form-select"
-              [(ngModel)]="prioridade"
-              (ngModelChange)="pagina = 1"
-            >
-              <option value="">Todos</option>
-              @for (v of prioridades; track v) {
-                <option>{{ v }}</option>
-              }
-            </select></label
-          >
-        }
-        @if (admin) {
-          <label class="col-md-3 form-label"
-            >Responsável<select
-              class="form-select"
-              [(ngModel)]="responsavel"
-              (ngModelChange)="pagina = 1"
-            >
-              <option [ngValue]="0">Todos</option>
-              @for (u of cfg.equipe; track u.id) {
-                <option [ngValue]="u.id">{{ u.nome }}</option>
-              }
-            </select></label
-          >
-        }
-        <label class="col-6 col-md-3 form-label"
-          >Data inicial<input
-            class="form-control"
-            type="date"
-            [(ngModel)]="inicio"
-            (ngModelChange)="pagina = 1"
-        /></label>
-        <label class="col-6 col-md-3 form-label"
-          >Data final<input
-            class="form-control"
-            type="date"
-            [(ngModel)]="fim"
-            (ngModelChange)="pagina = 1"
-        /></label>
-        <label class="col-md-3 form-label"
-          >Ordenação<select
-            class="form-select"
-            [(ngModel)]="ordem"
-            (ngModelChange)="pagina = 1"
-          >
-            <option>Recentes</option>
-            <option>Vencimento</option>
-            <option>Título</option>
-          </select></label
-        >
+          </div>
+        </details>
       </div>
       @let lista = filtrados;
-      <div class="list-group">
+      <p class="small text-body-secondary mb-2" aria-live="polite">
+        {{ lista.length }} {{ lista.length === 1 ? 'resultado' : 'resultados' }}
+      </p>
+      <div class="list-group rounded-3">
         @for (i of lista.slice((pagina - 1) * 10, pagina * 10); track i.id) {
           <button
-            class="list-group-item list-group-item-action text-break"
+            class="list-group-item list-group-item-action px-3 py-3 text-break"
             (click)="ver(i.id)"
           >
-            <strong>{{ i.titulo }}</strong>
+            <span
+              class="d-flex align-items-start justify-content-between gap-2"
+            >
+              <strong>{{ i.titulo }}</strong>
+              <i
+                class="bi bi-chevron-right text-body-secondary"
+                aria-hidden="true"
+              ></i>
+            </span>
             @if (i.novaResposta) {
               <span class="badge text-bg-primary">Resposta não lida</span>
             }
-            <span class="d-block"
-              >{{ i.nomeDestinatario || i.nomeEmpresa }} · {{ i.status }}
+            <span class="d-block small text-body-secondary"
+              >{{ i.tipo }} · {{ i.status }}
+              @if (i.nomeDestinatario || i.nomeEmpresa) {
+                · {{ i.nomeDestinatario || i.nomeEmpresa }}
+              }
               @if (i.prazo) {
-                · Vencimento {{ i.prazo }}
+                · Vence em {{ i.prazo | date: 'dd/MM/yyyy' }}
                 @if (corresponde(i, titulos[4])) {
                   · Atrasada
                 }
@@ -466,7 +590,11 @@
             }
           </button>
         } @empty {
-          <p>Nenhum item encontrado.</p>
+          <p
+            class="border rounded-4 py-4 px-3 text-center text-body-secondary mb-0"
+          >
+            Nenhum registro para esta seleção.
+          </p>
         }
       </div>
       @if (lista.length > 10) {
@@ -489,6 +617,52 @@
             Próxima
           </button>
         </nav>
+      }
+      @if (tela === 'Painel') {
+        <details class="border rounded-3 mt-4" [open]="admin">
+          <summary class="fw-semibold p-3">
+            Indicadores e próximos vencimentos
+          </summary>
+          <div class="px-3">
+            <div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+              @for (t of titulos; track t) {
+                <div class="col">
+                  <button
+                    class="btn btn-outline-primary rounded-4 shadow-sm w-100 h-100 text-start p-3"
+                    [class.active]="card === t"
+                    [attr.aria-pressed]="card === t"
+                    (click)="escolher(t)"
+                  >
+                    <strong class="d-block h3 fw-bold mb-1">{{
+                      total(t)
+                    }}</strong
+                    >{{ t }}
+                  </button>
+                </div>
+              }
+            </div>
+            <section
+              class="card card-body rounded-4 bg-body-tertiary p-3 p-md-4 mb-4"
+            >
+              <h3 class="h5 fw-semibold">Próximos vencimentos</h3>
+              <ul class="list-group list-group-flush">
+                @for (i of proximos; track i.id) {
+                  <li class="list-group-item bg-transparent px-0">
+                    <button class="btn btn-link p-0" (click)="ver(i.id)">
+                      {{ i.prazo }} · {{ i.titulo }}
+                    </button>
+                  </li>
+                } @empty {
+                  <li
+                    class="list-group-item bg-transparent text-body-secondary px-0"
+                  >
+                    Nenhum vencimento pendente.
+                  </li>
+                }
+              </ul>
+            </section>
+          </div>
+        </details>
       }
     }
   </fieldset>

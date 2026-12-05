@@ -1,6 +1,6 @@
 # Tarefas contábeis e solicitações
 
-A Área do Cliente reúne as obrigações e os chamados em `/admin/tarefas`. Selecione uma empresa para consultar as contagens, os próximos vencimentos e os chamados respondidos. Abrir o detalhe marca os avisos daquele item como lidos para o usuário da sessão.
+O dashboard da Área do Cliente (`/admin/dashboard`) resume os registros pessoais e os das empresas vinculadas à conta. No menu **Tarefas** (`/admin/tarefas`), selecione uma empresa para consultar tarefas e abrir solicitações em nome dela. Em **Minhas tarefas e chamados pessoais**, a solicitação fica vinculada à sua conta e também pode ser aberta quando você não tem empresa cadastrada. Abrir o detalhe marca os avisos daquele item como lidos para o usuário da sessão.
 
 O papel global `ADMIN` gerencia as três filas em **Tarefas publicadas**, **Modelos recorrentes** e **Chamados recebidos**. Ao criar uma tarefa ou modelo, escolha **Empresa** para compartilhar uma ocorrência com todos os usuários ativos vinculados à empresa. Qualquer um deles pode enviar a resposta pela empresa. Escolha **Usuário** para entregar a tarefa a uma única conta ativa, mesmo sem vínculo empresarial. Ela aparece em **Minhas tarefas** para o destinatário. A equipe acompanha a análise nos dois casos. Histórico, anexos, avisos e lembretes seguem o destino da ocorrência.
 

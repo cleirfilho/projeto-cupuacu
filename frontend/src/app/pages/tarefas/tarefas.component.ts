@@ -9,25 +9,38 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormsModule, NgForm } from '@angular/forms';
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
+import { HotToastService } from '@ngxpert/hot-toast';
 import { firstValueFrom } from 'rxjs';
 import { CadastroService, Empresa } from '../cadastro/cadastro.service';
 import {
   Aviso,
   carregarArquivos,
+  chamadoEmAndamento,
   Config,
   Detalhe,
   Item,
   Modelo,
   TarefasApi,
+  tarefaPendenteDeEnvio,
 } from './tarefas.api';
 import { ObrigacaoComponent, mensagem } from './obrigacao.component';
 const periodos = ['Semanal', 'Mensal', 'Anual', 'Avulsa'];
-const pendente = (i: Item) =>
-  ['Pendente de envio', 'Aguardando complementação'].includes(i.status);
 @Component({
-  imports: [FormsModule, RouterLink, DatePipe, ObrigacaoComponent],
+  selector: 'app-tarefas',
+  imports: [
+    FormsModule,
+    RouterLink,
+    RouterLinkActive,
+    DatePipe,
+    ObrigacaoComponent,
+  ],
   templateUrl: './tarefas.component.html',
 })
 export class TarefasComponent {
@@ -36,9 +49,10 @@ export class TarefasComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private cd = inject(ChangeDetectorRef);
+  private readonly toast = inject(HotToastService);
   private tituloLista =
     viewChild<ElementRef<HTMLHeadingElement>>('tituloLista');
-  tela: string = this.route.snapshot.data['tela'];
+  tela: string = this.route.snapshot.data['tela'] ?? 'Painel';
   config?: Config;
   admin = false;
   empresas: Empresa[] = [];
@@ -51,7 +65,6 @@ export class TarefasComponent {
   modelo?: Modelo;
   erro = signal('');
   ocupado = signal(false);
-  sucesso = signal('');
   formulario = false;
   central = false;
   busca = '';
@@ -74,6 +87,7 @@ export class TarefasComponent {
   novaPrioridade = 'Normal';
   assunto = '';
   descricao = '';
+  empresaChamado: number | null = null;
   cat = '';
   readonly periodos = periodos;
   readonly prioridades = ['Baixa', 'Normal', 'Alta', 'Urgente'];
@@ -100,31 +114,33 @@ export class TarefasComponent {
           this.admin = conta.role === 'ADMIN';
           this.usuarioId = conta.id;
           this.empresas = lista.filter((e) => e.ativa);
-          this.empresa =
-            this.tela === 'Painel' ? (this.empresas[0]?.id ?? null) : 0;
+          if (this.tela === 'Painel') {
+            if (this.route.snapshot.queryParamMap.get('escopo') === 'pessoal') {
+              this.empresa = null;
+            } else if (!this.admin) {
+              this.empresa = this.empresas[0]?.id ?? null;
+            }
+          }
           this.cat = cfg.categorias[0];
           await this.atualizar();
           const token = this.route.snapshot.queryParamMap.get('aviso');
           const id = this.route.snapshot.queryParamMap.get('item');
           if (token) {
-            const d = await this.api.get<{
-              id: number;
-              empresa: number | null;
-            }>('avisos/' + encodeURIComponent(token));
-            this.empresa = d.empresa;
-            await this.atualizar();
+            const d = await this.api.get<{ id: number }>(
+              'avisos/' + encodeURIComponent(token),
+            );
             await this.abrir(d.id);
           } else if (id) await this.abrir(Number(id));
         }),
     );
   }
-  async executar(fn: () => Promise<void>) {
+  async executar(fn: () => Promise<void>, sucesso?: string) {
     if (this.ocupado()) return;
     this.ocupado.set(true);
     this.erro.set('');
-    this.sucesso.set('');
     try {
       await fn();
+      if (sucesso) this.toast.success(sucesso);
     } catch (e) {
       const aviso = this.route.snapshot.queryParamMap.get('aviso');
       if (
@@ -139,7 +155,8 @@ export class TarefasComponent {
         });
         return;
       }
-      this.erro.set(mensagem(e));
+      if (sucesso) this.toast.error(mensagem(e));
+      else this.erro.set(mensagem(e));
     } finally {
       this.ocupado.set(false);
       this.cd.markForCheck();
@@ -187,14 +204,21 @@ export class TarefasComponent {
     this.formulario = false;
     this.tituloLista()?.nativeElement.focus();
   }
+  filtrarTipo(tipo: string) {
+    this.resetar();
+    this.card = '';
+    this.tipo = tipo;
+  }
   corresponde(i: Item, card: string) {
     const indice = this.titulos.indexOf(card);
     if (indice < 0) return true;
-    if (indice < 4) return pendente(i) && i.periodicidade === periodos[indice];
-    if (indice === 4) return pendente(i) && i.prazo < (this.config?.hoje ?? '');
+    if (indice < 4)
+      return tarefaPendenteDeEnvio(i) && i.periodicidade === periodos[indice];
+    if (indice === 4)
+      return tarefaPendenteDeEnvio(i) && i.prazo < (this.config?.hoje ?? '');
     if (i.tipo !== 'Chamado') return false;
     return indice === 5
-      ? ['Aberto', 'Em atendimento', 'Aguardando cliente'].includes(i.status)
+      ? chamadoEmAndamento(i)
       : indice === 6
         ? !!i.respondida
         : i.status === 'Aguardando cliente';
@@ -205,7 +229,7 @@ export class TarefasComponent {
   get proximos() {
     const hoje = this.config?.hoje ?? '';
     return this.itens
-      .filter((i) => pendente(i) && i.prazo >= hoje)
+      .filter((i) => tarefaPendenteDeEnvio(i) && i.prazo >= hoje)
       .sort((a, b) => a.prazo.localeCompare(b.prazo))
       .slice(0, 5);
   }
@@ -248,16 +272,21 @@ export class TarefasComponent {
       });
   }
   get estados() {
-    return [...new Set(this.itens.map((i) => i.status))];
+    const itens = this.tipo
+      ? this.itens.filter((item) => item.tipo === this.tipo)
+      : this.itens;
+    return [...new Set(itens.map((item) => item.status))];
   }
   get acoes() {
     const i = this.detalhe;
     if (!i) return [];
     if (i.tipo === 'Tarefa') {
-      if (!this.admin) return pendente(i) ? ['Enviar'] : [];
+      if (!this.admin) return tarefaPendenteDeEnvio(i) ? ['Enviar'] : [];
       if (['Concluída', 'Cancelada'].includes(i.status)) return [];
       return [
-        ...(i.destinatario === this.usuarioId && pendente(i) ? ['Enviar'] : []),
+        ...(i.destinatario === this.usuarioId && tarefaPendenteDeEnvio(i)
+          ? ['Enviar']
+          : []),
         ...(i.status === 'Rascunho'
           ? ['Publicar']
           : i.status === 'Enviada para análise'
@@ -283,8 +312,7 @@ export class TarefasComponent {
   }
   async abrir(id: number) {
     const detalhe = await this.api.get<Detalhe>('itens/' + id);
-    if (this.tela === 'Painel' && detalhe.empresa !== this.empresa) {
-      this.empresa = detalhe.empresa;
+    if (this.tela === 'Painel' && this.ajustarEscopo(detalhe.empresa)) {
       await this.atualizar();
     }
     this.detalhe = detalhe;
@@ -316,51 +344,57 @@ export class TarefasComponent {
         replaceUrl: true,
       });
   }
-  verAviso(aviso: Aviso) {
-    void this.executar(async () => {
-      if (this.tela === 'Painel' && this.empresa !== aviso.empresa) {
-        this.empresa = aviso.empresa;
-        this.card = '';
-        this.resetar();
-        await this.atualizar();
-      }
-      await this.abrir(aviso.item);
-    });
+  private ajustarEscopo(empresa: number | null) {
+    if (this.empresa === 0 || this.empresa === empresa) return false;
+    this.empresa = empresa;
+    this.card = '';
+    this.resetar();
+    return true;
   }
   recarregar() {
     window.location.reload();
   }
   novo(modelo?: Modelo) {
+    if (this.tela === 'Painel') {
+      this.empresaChamado =
+        this.empresa === 0 ? (this.empresas[0]?.id ?? null) : this.empresa;
+    }
     this.modelo = modelo;
     this.formulario = true;
     this.central = false;
     this.detalhe = undefined;
   }
   salvo() {
-    void this.executar(async () => {
-      await this.atualizar();
-      this.sucesso.set('Registro salvo.');
-    });
+    this.toast.success('Registro salvo.');
+    void this.executar(() => this.atualizar());
   }
   mudarEstado(id: number, estado: string) {
     void this.executar(async () => {
       await this.api.enviar('modelos/' + id, { estado }, 'PATCH');
       await this.atualizar();
-    });
+    }, 'Estado do modelo atualizado.');
   }
-  enviarChamado(file: HTMLInputElement) {
+  enviarChamado(form: NgForm, file: HTMLInputElement) {
+    const titulo = this.assunto.trim();
+    const descricao = this.descricao.trim();
+    if (form.invalid || !titulo || !descricao) {
+      this.toast.error('Confira o assunto e a descrição da solicitação.');
+      return;
+    }
     void this.executar(async () => {
+      const empresa = this.empresaChamado;
       const { id } = await this.api.enviar<{ id: number }>('chamados', {
-        empresa: this.empresa,
+        empresa,
         categoria: this.cat,
-        titulo: this.assunto,
-        descricao: this.descricao,
+        titulo,
+        descricao,
         arquivos: await carregarArquivos(file),
       });
       this.assunto = this.descricao = '';
+      this.ajustarEscopo(empresa);
       await this.atualizar();
       await this.abrir(id);
-    });
+    }, 'Solicitação aberta.');
   }
   aplicar(file: HTMLInputElement) {
     const id = this.detalhe?.id;
@@ -381,21 +415,18 @@ export class TarefasComponent {
       file.value = '';
       await this.atualizar();
       await this.abrir(id);
-      this.sucesso.set('Histórico atualizado.');
-    });
+    }, 'Histórico atualizado.');
   }
   baixar(id: number, nome: string) {
     const item = this.detalhe?.id;
     if (item) void this.executar(() => this.api.baixar(item, id, nome));
   }
   push(revogar: boolean) {
-    void this.executar(async () => {
-      await this.api.push(this.config?.push ?? '', revogar);
-      this.sucesso.set(
-        revogar
-          ? 'Dispositivo removido.'
-          : 'Notificações ativadas neste dispositivo.',
-      );
-    });
+    void this.executar(
+      () => this.api.push(this.config?.push ?? '', revogar),
+      revogar
+        ? 'Dispositivo removido.'
+        : 'Notificações ativadas neste dispositivo.',
+    );
   }
 }

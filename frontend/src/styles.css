@@ -26,8 +26,6 @@
   color-scheme: light;
   --bs-body-color: #27382e;
   --bs-body-color-rgb: 39, 56, 46;
-  --bs-body-bg: #f7f5ef;
-  --bs-body-bg-rgb: 247, 245, 239;
   --bs-emphasis-color: #1f2d24;
   --bs-emphasis-color-rgb: 31, 45, 36;
   --bs-tertiary-bg: #fff;
@@ -161,6 +159,11 @@ html {
   padding-block: clamp(3rem, 6vw, 5rem);
 }
 
+/* A cor vale apenas para a superfície da seção. */
+.site-section-bg {
+  background-color: light-dark(#f7f5ef, var(--bs-body-bg));
+}
+
 .section-heading {
   max-width: 46rem;
 }
@@ -279,8 +282,7 @@ html {
   height: 2.75rem;
 }
 
-:is(app-site-header, app-site, app-footer, app-login, app-cadastro, app-documento-legal, app-ativar-conta, #conteudo-principal)
-  :is(a, button, .btn):focus-visible {
+:is(app-site-header, app-site, app-footer, app-login, app-cadastro, app-documento-legal, app-ativar-conta, #conteudo-principal) :is(a, button, .btn):focus-visible {
   outline: 3px solid var(--bs-link-color);
   outline-offset: 3px;
 }

@@ -41,8 +41,9 @@ export class EntregasService
     clearInterval(this.timer);
   }
   chave() {
-    return this.cfg.get('VAPID_PRIVATE_KEY') && this.cfg.get('VAPID_SUBJECT')
-      ? this.cfg.get<string>('VAPID_PUBLIC_KEY', '')
+    return this.cfg.get<string>('VAPID_PRIVATE_KEY')?.trim() &&
+      this.cfg.get<string>('VAPID_SUBJECT')?.trim()
+      ? this.cfg.get<string>('VAPID_PUBLIC_KEY', '').trim()
       : '';
   }
   async destino(a: AtorCadastro, token: string) {

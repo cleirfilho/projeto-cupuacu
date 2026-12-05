@@ -4,10 +4,36 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { TarefasApi } from './tarefas.api';
 
 describe('API de tarefas autenticada', () => {
+  it('distingue push sem configuração de notificações bloqueadas no navegador', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), { provide: AuthService, useValue: {} }],
+    });
+    const solicitarPermissao = vi.fn().mockResolvedValue('denied');
+    const registrar = vi.fn();
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('PushManager', vi.fn());
+    vi.stubGlobal('Notification', { requestPermission: solicitarPermissao });
+    vi.stubGlobal('navigator', { serviceWorker: { register: registrar } });
+    try {
+      const tarefas = TestBed.inject(TarefasApi);
+      await expect(tarefas.push('', false)).rejects.toThrow(
+        'configuradas no servidor',
+      );
+      expect(solicitarPermissao).not.toHaveBeenCalled();
+      await expect(tarefas.push('chave-publica', false)).rejects.toThrow(
+        'bloqueadas no navegador',
+      );
+      expect(registrar).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('envia o token atual na leitura, escrita e transferência de documentos', async () => {
     let token = 'sessao-inicial';
     TestBed.configureTestingModule({

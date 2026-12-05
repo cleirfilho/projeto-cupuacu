@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -105,7 +106,17 @@ export class ModeloDto extends ObrigacaoDto {
   @IsInt() @Min(0) @Max(365) antecedencia!: number;
 }
 export class ChamadoDto extends ComArquivos {
-  @IsInt() @Min(1) empresa!: number;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: 1,
+    description:
+      'Empresa vinculada ao chamado. Sem empresa, o chamado pertence à conta autenticada.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  empresa?: number | null;
   @IsIn(categorias) categoria!: string;
   @IsString() @Matches(/\S/) @MaxLength(160) titulo!: string;
   @IsString() @Matches(/\S/) @MaxLength(6000) descricao!: string;

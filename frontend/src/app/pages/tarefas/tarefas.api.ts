@@ -44,6 +44,18 @@ export interface Detalhe extends Item {
   }[];
   arquivos: { id: number; evento: number; nome: string }[];
 }
+export function tarefaPendenteDeEnvio(item: Item): boolean {
+  return ['Pendente de envio', 'Aguardando complementação'].includes(
+    item.status,
+  );
+}
+
+export function chamadoEmAndamento(item: Item): boolean {
+  return (
+    item.tipo === 'Chamado' &&
+    ['Aberto', 'Em atendimento', 'Aguardando cliente'].includes(item.status)
+  );
+}
 export interface Aviso {
   id: number;
   item: number;
@@ -155,16 +167,24 @@ export class TarefasApi {
       throw new Error(
         'Push indisponível. No iPhone, adicione o site à Tela de Início e abra pelo ícone.',
       );
-    if (
-      !revogar &&
-      (!chave || (await Notification.requestPermission()) !== 'granted')
-    )
-      throw new Error('Push não foi ativado. Os avisos continuam na central.');
-    await navigator.serviceWorker.register('/tarefas-push.js', {
+    if (!revogar) {
+      if (!chave)
+        throw new Error(
+          'As notificações push ainda não foram configuradas no servidor. Os avisos continuam na central.',
+        );
+      const permissao = await Notification.requestPermission();
+      if (permissao === 'denied')
+        throw new Error(
+          'As notificações estão bloqueadas no navegador. Permita notificações para este site e tente novamente.',
+        );
+      if (permissao !== 'granted')
+        throw new Error(
+          'Permita as notificações quando o navegador pedir autorização. Os avisos continuam na central.',
+        );
+    }
+    const reg = await navigator.serviceWorker.register('/tarefas-push.js', {
       scope: '/admin/tarefas',
     });
-    const reg = await navigator.serviceWorker.getRegistration('/admin/tarefas');
-    if (!reg) throw new Error('Registro do dispositivo indisponível.');
     if (!reg.active)
       await new Promise<void>((resolve, reject) => {
         const worker = reg.installing ?? reg.waiting;

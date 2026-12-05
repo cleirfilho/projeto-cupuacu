@@ -1,104 +1,181 @@
-<section
-  class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4"
->
-  <div>
-    <p class="text-uppercase fw-semibold small text-primary-emphasis mb-2">
-      Visão geral
-    </p>
-    <h2 class="h3 fw-bold mb-2">Bem-vindo, Administrador</h2>
-    <p class="text-body-secondary mb-0">
-      Acompanhe os principais indicadores da operação contábil.
-    </p>
-  </div>
-  <span class="badge rounded-pill bg-body-secondary text-body border px-3 py-2">
-    Dados demonstrativos
-  </span>
-</section>
+@if (estado(); as dados) {
+  @if (dados.perfil === 'ADMIN') {
+    <header class="mb-4">
+      <h2 class="h3 fw-bold mb-2">Visão geral</h2>
+      <p class="text-body-secondary mb-0">
+        Acompanhe as tarefas, as empresas e a operação contábil.
+      </p>
+    </header>
 
-<div class="row g-4">
-  @for (metric of metrics; track metric.label) {
-    <div class="col-12 col-sm-6 col-xxl-3">
-      <article class="card rounded-4 h-100 border-0 bg-body-tertiary shadow-sm">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-start justify-content-between gap-3">
-            <div>
-              <p class="text-body-secondary fw-semibold mb-2">
-                {{ metric.label }}
-              </p>
-              <p class="display-6 fw-bold lh-1 mb-3">{{ metric.value }}</p>
-              <p class="small text-body-secondary mb-0">{{ metric.detail }}</p>
+    <div class="row g-3">
+      @for (indicador of dados.indicadores; track indicador.rotulo) {
+        <div class="col-md-4">
+          <section
+            class="card rounded-4 h-100 border-0 bg-body-tertiary shadow-sm"
+          >
+            <div class="card-body d-flex flex-column p-3 p-lg-4">
+              <div
+                class="d-flex align-items-start justify-content-between gap-3 mb-3"
+              >
+                <div>
+                  <h3 class="h6 mb-2">{{ indicador.rotulo }}</h3>
+                  <p class="display-6 fw-bold lh-1 mb-0">
+                    {{ indicador.total }}
+                  </p>
+                  @if (indicador.detalhe) {
+                    <p class="small text-body-secondary mt-2 mb-0">
+                      {{ indicador.detalhe }}
+                    </p>
+                  }
+                </div>
+                <span
+                  class="metric-icon d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 bg-{{
+                    indicador.cor
+                  }}-subtle text-{{ indicador.cor }}-emphasis"
+                  aria-hidden="true"
+                >
+                  <i class="bi {{ indicador.icone }} fs-5"></i>
+                </span>
+              </div>
+              <a
+                class="mt-auto align-self-start"
+                [routerLink]="indicador.rota"
+                [queryParams]="indicador.parametros"
+              >
+                {{ indicador.acao }}
+              </a>
             </div>
-            <div
-              class="metric-icon d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 fw-bold bg-{{
-                metric.tone
-              }}-subtle text-{{ metric.tone }}-emphasis"
-              aria-hidden="true"
-            >
-              {{ metric.icon }}
-            </div>
-          </div>
+          </section>
         </div>
-      </article>
+      }
     </div>
-  }
-</div>
+    <section
+      class="card rounded-4 border-0 bg-body-tertiary shadow-sm mt-3"
+      aria-labelledby="chamados-em-andamento"
+    >
+      <div class="card-body p-3 p-lg-4">
+        <div
+          class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2"
+        >
+          <h3 id="chamados-em-andamento" class="h5 fw-bold mb-0">
+            Chamados recentes em andamento
+          </h3>
+          <a routerLink="/admin/tarefas/chamados">Ver todos os chamados</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          @for (chamado of dados.chamadosRecentes; track chamado.id) {
+            <li class="list-group-item bg-transparent px-0">
+              <a
+                routerLink="/admin/tarefas/chamados"
+                [queryParams]="{ item: chamado.id }"
+                class="fw-semibold text-break"
+                >{{ chamado.titulo }}</a
+              >
+              <span class="d-block small text-body-secondary">
+                {{ chamado.status }}
+                @if (
+                  chamado.nomeEmpresa || chamado.nomeDestinatario;
+                  as solicitante
+                ) {
+                  · {{ solicitante }}
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="list-group-item bg-transparent text-body-secondary px-0">
+              Nenhum chamado em andamento.
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
 
-<section class="card rounded-4 border-0 bg-body-tertiary shadow-sm mt-4">
-  <div class="card-body p-4">
-    <div
-      class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6">
+        <section
+          class="card rounded-4 h-100 border-0 bg-body-tertiary shadow-sm"
+        >
+          <div class="card-body p-3 p-lg-4">
+            <h3 class="h5 fw-bold mb-3">Resumo operacional</h3>
+            <dl class="list-group list-group-flush mb-0">
+              @for (indicador of dados.resumo; track indicador.rotulo) {
+                <div
+                  class="list-group-item bg-transparent d-flex justify-content-between gap-3 px-0"
+                >
+                  <dt class="fw-normal">{{ indicador.rotulo }}</dt>
+                  <dd class="fw-semibold mb-0">{{ indicador.total }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-6">
+        <section
+          class="card rounded-4 h-100 border-0 bg-body-tertiary shadow-sm"
+        >
+          <div class="card-body p-3 p-lg-4">
+            <h3 class="h5 fw-bold mb-3">Minhas tarefas recentes</h3>
+            <ul class="list-group list-group-flush">
+              @for (tarefa of dados.tarefasRecentes; track tarefa.id) {
+                <li class="list-group-item bg-transparent px-0">
+                  <a
+                    routerLink="/admin/tarefas"
+                    [queryParams]="{ escopo: 'pessoal', item: tarefa.id }"
+                    class="fw-semibold text-break"
+                  >
+                    {{ tarefa.titulo }}
+                  </a>
+                  <span class="d-block small text-body-secondary">{{
+                    tarefa.status
+                  }}</span>
+                </li>
+              } @empty {
+                <li
+                  class="list-group-item bg-transparent text-body-secondary px-0"
+                >
+                  Nenhuma tarefa destinada à sua conta.
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  } @else if (dados.perfil === 'USUARIO') {
+    <header
+      class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4"
     >
       <div>
-        <h3 class="h5 fw-bold mb-1">Resumo operacional</h3>
-        <p class="text-body-secondary small mb-0">
-          Situação atual da carteira de clientes
+        <h2 class="h3 fw-bold mb-2">Resumo geral</h2>
+        <p class="text-body-secondary mb-0">
+          Tarefas pessoais e registros das suas empresas.
         </p>
       </div>
-      <span class="badge bg-success-subtle text-success-emphasis px-3 py-2">
-        Operação estável
-      </span>
-    </div>
-
-    <div class="row g-4">
-      <div class="col-md-4">
-        <p class="small text-body-secondary mb-2">Obrigações entregues</p>
-        <div
-          class="progress rounded-pill"
-          role="progressbar"
-          aria-label="Obrigações entregues"
-          aria-valuenow="82"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="progress-bar" style="width: 82%">82%</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <p class="small text-body-secondary mb-2">Cadastros revisados</p>
-        <div
-          class="progress rounded-pill"
-          role="progressbar"
-          aria-label="Cadastros revisados"
-          aria-valuenow="68"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="progress-bar bg-secondary" style="width: 68%">68%</div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <p class="small text-body-secondary mb-2">Pendências resolvidas</p>
-        <div
-          class="progress rounded-pill"
-          role="progressbar"
-          aria-label="Pendências resolvidas"
-          aria-valuenow="74"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="progress-bar bg-success" style="width: 74%">74%</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+      <a class="btn btn-outline-primary" routerLink="/admin/tarefas"
+        >Acessar tarefas</a
+      >
+    </header>
+    <ul
+      class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 list-unstyled mb-0"
+    >
+      @for (indicador of dados.indicadores; track indicador.rotulo) {
+        <li class="col">
+          <div
+            class="card h-100 rounded-4 border-0 bg-body-tertiary shadow-sm p-3 p-lg-4"
+          >
+            <h3 class="h6 fw-semibold mb-2">{{ indicador.rotulo }}</h3>
+            <p class="display-6 fw-bold lh-1 mb-0">{{ indicador.total }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="alert alert-danger" role="alert">
+      Não foi possível carregar o dashboard.
+    </p>
+  }
+} @else {
+  <p class="text-body-secondary" role="status">Carregando dashboard…</p>
+}

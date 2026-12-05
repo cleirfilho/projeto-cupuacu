@@ -19,6 +19,11 @@ export type TipoDocumento = 'TERMOS' | 'PRIVACIDADE';
 export type PapelEmpresa = 'ADMINISTRADOR' | 'MEMBRO';
 export type StatusVinculo = 'PENDENTE' | 'ATIVO' | 'INATIVO';
 
+export interface ContaAutenticada {
+  id: number;
+  role: 'ADMIN' | 'USUARIO';
+}
+
 export interface DocumentoLegal {
   id: number;
   tipo: TipoDocumento;
@@ -225,7 +230,7 @@ export class CadastroService {
   }
 
   conta() {
-    return this.http.get<{ id: number; role: 'ADMIN' | 'USUARIO' }>(
+    return this.http.get<ContaAutenticada>(
       this.api + '/conta',
       this.autenticado(),
     );

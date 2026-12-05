@@ -46,14 +46,6 @@
 
       <nav class="nav nav-pills flex-column gap-1" aria-label="Menu principal">
         <a
-          class="nav-link"
-          routerLink="/admin/tarefas"
-          routerLinkActive="active"
-          (click)="closeMenu()"
-          ><i class="bi bi-list-check me-2" aria-hidden="true"></i>Tarefas e
-          solicitações</a
-        >
-        <a
           routerLink="/admin/dashboard"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
@@ -61,6 +53,34 @@
           (click)="closeMenu()"
         >
           <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard
+        </a>
+        <a
+          class="nav-link"
+          routerLink="/admin/tarefas"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-list-check me-2" aria-hidden="true"></i>
+          {{ conta()?.role === 'ADMIN' ? 'Tarefas e solicitações' : 'Tarefas' }}
+        </a>
+        <a
+          routerLink="/admin/empresas"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-link"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-buildings me-2" aria-hidden="true"></i>Empresas
+        </a>
+        <a
+          routerLink="/admin/simulador"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-link"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-calculator me-2" aria-hidden="true"></i>Simulador
         </a>
         @if (conta()?.role === 'ADMIN') {
           <a
@@ -91,24 +111,6 @@
             <i class="bi bi-table me-2" aria-hidden="true"></i>Tabela comercial
           </a>
         }
-        <a
-          routerLink="/admin/empresas"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          class="nav-link"
-          (click)="closeMenu()"
-        >
-          <i class="bi bi-buildings me-2" aria-hidden="true"></i>Empresas
-        </a>
-        <a
-          routerLink="/admin/simulador"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          class="nav-link"
-          (click)="closeMenu()"
-        >
-          <i class="bi bi-calculator me-2" aria-hidden="true"></i>Simulador
-        </a>
         @if (conta()?.role === 'ADMIN') {
           <a
             routerLink="/admin/documentos-legais"
@@ -118,7 +120,7 @@
             (click)="closeMenu()"
           >
             <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i
-            >Termos de Uso e Política de Privacidade
+            >Gerenciar documentos legais
           </a>
         }
         <a

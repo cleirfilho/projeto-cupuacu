@@ -12,7 +12,10 @@ import { MensalidadesModule } from './mensalidades/mensalidades.module';
 import { CreateTabelaComercial1796299200000 } from './mensalidades/tabela-comercial.migration';
 import { UserModule } from './users/user.module';
 import { TarefasModule } from './tarefas/tarefas.module';
-import { DestinatarioTarefa1796486500000 } from './tarefas/destinatario.migration';
+import {
+  ChamadoPessoal1796486600000,
+  DestinatarioTarefa1796486500000,
+} from './tarefas/destinatario.migration';
 import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
 
 @Module({
@@ -36,6 +39,7 @@ import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
           UpdateBlogHeading1796479200000,
           TarefasContabeis1796486400000,
           DestinatarioTarefa1796486500000,
+          ChamadoPessoal1796486600000,
         ],
         migrationsRun: true,
       }),

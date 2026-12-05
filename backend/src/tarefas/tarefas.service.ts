@@ -274,12 +274,15 @@ export class TarefasService implements OnApplicationBootstrap, OnModuleDestroy {
   }
   chamado(a: AtorCadastro, c: ChamadoDto) {
     return this.tx.run(async (m) => {
-      await this.empresas.acessar(m, a, c.empresa);
+      const empresa = c.empresa ?? null;
+      if (empresa !== null) await this.empresas.acessar(m, a, empresa);
+      const destinatario = empresa === null ? a.id : null;
       const avisos = JSON.stringify(avisosPadrao);
       await m.query(
-        "INSERT INTO tarefa_itens(empresa,tipo,titulo,descricao,status,categoria,avisos,criado) VALUES(?,'Chamado',?,?,'Aberto',?,?,?)",
+        "INSERT INTO tarefa_itens(empresa,destinatario,tipo,titulo,descricao,status,categoria,avisos,criado) VALUES(?,?,'Chamado',?,?,'Aberto',?,?,?)",
         [
-          c.empresa,
+          empresa,
+          destinatario,
           c.titulo,
           c.descricao,
           c.categoria,
@@ -299,7 +302,7 @@ export class TarefasService implements OnApplicationBootstrap, OnModuleDestroy {
       await this.anexar(m, c.arquivos, evento, null);
       await this.central.agendar(
         m,
-        { id, empresa: c.empresa, prazo: '', avisos },
+        { id, empresa, destinatario, prazo: '', avisos },
         'abertura',
         'Novo chamado',
         true,
@@ -333,7 +336,7 @@ export class TarefasService implements OnApplicationBootstrap, OnModuleDestroy {
     if (!item) throw new NotFoundException();
     if (item.empresa !== null) await this.empresas.acessar(m, a, item.empresa);
     else if (item.destinatario !== a.id && a.role !== 'ADMIN')
-      throw new ForbiddenException('Tarefa destinada a outro usuário.');
+      throw new ForbiddenException('Registro destinado a outro usuário.');
     return item;
   }
   async detalhe(a: AtorCadastro, id: number) {

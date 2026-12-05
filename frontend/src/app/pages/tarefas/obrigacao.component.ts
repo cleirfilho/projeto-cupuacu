@@ -6,7 +6,8 @@ import {
   signal,
   OnInit,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
+import { HotToastService } from '@ngxpert/hot-toast';
 import {
   Arquivo,
   carregarArquivos,
@@ -27,8 +28,8 @@ export class ObrigacaoComponent implements OnInit {
   readonly modelo = input<Modelo>();
   readonly salvo = output<void>();
   private api = inject(TarefasApi);
+  private readonly toast = inject(HotToastService);
   destino: 'Empresa' | 'Usuário' = 'Empresa';
-  erro = signal('');
   ocupado = signal(false);
   datas = signal<{ publicacao: string; prazo: string }[]>([]);
   f: Formulario = {
@@ -63,10 +64,20 @@ export class ObrigacaoComponent implements OnInit {
     if (m) this.f = { ...this.f, ...structuredClone(m.config) };
     if (this.f.destinatario) this.destino = 'Usuário';
   }
-  async enviar(input: HTMLInputElement, previa = false) {
+  async enviar(form: NgForm, input: HTMLInputElement, previa = false) {
     if (this.ocupado()) return;
+    if (form.invalid) {
+      input.form
+        ?.querySelector<HTMLElement>(
+          '.form-control.ng-invalid, .form-select.ng-invalid',
+        )
+        ?.focus();
+      this.toast.error(
+        'Confira os campos obrigatórios e os valores informados.',
+      );
+      return;
+    }
     this.ocupado.set(true);
-    this.erro.set('');
     try {
       const {
         periodicidade,
@@ -114,7 +125,7 @@ export class ObrigacaoComponent implements OnInit {
       } else await this.api.enviar('obrigacoes', { ...dados, prazo, publicar });
       this.salvo.emit();
     } catch (e) {
-      this.erro.set(mensagem(e));
+      this.toast.error(mensagem(e));
     } finally {
       this.ocupado.set(false);
     }
