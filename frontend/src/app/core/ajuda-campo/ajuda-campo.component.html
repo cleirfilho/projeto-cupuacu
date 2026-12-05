@@ -1,0 +1,59 @@
+@let conteudo = ajuda();
+@if (conteudo.exemplo || conteudo.orientacao || conteudo.link || contexto()) {
+  <ng-template #detalhes>
+    <p class="mb-0">{{ conteudo.descricao }}</p>
+    @if (conteudo.exemplo) {
+      <p class="mb-0 mt-2"><strong>Exemplo</strong> {{ conteudo.exemplo }}</p>
+    }
+    @if (conteudo.orientacao) {
+      <p class="mb-0 mt-2">{{ conteudo.orientacao }}</p>
+    }
+    @if (contexto()) {
+      <p class="mb-0 mt-2">{{ contexto() }}</p>
+    }
+    @if (conteudo.link; as url) {
+      <a
+        class="d-inline-block mt-2"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        (keydown.escape)="botao.focus()"
+        >Documentação oficial (nova aba)</a
+      >
+    }
+  </ng-template>
+  <button
+    #botao
+    type="button"
+    class="btn p-0 text-body-secondary"
+    [attr.aria-label]="'Ajuda sobre ' + conteudo.titulo"
+    [attr.aria-expanded]="aberto()"
+    [attr.aria-haspopup]="conteudo.link ? 'dialog' : null"
+    [ngbPopover]="detalhes"
+    [popoverTitle]="conteudo.titulo"
+    [placement]="posicao()"
+    [autoClose]="'outside'"
+    container="body"
+    triggers="click"
+    [animation]="false"
+    (shown)="abriuPopover(botao)"
+    (hidden)="aberto.set(false)"
+  >
+    <i class="bi bi-question-circle" aria-hidden="true"></i>
+  </button>
+} @else {
+  <button
+    #tooltip="ngbTooltip"
+    type="button"
+    class="btn p-0 text-body-secondary"
+    [attr.aria-label]="'Ajuda sobre ' + conteudo.titulo"
+    [ngbTooltip]="conteudo.descricao"
+    [placement]="posicao()"
+    container="body"
+    triggers="hover focus"
+    [animation]="false"
+    (click)="tooltip.open()"
+  >
+    <i class="bi bi-question-circle" aria-hidden="true"></i>
+  </button>
+}

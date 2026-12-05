@@ -3,9 +3,13 @@
 >
   <h2 class="h3 fw-bold mb-0">Notas fiscais</h2>
   @if (empresas().length) {
-    <label
-      >Empresa
+    <div>
+      <div class="d-flex align-items-center gap-1">
+        <label for="nfse-empresa">Empresa</label
+        ><app-ajuda-campo [ajuda]="ajudas.empresa" />
+      </div>
       <select
+        id="nfse-empresa"
         class="form-select"
         [(ngModel)]="empresa"
         (ngModelChange)="trocarEmpresa()"
@@ -20,7 +24,7 @@
           </option>
         }
       </select>
-    </label>
+    </div>
   }
 </header>
 
@@ -139,7 +143,8 @@
             }
             @if (nota.chave) {
               <p class="text-break">
-                <strong>Chave de acesso:</strong> {{ nota.chave }}
+                <strong>Chave de acesso</strong>
+                <app-ajuda-campo [ajuda]="ajudas.chave" /> {{ nota.chave }}
               </p>
             }
             @if (nota.erro) {
@@ -231,9 +236,13 @@
                   (ngSubmit)="situacao(nota.id, true)"
                   class="mt-2 d-grid gap-2"
                 >
-                  <label
-                    >Motivo
+                  <div>
+                    <div class="d-flex align-items-center gap-1">
+                      <label for="nfse-motivo">Motivo</label
+                      ><app-ajuda-campo [ajuda]="ajudas.motivo" />
+                    </div>
                     <select
+                      id="nfse-motivo"
                       class="form-select"
                       name="motivo"
                       [(ngModel)]="motivo"
@@ -242,10 +251,14 @@
                       <option value="2">Serviço não prestado</option>
                       <option value="9">Outros</option>
                     </select>
-                  </label>
-                  <label
-                    >Justificativa
+                  </div>
+                  <div>
+                    <div class="d-flex align-items-center gap-1">
+                      <label for="nfse-justificativa">Justificativa</label
+                      ><app-ajuda-campo [ajuda]="ajudas.justificativa" />
+                    </div>
                     <textarea
+                      id="nfse-justificativa"
                       class="form-control"
                       name="justificativa"
                       [(ngModel)]="justificativa"
@@ -253,7 +266,7 @@
                       minlength="15"
                       maxlength="255"
                     ></textarea>
-                  </label>
+                  </div>
                   <div>
                     <button
                       class="btn btn-outline-danger"
@@ -294,9 +307,13 @@
             {{ empresa ? 'Documentos da empresa' : 'Todas as notas fiscais' }}
           </h3>
           <div class="d-flex flex-wrap gap-2 mb-3">
-            <label
-              >Ambiente
+            <div>
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-ambienteFiltro">Ambiente</label
+                ><app-ajuda-campo [ajuda]="ajudas.ambienteFiltro" />
+              </div>
               <select
+                id="nfse-ambienteFiltro"
                 class="form-select"
                 [(ngModel)]="filtroAmbiente"
                 (ngModelChange)="paginar()"
@@ -304,11 +321,15 @@
                 <option value="">Todos</option>
                 <option value="producao">Produção</option>
                 <option value="restrita">Homologação</option>
-              </select></label
-            >
-            <label
-              >Situação
+              </select>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-estadoFiltro">Situação</label
+                ><app-ajuda-campo [ajuda]="ajudas.estadoFiltro" />
+              </div>
               <select
+                id="nfse-estadoFiltro"
                 class="form-select"
                 [(ngModel)]="filtroEstado"
                 (ngModelChange)="paginar()"
@@ -330,57 +351,94 @@
                     {{ estado.replaceAll('_', ' ') }}
                   </option>
                 }
-              </select></label
-            >
+              </select>
+            </div>
           </div>
           <details class="mb-3">
             <summary>Busca e filtros por período</summary>
             <form class="row g-2 mt-1" (ngSubmit)="paginar()">
-              <label class="col-lg-8"
-                >CNPJ, tomador, município IBGE, número, chave ou DPS<input
+              <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="nfse-busca"
+                    >CNPJ, tomador, município IBGE, número, chave ou DPS</label
+                  ><app-ajuda-campo [ajuda]="ajudas.busca" />
+                </div>
+                <input
+                  id="nfse-busca"
                   class="form-control"
                   name="busca"
                   type="search"
                   maxlength="150"
                   [(ngModel)]="filtros.busca"
-              /></label>
+                />
+              </div>
               @if (admin) {
-                <label class="col-lg-4"
-                  >ID do usuário emissor<input
+                <div class="col-lg-4">
+                  <div class="d-flex align-items-center gap-1">
+                    <label for="nfse-ator">ID do usuário emissor</label
+                    ><app-ajuda-campo [ajuda]="ajudas.ator" />
+                  </div>
+                  <input
+                    id="nfse-ator"
                     class="form-control"
                     name="ator"
                     inputmode="numeric"
                     [(ngModel)]="filtros.ator"
-                /></label>
+                  />
+                </div>
               }
-              <label class="col-sm-6 col-lg-3"
-                >Emissão inicial<input
+              <div class="col-sm-6 col-lg-3">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="nfse-emissaoDesde">Emissão inicial</label
+                  ><app-ajuda-campo [ajuda]="ajudas.emissaoDesde" />
+                </div>
+                <input
+                  id="nfse-emissaoDesde"
                   class="form-control"
                   name="emissaoDesde"
                   type="date"
                   [(ngModel)]="filtros.emissaoDesde"
-              /></label>
-              <label class="col-sm-6 col-lg-3"
-                >Emissão final<input
+                />
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="nfse-emissaoAte">Emissão final</label
+                  ><app-ajuda-campo [ajuda]="ajudas.emissaoAte" />
+                </div>
+                <input
+                  id="nfse-emissaoAte"
                   class="form-control"
                   name="emissaoAte"
                   type="date"
                   [(ngModel)]="filtros.emissaoAte"
-              /></label>
-              <label class="col-sm-6 col-lg-3"
-                >Competência inicial<input
+                />
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="nfse-competenciaDesde">Competência inicial</label
+                  ><app-ajuda-campo [ajuda]="ajudas.competenciaDesde" />
+                </div>
+                <input
+                  id="nfse-competenciaDesde"
                   class="form-control"
                   name="competenciaDesde"
                   type="date"
                   [(ngModel)]="filtros.competenciaDesde"
-              /></label>
-              <label class="col-sm-6 col-lg-3"
-                >Competência final<input
+                />
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <div class="d-flex align-items-center gap-1">
+                  <label for="nfse-competenciaAte">Competência final</label
+                  ><app-ajuda-campo [ajuda]="ajudas.competenciaAte" />
+                </div>
+                <input
+                  id="nfse-competenciaAte"
                   class="form-control"
                   name="competenciaAte"
                   type="date"
                   [(ngModel)]="filtros.competenciaAte"
-              /></label>
+                />
+              </div>
               <div>
                 <button class="btn btn-outline-primary">Aplicar filtros</button>
               </div>
@@ -496,31 +554,54 @@
         >
           <h3 class="h5">Configurações fiscais</h3>
           <div class="row g-3 mb-3">
-            <label class="col-md-4"
-              >Município (IBGE)<input
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-municipio">Município (IBGE)</label
+                ><app-ajuda-campo [ajuda]="ajudas.municipio" />
+              </div>
+              <input
+                id="nfse-municipio"
                 class="form-control"
                 required
                 pattern="[0-9]{7}"
                 name="municipio"
                 [(ngModel)]="fiscal.municipio"
-            /></label>
-            <label class="col-md-4"
-              >Inscrição municipal<input
+              />
+            </div>
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-inscricao">Inscrição municipal</label
+                ><app-ajuda-campo [ajuda]="ajudas.inscricao" />
+              </div>
+              <input
+                id="nfse-inscricao"
                 class="form-control"
                 maxlength="15"
                 name="inscricao"
                 [(ngModel)]="fiscal.inscricaoMunicipal"
-            /></label>
-            <label class="col-md-4"
-              >Série da DPS<input
+              />
+            </div>
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-serie">Série da DPS</label
+                ><app-ajuda-campo [ajuda]="ajudas.serie" />
+              </div>
+              <input
+                id="nfse-serie"
                 class="form-control"
                 required
                 pattern="[1-9][0-9]{0,4}"
                 name="serie"
                 [(ngModel)]="fiscal.serie"
-            /></label>
-            <label class="col-md-4"
-              >Opção pelo Simples nacional<select
+              />
+            </div>
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-simples">Opção pelo Simples nacional</label
+                ><app-ajuda-campo [ajuda]="ajudas.simples" />
+              </div>
+              <select
+                id="nfse-simples"
                 class="form-select"
                 required
                 name="simples"
@@ -530,54 +611,74 @@
                 <option value="1">Não optante</option>
                 <option value="2">MEI</option>
                 <option value="3">ME/EPP</option>
-              </select></label
-            >
-            <label class="col-md-4"
-              >Regime de apuração do Simples (1 a 3)<input
+              </select>
+            </div>
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-apuracao"
+                  >Regime de apuração do Simples (1 a 3)</label
+                ><app-ajuda-campo [ajuda]="ajudas.apuracao" />
+              </div>
+              <input
+                id="nfse-apuracao"
                 class="form-control"
                 pattern="[1-3]"
                 name="apuracao"
                 [(ngModel)]="fiscal.apuracao"
-            /></label>
-            <label class="col-md-4"
-              >Código do regime especial (0 a 6)<input
+              />
+            </div>
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-regime"
+                  >Código do regime especial (0 a 6)</label
+                ><app-ajuda-campo [ajuda]="ajudas.regime" />
+              </div>
+              <input
+                id="nfse-regime"
                 class="form-control"
                 required
                 pattern="[0-6]"
                 name="regime"
                 [(ngModel)]="fiscal.regime"
-            /></label>
+              />
+            </div>
           </div>
-          <label class="form-check mb-2"
-            ><input
-              class="form-check-input"
-              type="checkbox"
-              name="habilitada"
-              [(ngModel)]="fiscal.habilitada"
-            />
-            Habilitar emissão</label
-          >
-          <label class="form-check mb-2"
-            ><input
-              class="form-check-input"
-              type="checkbox"
-              name="producao"
-              [(ngModel)]="fiscal.producao"
-            />
-            Habilitar produção</label
-          >
-          @if (fiscal.producao && cfg.ambiente !== 'producao') {
-            <label class="form-check mb-3"
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <label class="form-check mb-0"
               ><input
                 class="form-check-input"
-                required
                 type="checkbox"
-                name="confirmar"
-                [(ngModel)]="confirmarProducao"
+                name="habilitada"
+                [(ngModel)]="fiscal.habilitada"
               />
-              Confirmo que a empresa poderá emitir documentos com validade
-              fiscal.</label
-            >
+              Habilitar emissão</label
+            ><app-ajuda-campo [ajuda]="ajudas.habilitada" />
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <label class="form-check mb-0"
+              ><input
+                class="form-check-input"
+                type="checkbox"
+                name="producao"
+                [(ngModel)]="fiscal.producao"
+              />
+              Habilitar produção</label
+            ><app-ajuda-campo [ajuda]="ajudas.producao" />
+          </div>
+          @if (fiscal.producao && cfg.ambiente !== 'producao') {
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <label class="form-check mb-0"
+                ><input
+                  class="form-check-input"
+                  required
+                  type="checkbox"
+                  name="confirmar"
+                  [(ngModel)]="confirmarProducao"
+                />
+                Confirmo que a empresa poderá emitir documentos com validade
+                fiscal.</label
+              ><app-ajuda-campo [ajuda]="ajudas.confirmar" />
+            </div>
           }
           <div>
             <button class="btn btn-primary" [disabled]="configForm.invalid">
@@ -590,24 +691,34 @@
         <section class="card card-body rounded-4">
           <h3 class="h5">Certificado digital A1</h3>
           <form class="row g-3 mb-3" (ngSubmit)="salvarCertificado(arquivo)">
-            <label class="col-md-6"
-              >Arquivo .pfx ou .p12
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-arquivo">Arquivo .pfx ou .p12</label
+                ><app-ajuda-campo [ajuda]="ajudas.arquivo" />
+              </div>
               <input
+                id="nfse-arquivo"
                 #arquivo
                 class="form-control"
                 required
                 type="file"
                 accept=".pfx,.p12"
-            /></label>
-            <label class="col-md-6"
-              >Senha
+              />
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-1">
+                <label for="nfse-senha">Senha</label
+                ><app-ajuda-campo [ajuda]="ajudas.senha" />
+              </div>
               <input
+                id="nfse-senha"
                 class="form-control"
                 type="password"
                 name="senha"
                 autocomplete="off"
                 [(ngModel)]="senha"
-            /></label>
+              />
+            </div>
             <div>
               <button class="btn btn-primary">Vincular certificado</button>
             </div>
@@ -617,6 +728,7 @@
               <li class="list-group-item">
                 {{ cert.titular }} · {{ cert.ativo ? 'Ativo' : 'Inativo' }} ·
                 Validade {{ cert.validade | date: 'dd/MM/yyyy' }}
+                <app-ajuda-campo [ajuda]="ajudas.validade" />
                 @if (cert.ativo && vencimento(cert.validade); as alerta) {
                   <span class="badge text-bg-warning ms-2">{{ alerta }}</span>
                 }
@@ -650,15 +762,17 @@
       @case ('transmissoes') {
         <section class="card card-body rounded-4 mb-4">
           <h3 class="h5">Distribuição pelo ADN</h3>
-          <label class="form-check mb-2"
-            ><input
-              type="checkbox"
-              class="form-check-input"
-              [(ngModel)]="adnHomologacao"
-              (ngModelChange)="documentosAdn.set([])"
-            />
-            Consultar em homologação</label
-          >
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <label class="form-check mb-0"
+              ><input
+                type="checkbox"
+                class="form-check-input"
+                [(ngModel)]="adnHomologacao"
+                (ngModelChange)="documentosAdn.set([])"
+              />
+              Consultar em homologação</label
+            ><app-ajuda-campo [ajuda]="ajudas.adnHomologacao" />
+          </div>
           <div class="d-flex gap-2 flex-wrap mb-3">
             <button
               type="button"
@@ -731,13 +845,22 @@
   >
     <h3 class="h5">
       {{ tela() === 'simulacao' ? 'Simulador de NFS-e' : 'Emitir nota fiscal' }}
+      <app-ajuda-campo
+        [ajuda]="
+          tela() === 'simulacao' ? ajudas.simulacao : ajudas.ambienteEmissao
+        "
+      />
     </h3>
     <details class="mb-3">
       <summary>Tomadores e serviços favoritos</summary>
       <div class="row g-3 mt-1">
-        <label class="col-md-6"
-          >Usar tomador salvo
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-1">
+            <label for="nfse-tomadorSalvo">Usar tomador salvo</label
+            ><app-ajuda-campo [ajuda]="ajudas.tomadorSalvo" />
+          </div>
           <select
+            id="nfse-tomadorSalvo"
             #tomador
             class="form-select"
             (change)="usarReferencia('tomadores', tomador.value)"
@@ -747,10 +870,14 @@
               <option [value]="item.id">{{ item.nome }}</option>
             }
           </select>
-        </label>
-        <label class="col-md-6"
-          >Usar serviço favorito
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-1">
+            <label for="nfse-servicoFavorito">Usar serviço favorito</label
+            ><app-ajuda-campo [ajuda]="ajudas.servicoFavorito" />
+          </div>
           <select
+            id="nfse-servicoFavorito"
             #servico
             class="form-select"
             (change)="usarReferencia('servicos', servico.value)"
@@ -760,14 +887,20 @@
               <option [value]="item.id">{{ item.nome }}</option>
             }
           </select>
-        </label>
-        <label class="col-md-6"
-          >Nome do cadastro<input
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-1">
+            <label for="nfse-nomeReferencia">Nome do cadastro</label
+            ><app-ajuda-campo [ajuda]="ajudas.nomeReferencia" />
+          </div>
+          <input
+            id="nfse-nomeReferencia"
             class="form-control"
             name="nomeReferencia"
             maxlength="150"
             [(ngModel)]="nomeReferencia"
-        /></label>
+          />
+        </div>
         <div class="col-md-6 d-flex gap-2 align-items-end flex-wrap">
           <button
             type="button"
@@ -796,9 +929,14 @@
       </div>
     </details>
     @if (substituicao; as original) {
-      <label class="mb-3"
-        >Motivo da substituição da nota {{ original.numero }}
+      <div class="mb-3">
+        <div class="d-flex align-items-center gap-1">
+          <label for="nfse-motivoSubstituicao"
+            >Motivo da substituição da nota {{ original.numero }}</label
+          ><app-ajuda-campo [ajuda]="ajudas.motivoSubstituicao" />
+        </div>
         <select
+          id="nfse-motivoSubstituicao"
           class="form-select"
           required
           name="motivoSubstituicao"
@@ -816,7 +954,7 @@
           <option value="05">Rejeição pelo tomador ou intermediário</option>
           <option value="99">Outros</option>
         </select>
-      </label>
+      </div>
     }
     <div class="row g-3 mb-3">
       <details class="col-12">
@@ -826,15 +964,26 @@
           tomador no formulário.
         </p>
         <div class="row g-3 mt-1">
-          <label class="col-md-4"
-            >NIF<input
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-nif">NIF</label
+              ><app-ajuda-campo [ajuda]="ajudas.nif" />
+            </div>
+            <input
+              id="nfse-nif"
               class="form-control"
               name="nif"
               [(ngModel)]="nota.nifTomador"
               maxlength="40"
-          /></label>
-          <label class="col-md-4"
-            >Motivo da ausência do NIF<select
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-semNif">Motivo da ausência do NIF</label
+              ><app-ajuda-campo [ajuda]="ajudas.semNif" />
+            </div>
+            <select
+              id="nfse-semNif"
               class="form-select"
               name="semNif"
               [(ngModel)]="nota.semNifTomador"
@@ -843,81 +992,148 @@
               <option value="0">Não informado na nota de origem</option>
               <option value="1">Dispensado</option>
               <option value="2">Não exigido</option>
-            </select></label
-          >
-          <label class="col-md-4"
-            >País (ISO2)<input
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-pais">País (ISO2)</label
+              ><app-ajuda-campo [ajuda]="ajudas.pais" />
+            </div>
+            <input
+              id="nfse-pais"
               class="form-control"
               name="pais"
               [(ngModel)]="nota.paisTomador"
               pattern="[A-Z]{2}"
               maxlength="2"
-          /></label>
-          <label class="col-md-4"
-            >Cidade<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-cidadeExterior">Cidade</label
+              ><app-ajuda-campo [ajuda]="ajudas.cidadeExterior" />
+            </div>
+            <input
+              id="nfse-cidadeExterior"
               class="form-control"
               name="cidadeExterior"
               [(ngModel)]="nota.cidadeTomador"
               maxlength="60"
-          /></label>
-          <label class="col-md-4"
-            >Estado ou província<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-estadoExterior">Estado ou província</label
+              ><app-ajuda-campo [ajuda]="ajudas.estadoExterior" />
+            </div>
+            <input
+              id="nfse-estadoExterior"
               class="form-control"
               name="estadoExterior"
               [(ngModel)]="nota.estadoTomador"
               maxlength="60"
-          /></label>
-          <label class="col-md-4"
-            >Código postal<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-codigoPostal">Código postal</label
+              ><app-ajuda-campo [ajuda]="ajudas.codigoPostal" />
+            </div>
+            <input
+              id="nfse-codigoPostal"
               class="form-control"
               name="codigoPostal"
               [(ngModel)]="nota.codigoPostalTomador"
               maxlength="15"
-          /></label>
-          <label class="col-md-4"
-            >Logradouro<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-logradouroExterior">Logradouro</label
+              ><app-ajuda-campo [ajuda]="ajudas.logradouroExterior" />
+            </div>
+            <input
+              id="nfse-logradouroExterior"
               class="form-control"
               name="logradouroExterior"
               [(ngModel)]="nota.logradouroTomador"
               maxlength="255"
-          /></label>
-          <label class="col-md-4"
-            >Número<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-numeroExterior">Número</label
+              ><app-ajuda-campo [ajuda]="ajudas.numeroExterior" />
+            </div>
+            <input
+              id="nfse-numeroExterior"
               class="form-control"
               name="numeroExterior"
               [(ngModel)]="nota.numeroTomador"
               maxlength="60"
-          /></label>
-          <label class="col-md-4"
-            >Bairro<input
+            />
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-bairroExterior">Bairro</label
+              ><app-ajuda-campo [ajuda]="ajudas.bairroExterior" />
+            </div>
+            <input
+              id="nfse-bairroExterior"
               class="form-control"
               name="bairroExterior"
               [(ngModel)]="nota.bairroTomador"
               maxlength="60"
-          /></label>
+            />
+          </div>
         </div>
       </details>
-      <label class="col-md-4"
-        >Competência<input
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-1">
+          <label for="nfse-competencia">Competência</label
+          ><app-ajuda-campo
+            [ajuda]="ajudas.competencia"
+            [contexto]="contextoAjuda('competencia')"
+          />
+        </div>
+        <input
+          id="nfse-competencia"
           class="form-control"
           type="date"
           required
           name="competencia"
           [(ngModel)]="nota.competencia"
-      /></label>
+        />
+      </div>
       @for (campo of camposNota; track campo.nome) {
-        <label class="col-md-4"
-          >{{ campo.rotulo
-          }}<input
+        <div class="col-md-4">
+          <div class="d-flex align-items-center gap-1">
+            <label [attr.for]="'nfse-' + campo.nome">{{ campo.rotulo }}</label
+            ><app-ajuda-campo
+              [ajuda]="ajudas[campo.nome]"
+              [contexto]="contextoAjuda(campo.nome)"
+            />
+          </div>
+          <input
+            [id]="'nfse-' + campo.nome"
             class="form-control"
             [name]="campo.nome"
             [required]="!!campo.obrigatorio"
             [maxlength]="campo.max"
             [(ngModel)]="nota[campo.nome]"
-        /></label>
+          />
+        </div>
       }
-      <label class="col-md-6"
-        >Tributação de ISS<select
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-1">
+          <label for="nfse-iss">Tributação de ISS</label
+          ><app-ajuda-campo
+            [ajuda]="ajudas.iss"
+            [contexto]="contextoAjuda('iss')"
+          />
+        </div>
+        <select
+          id="nfse-iss"
           class="form-select"
           required
           name="iss"
@@ -928,10 +1144,18 @@
           <option value="2">Imunidade</option>
           <option value="3">Exportação de serviço</option>
           <option value="4">Não incidência</option>
-        </select></label
-      >
-      <label class="col-md-6"
-        >Retenção de ISS<select
+        </select>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-1">
+          <label for="nfse-retencao">Retenção de ISS</label
+          ><app-ajuda-campo
+            [ajuda]="ajudas.retencao"
+            [contexto]="contextoAjuda('retencao')"
+          />
+        </div>
+        <select
+          id="nfse-retencao"
           class="form-select"
           required
           name="retencao"
@@ -941,10 +1165,15 @@
           <option value="1">Sem retenção</option>
           <option value="2">Retido pelo tomador</option>
           <option value="3">Retido pelo intermediário</option>
-        </select></label
-      >
-      <label class="col-12"
-        >Descrição do serviço<textarea
+        </select>
+      </div>
+      <div class="col-12">
+        <div class="d-flex align-items-center gap-1">
+          <label for="nfse-descricao">Descrição do serviço</label
+          ><app-ajuda-campo [ajuda]="ajudas.descricao" />
+        </div>
+        <textarea
+          id="nfse-descricao"
           class="form-control"
           rows="4"
           required
@@ -952,22 +1181,37 @@
           name="descricao"
           [(ngModel)]="nota.descricao"
         ></textarea>
-      </label>
+      </div>
       <details class="col-12">
         <summary>Tributos federais, IBS e CBS</summary>
         <div class="row g-3 mt-1">
           @for (campo of camposTributos; track campo.nome) {
-            <label class="col-md-4"
-              >{{ campo.rotulo
-              }}<input
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-1">
+                <label [attr.for]="'nfse-' + campo.nome">{{
+                  campo.rotulo
+                }}</label
+                ><app-ajuda-campo
+                  [ajuda]="ajudas[campo.nome]"
+                  [contexto]="contextoAjuda(campo.nome)"
+                />
+              </div>
+              <input
+                [id]="'nfse-' + campo.nome"
                 class="form-control"
                 [name]="campo.nome"
                 [maxlength]="campo.max"
                 [(ngModel)]="nota[campo.nome]"
-            /></label>
+              />
+            </div>
           }
-          <label class="col-md-4"
-            >Consumo pessoal<select
+          <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1">
+              <label for="nfse-consumoPessoal">Consumo pessoal</label
+              ><app-ajuda-campo [ajuda]="ajudas.consumoPessoal" />
+            </div>
+            <select
+              id="nfse-consumoPessoal"
               class="form-select"
               name="consumoPessoal"
               [(ngModel)]="nota.consumoPessoal"
@@ -975,21 +1219,23 @@
               <option value="">Selecione, se aplicável</option>
               <option value="0">Não</option>
               <option value="1">Sim</option>
-            </select></label
-          >
+            </select>
+          </div>
         </div>
       </details>
     </div>
     @if (ambienteFormulario === 'producao') {
-      <label class="form-check mb-3"
-        ><input
-          class="form-check-input"
-          type="checkbox"
-          name="confirmarNota"
-          [(ngModel)]="confirmarNota"
-        />
-        Confirmo a emissão deste documento fiscal em produção.</label
-      >
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <label class="form-check mb-0"
+          ><input
+            class="form-check-input"
+            type="checkbox"
+            name="confirmarNota"
+            [(ngModel)]="confirmarNota"
+          />
+          Confirmo a emissão deste documento fiscal em produção.</label
+        ><app-ajuda-campo [ajuda]="ajudas.confirmarNota" />
+      </div>
     }
     <div class="d-flex flex-wrap gap-2">
       @if (tela() === 'emissao' && !substituicao) {

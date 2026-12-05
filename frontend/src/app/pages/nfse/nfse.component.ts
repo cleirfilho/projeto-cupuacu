@@ -3,7 +3,9 @@ import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { firstValueFrom } from 'rxjs';
+import { AjudaCampoComponent } from '../../core/ajuda-campo/ajuda-campo.component';
 import { CadastroService, Empresa } from '../cadastro/cadastro.service';
+import { AJUDA_NFSE } from './nfse.ajuda';
 import {
   Certificado,
   ConfigNfse,
@@ -47,7 +49,13 @@ interface DocumentoAdn {
 
 @Component({
   selector: 'app-nfse',
-  imports: [FormsModule, CurrencyPipe, DatePipe, NgTemplateOutlet],
+  imports: [
+    FormsModule,
+    CurrencyPipe,
+    DatePipe,
+    NgTemplateOutlet,
+    AjudaCampoComponent,
+  ],
   templateUrl: './nfse.component.html',
 })
 export class NfseComponent {
@@ -94,8 +102,9 @@ export class NfseComponent {
   protected motivo = '1';
   protected substituicao: Documento | null = null;
   protected motivoSubstituicao = '';
+  protected readonly ajudas = AJUDA_NFSE;
   protected readonly camposNota: {
-    nome: keyof Nota;
+    nome: Extract<keyof Nota, keyof typeof AJUDA_NFSE>;
     rotulo: string;
     max: number;
     obrigatorio?: boolean;
@@ -144,6 +153,33 @@ export class NfseComponent {
     { nome: 'cstIbsCbs', rotulo: 'CST IBS/CBS', max: 3 },
     { nome: 'classificacaoIbsCbs', rotulo: 'Classificação IBS/CBS', max: 6 },
   ];
+
+  protected contextoAjuda(campo: keyof typeof AJUDA_NFSE) {
+    switch (campo) {
+      case 'competencia':
+        return this.substituicao
+          ? 'Na substituição, confira a competência da nota original e as restrições aplicáveis antes de alterá-la.'
+          : '';
+      case 'documentoTomador':
+        return this.nota.paisTomador
+          ? 'Você informou um país na seção de dados no exterior. Use a identificação estrangeira e deixe CPF/CNPJ em branco.'
+          : '';
+      case 'aliquota':
+        return this.nota.retencao === '2' || this.nota.retencao === '3'
+          ? 'Há retenção selecionada. Confira se a alíquota deve ser informada nesta operação.'
+          : '';
+      case 'iss':
+        return this.nota.iss === '3'
+          ? 'Você selecionou exportação. Confirme se o resultado do serviço ocorre no exterior antes de transmitir.'
+          : '';
+      case 'retencao':
+        return this.nota.retencao === '3'
+          ? 'Você selecionou retenção pelo intermediário. Confira se essa responsabilidade se aplica à operação.'
+          : '';
+      default:
+        return '';
+    }
+  }
 
   constructor() {
     afterNextRender(
@@ -210,8 +246,9 @@ export class NfseComponent {
     try {
       await acao();
     } catch (e) {
-      this.erro.set(mensagemNfse(e));
-      this.toast.error(this.erro());
+      const mensagem = await mensagemNfse(e);
+      this.erro.set(mensagem);
+      this.toast.error(mensagem);
     } finally {
       this.ocupado.set(false);
     }

@@ -129,11 +129,43 @@ export class NfseApi {
   }
 }
 
-export function mensagemNfse(erro: unknown) {
+export async function mensagemNfse(erro: unknown): Promise<string> {
   if (erro instanceof HttpErrorResponse) {
-    const mensagem = erro.error?.message;
-    if (Array.isArray(mensagem)) return mensagem.join(' ');
-    if (typeof mensagem === 'string') return mensagem;
+    if (erro.status === 0) {
+      return 'Não foi possível conectar à API do Cupuaçu. Confira a conexão e tente novamente.';
+    }
+    if (erro.status === 401) {
+      return 'Sua sessão expirou. Entre novamente para continuar.';
+    }
+
+    let resposta: unknown = erro.error;
+    if (resposta instanceof Blob && resposta.type.includes('json')) {
+      try {
+        resposta = JSON.parse(await resposta.text());
+      } catch {
+        resposta = null;
+      }
+    }
+
+    if (resposta && typeof resposta === 'object' && 'message' in resposta) {
+      const mensagem = resposta.message;
+      if (Array.isArray(mensagem)) {
+        const detalhes = mensagem
+          .filter((item) => typeof item === 'string')
+          .join(' ')
+          .trim();
+        if (detalhes) return detalhes;
+      }
+      if (typeof mensagem === 'string' && mensagem.trim()) return mensagem;
+    }
+
+    if (erro.status === 403)
+      return 'Sua conta não tem permissão para essa operação.';
+    return (
+      'A API do Cupuaçu retornou HTTP ' +
+      erro.status +
+      ' ao processar a operação.'
+    );
   }
-  return 'Não foi possível concluir a operação. Confira a conexão e tente novamente.';
+  return 'Não foi possível concluir a operação de NFS-e.';
 }
