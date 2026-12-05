@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BlogCard } from './blog.types';
 
 @Component({
   selector: 'app-blog-popular',
   imports: [DatePipe, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (posts().length) {
       <aside class="card bg-body-tertiary shadow-sm p-4">

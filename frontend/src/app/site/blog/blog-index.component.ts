@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
@@ -20,6 +20,7 @@ import { BlogSeoService } from './blog-seo.service';
   imports: [FormsModule, RouterLink, BlogCardComponent, BlogPopularComponent],
   providers: [BlogSeoService],
   templateUrl: './blog-index.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './blog-index.component.css',
 })
 export class BlogIndexComponent {

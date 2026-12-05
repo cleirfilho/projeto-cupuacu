@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SimuladorMensalidadeComponent } from '../features/simulador-mensalidade/simulador-mensalidade.component';
 import { SiteHeaderComponent } from './header/header.component';
 import { BlogHomeComponent } from './blog/blog-home.component';
@@ -22,6 +22,7 @@ import { SobreComponent } from './sobre/sobre.component';
     ContatoComponent,
     FooterComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './site.component.html',
 })
 export class SiteComponent {}

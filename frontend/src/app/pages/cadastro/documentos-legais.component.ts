@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EditorDocumentoComponent } from './editor-documento.component';
 
 @Component({
   imports: [RouterLink, EditorDocumentoComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header
       class="mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"

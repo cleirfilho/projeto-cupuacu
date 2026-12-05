@@ -4,6 +4,7 @@ import {
   DestroyRef,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
@@ -118,6 +119,7 @@ import { acessoForm } from './formulario';
       </div>
     </main>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cadastro.component.css',
 })
 export class AtivarContaComponent {

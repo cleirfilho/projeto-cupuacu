@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-brand-logo',
@@ -19,6 +19,7 @@ import { Component, input } from '@angular/core';
       [alt]="alt()"
     />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .logo-escura,
     :host-context([data-bs-theme='dark']) .logo-clara {

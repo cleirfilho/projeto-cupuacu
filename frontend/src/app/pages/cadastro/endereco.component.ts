@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
@@ -9,6 +9,7 @@ import { EnderecoForm, semMascara, ufs } from './formulario';
 @Component({
   selector: 'app-endereco',
   imports: [CampoCadastroComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './endereco.component.html',
 })
 export class EnderecoComponent {

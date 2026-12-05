@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-clientes',
   templateUrl: './clientes.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './clientes.component.css',
 })
 export class ClientesComponent {

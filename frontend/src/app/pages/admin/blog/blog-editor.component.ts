@@ -9,6 +9,7 @@ import {
   signal,
   ViewEncapsulation,
   viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HotToastService } from '@ngxpert/hot-toast';
@@ -20,6 +21,7 @@ import { AdminBlogService, blogError } from './admin-blog.service';
   selector: 'app-blog-editor',
   templateUrl: './blog-editor.component.html',
   styleUrl: './blog-editor.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class BlogEditorComponent {

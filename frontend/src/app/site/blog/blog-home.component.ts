@@ -4,6 +4,7 @@ import {
   DestroyRef,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { BlogCard } from './blog.types';
 @Component({
   selector: 'app-blog-home',
   imports: [BlogCardComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (posts().length) {
       <section

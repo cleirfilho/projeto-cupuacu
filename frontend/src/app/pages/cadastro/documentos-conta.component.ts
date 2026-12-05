@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -18,6 +18,7 @@ import {
 @Component({
   selector: 'app-documentos-conta',
   imports: [ConfirmacaoDocumentosComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header
       class="mb-4 p-3 p-md-4 bg-primary-subtle border border-primary-subtle rounded-4"

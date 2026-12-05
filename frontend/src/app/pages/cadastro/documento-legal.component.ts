@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
@@ -22,6 +22,7 @@ import { documentosLinks } from './confirmacao-documentos.component';
     ThemePickerComponent,
     FooterComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <main class="container py-4 py-md-5" style="max-width: 52rem">
       <header class="d-flex justify-content-between align-items-center mb-4">

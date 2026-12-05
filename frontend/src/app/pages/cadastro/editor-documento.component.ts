@@ -6,6 +6,7 @@ import {
   input,
   OnInit,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -23,6 +24,7 @@ import { texto } from './formulario';
 @Component({
   selector: 'app-editor-documento',
   imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './editor-documento.component.html',
 })
 export class EditorDocumentoComponent implements OnInit {

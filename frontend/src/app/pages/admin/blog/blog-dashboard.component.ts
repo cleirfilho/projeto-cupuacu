@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -13,6 +13,7 @@ import {
   selector: 'app-blog-dashboard',
   imports: [RouterLink, DatePipe],
   templateUrl: './blog-dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './blog-dashboard.component.css',
 })
 export class BlogDashboardComponent {

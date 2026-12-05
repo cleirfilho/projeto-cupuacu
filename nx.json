@@ -45,5 +45,6 @@
     }
   },
   "defaultBase": "main",
-  "analytics": false
+  "analytics": false,
+  "nxCloudId": "6b140e2ffba6de164c524ed4"
 }

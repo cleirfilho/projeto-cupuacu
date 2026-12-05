@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -52,6 +53,7 @@ import {
     ConfirmacaoDocumentosComponent,
   ],
   templateUrl: './cadastro.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cadastro.component.css',
 })
 export class CadastroComponent {

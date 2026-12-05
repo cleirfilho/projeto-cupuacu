@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -31,6 +31,7 @@ function localDate(iso: string | null) {
   selector: 'app-blog-post-form',
   imports: [FormsModule, RouterLink, BlogEditorComponent],
   templateUrl: './blog-post-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './blog-post-form.component.css',
 })
 export class BlogPostFormComponent {

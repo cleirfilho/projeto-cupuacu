@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
@@ -25,6 +25,7 @@ import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
     RouterOutlet,
   ],
   templateUrl: './admin-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-layout.component.css',
 })
 export class AdminLayoutComponent {

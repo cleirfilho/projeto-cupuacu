@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -64,6 +65,7 @@ function lerCentavos(valor: string): number | null {
   selector: 'app-simulador-mensalidade',
   imports: [FormsModule],
   templateUrl: './simulador-mensalidade.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './simulador-mensalidade.component.css',
 })
 export class SimuladorMensalidadeComponent {

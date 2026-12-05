@@ -1,10 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { ThemePreference, ThemeService } from './theme.service';
 
 @Component({
   selector: 'app-theme-picker',
   imports: [NgbDropdownModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div
       ngbDropdown

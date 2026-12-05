@@ -22,3 +22,5 @@ __screenshots__/
 # Imagens geradas pelo blog
 *.sqlite.blog-media/
 backend/blog-media/
+
+.nx/migrate-runs

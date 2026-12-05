@@ -1,10 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgbNav, NgbNavItem, NgbNavLinkBase } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-admin-blog-layout',
   imports: [NgbNav, NgbNavItem, NgbNavLinkBase, RouterLink, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="pb-4">
       <header

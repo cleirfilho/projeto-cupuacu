@@ -8,6 +8,7 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import { blogShareLinks } from './blog-share';
   imports: [DatePipe, RouterLink, BlogCardComponent],
   providers: [BlogSeoService],
   templateUrl: './blog-article.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './blog-article.component.css',
 })
 export class BlogArticleComponent {

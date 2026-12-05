@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { CampoCadastroComponent } from './campo-cadastro.component';
 import { EnderecoComponent } from './endereco.component';
 import { EmpresaForm } from './formulario';
@@ -6,6 +6,7 @@ import { EmpresaForm } from './formulario';
 @Component({
   selector: 'app-empresa-form',
   imports: [CampoCadastroComponent, EnderecoComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="row g-3">
       @if (mostrarCnpj()) {

@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { mascarar, Mascara, semMascara } from './formulario';
 
 @Component({
   selector: 'app-campo-cadastro',
   imports: [ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <label [for]="campoId()" class="form-label">{{ rotulo() }}</label>
     <input

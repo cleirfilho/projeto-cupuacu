@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -44,6 +45,7 @@ import {
     EmpresaFormComponent,
     EnderecoComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cadastros.component.html',
 })
 export class CadastrosComponent {
