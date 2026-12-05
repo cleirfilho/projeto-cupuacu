@@ -1,0 +1,1037 @@
+<header
+  class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"
+>
+  <h2 class="h3 fw-bold mb-0">Notas fiscais</h2>
+  @if (empresas().length) {
+    <label
+      >Empresa
+      <select
+        class="form-select"
+        [(ngModel)]="empresa"
+        (ngModelChange)="trocarEmpresa()"
+        [disabled]="ocupado()"
+      >
+        @if (admin) {
+          <option [ngValue]="0">Todas as empresas</option>
+        }
+        @for (item of empresas(); track item.id) {
+          <option [ngValue]="item.id">
+            {{ item.razaoSocial }} · {{ item.cnpj }}
+          </option>
+        }
+      </select>
+    </label>
+  }
+</header>
+
+@if (erro()) {
+  <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+}
+@if (ocupado()) {
+  <p class="small text-body-secondary" role="status">Processando…</p>
+}
+@if (config(); as cfg) {
+  @if (empresa && ambienteFormulario === 'restrita') {
+    <p class="alert alert-warning">
+      Ambiente de homologação — As notas emitidas neste ambiente não possuem
+      validade fiscal.
+    </p>
+  } @else if (empresa) {
+    <p class="alert alert-info">
+      Ambiente de produção · As emissões têm validade fiscal.
+    </p>
+  }
+  <fieldset [disabled]="ocupado()" class="border-0 m-0 p-0">
+    <nav class="nav nav-pills gap-2 mb-4" aria-label="Notas fiscais">
+      <button
+        type="button"
+        class="nav-link"
+        [class.active]="tela() === 'notas'"
+        (click)="abrir('notas')"
+      >
+        Visão geral e notas
+      </button>
+      @if (cfg.podeEmitir && cfg.habilitada) {
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tela() === 'emissao'"
+          (click)="abrir('emissao')"
+        >
+          Emitir nota fiscal
+        </button>
+      }
+      @if (admin && empresa) {
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tela() === 'simulacao'"
+          (click)="abrir('simulacao')"
+        >
+          Simulador de NFS-e
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tela() === 'certificados'"
+          (click)="abrir('certificados')"
+        >
+          Certificados digitais
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tela() === 'configuracoes'"
+          (click)="abrir('configuracoes')"
+        >
+          Configurações fiscais
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tela() === 'transmissoes'"
+          (click)="abrir('transmissoes')"
+        >
+          Transmissões
+        </button>
+      }
+    </nav>
+
+    @switch (tela()) {
+      @case ('notas') {
+        @if (avisos().length) {
+          <details class="alert alert-info mb-3" [open]="avisos()[0].id === 0">
+            <summary>Avisos fiscais ({{ avisos().length }})</summary>
+            <ul class="mb-0 mt-2">
+              @for (aviso of avisos(); track aviso.id) {
+                <li>{{ aviso.mensagem }}</li>
+              }
+            </ul>
+          </details>
+        }
+        @if (detalhe(); as nota) {
+          <section class="card card-body bg-body-tertiary rounded-4 mb-4">
+            <div
+              class="d-flex justify-content-between gap-2 flex-wrap align-items-center mb-2"
+            >
+              <h3 class="h5 mb-0">
+                Documento {{ nota.numero || '#' + nota.id }}
+              </h3>
+              <button
+                type="button"
+                class="btn-close"
+                aria-label="Fechar detalhes"
+                (click)="detalhe.set(null)"
+              ></button>
+            </div>
+            <p>
+              {{ nota.ambiente === 'producao' ? 'Produção' : 'Homologação' }} ·
+              {{ nota.estado.replaceAll('_', ' ') }} ·
+              {{ nota.valorCentavos / 100 | currency: 'BRL' }}
+            </p>
+            @if (nota.dados; as dados) {
+              <p>
+                {{ dados.descricao }}
+                @if (dados.nomeTomador) {
+                  · {{ dados.nomeTomador }}
+                }
+              </p>
+            }
+            @if (nota.chave) {
+              <p class="text-break">
+                <strong>Chave de acesso:</strong> {{ nota.chave }}
+              </p>
+            }
+            @if (nota.erro) {
+              <ul>
+                @for (erro of rejeicoes(nota.erro); track $index) {
+                  <li>{{ erro.codigo }} · {{ erro.descricao }}</li>
+                }
+              </ul>
+            }
+            <div class="d-flex flex-wrap gap-2">
+              @if (nota.chave) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="baixar(nota)"
+                >
+                  Baixar XML
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="baixar(nota, 'pdf')"
+                >
+                  Baixar DANFSe
+                </button>
+              }
+              @if (
+                nota.estado === 'AUTORIZADA' &&
+                nota.dados &&
+                cfg.podeEmitir &&
+                cfg.habilitada
+              ) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="iniciarSubstituicao(nota)"
+                >
+                  Substituir nota
+                </button>
+              }
+              @if (
+                cfg.podeEmitir &&
+                nota.ambiente === 'producao' &&
+                nota.estado === 'AUTORIZADA' &&
+                nota.dados?.emailTomador
+              ) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="enviarEmail(nota)"
+                >
+                  Enviar para {{ nota.dados.emailTomador }}
+                </button>
+              }
+              @if (
+                nota.estado === 'RASCUNHO' &&
+                nota.dados &&
+                cfg.podeEmitir &&
+                cfg.habilitada
+              ) {
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="editar(nota.dados)"
+                >
+                  Continuar rascunho
+                </button>
+              }
+              @if (
+                nota.estado === 'TRANSMITINDO' ||
+                nota.estado === 'AGUARDANDO_CONFIRMACAO' ||
+                nota.estado === 'REJEITADA' ||
+                nota.estado === 'CANCELAMENTO_PENDENTE'
+              ) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="situacao(nota.id)"
+                >
+                  Consultar situação na SEFIN
+                </button>
+              }
+            </div>
+            @if (cfg.podeEmitir && nota.estado === 'AUTORIZADA') {
+              <details class="mt-3">
+                <summary class="text-danger">Cancelar nota</summary>
+                <form
+                  #cancelamento="ngForm"
+                  (ngSubmit)="situacao(nota.id, true)"
+                  class="mt-2 d-grid gap-2"
+                >
+                  <label
+                    >Motivo
+                    <select
+                      class="form-select"
+                      name="motivo"
+                      [(ngModel)]="motivo"
+                    >
+                      <option value="1">Erro na emissão</option>
+                      <option value="2">Serviço não prestado</option>
+                      <option value="9">Outros</option>
+                    </select>
+                  </label>
+                  <label
+                    >Justificativa
+                    <textarea
+                      class="form-control"
+                      name="justificativa"
+                      [(ngModel)]="justificativa"
+                      required
+                      minlength="15"
+                      maxlength="255"
+                    ></textarea>
+                  </label>
+                  <div>
+                    <button
+                      class="btn btn-outline-danger"
+                      [disabled]="cancelamento.invalid"
+                    >
+                      Confirmar cancelamento
+                    </button>
+                  </div>
+                </form>
+              </details>
+            }
+          </section>
+        }
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="card card-body h-100">
+              <p class="small mb-1">Faturamento autorizado em produção</p>
+              <strong class="h5 mb-0">{{
+                faturamento | currency: 'BRL'
+              }}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card card-body h-100">
+              <p class="small mb-1">Notas autorizadas</p>
+              <strong class="h5 mb-0">{{ total('AUTORIZADA') }}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card card-body h-100">
+              <p class="small mb-1">Rascunhos</p>
+              <strong class="h5 mb-0">{{ total('RASCUNHO') }}</strong>
+            </div>
+          </div>
+        </div>
+        <section class="card card-body rounded-4">
+          <h3 class="h5">
+            {{ empresa ? 'Documentos da empresa' : 'Todas as notas fiscais' }}
+          </h3>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <label
+              >Ambiente
+              <select
+                class="form-select"
+                [(ngModel)]="filtroAmbiente"
+                (ngModelChange)="paginar()"
+              >
+                <option value="">Todos</option>
+                <option value="producao">Produção</option>
+                <option value="restrita">Homologação</option>
+              </select></label
+            >
+            <label
+              >Situação
+              <select
+                class="form-select"
+                [(ngModel)]="filtroEstado"
+                (ngModelChange)="paginar()"
+              >
+                <option value="">Todas</option>
+                @for (
+                  estado of [
+                    'RASCUNHO',
+                    'TRANSMITINDO',
+                    'AGUARDANDO_CONFIRMACAO',
+                    'AUTORIZADA',
+                    'REJEITADA',
+                    'CANCELAMENTO_PENDENTE',
+                    'CANCELADA',
+                  ];
+                  track estado
+                ) {
+                  <option [value]="estado">
+                    {{ estado.replaceAll('_', ' ') }}
+                  </option>
+                }
+              </select></label
+            >
+          </div>
+          <details class="mb-3">
+            <summary>Busca e filtros por período</summary>
+            <form class="row g-2 mt-1" (ngSubmit)="paginar()">
+              <label class="col-lg-8"
+                >CNPJ, tomador, município IBGE, número, chave ou DPS<input
+                  class="form-control"
+                  name="busca"
+                  type="search"
+                  maxlength="150"
+                  [(ngModel)]="filtros.busca"
+              /></label>
+              @if (admin) {
+                <label class="col-lg-4"
+                  >ID do usuário emissor<input
+                    class="form-control"
+                    name="ator"
+                    inputmode="numeric"
+                    [(ngModel)]="filtros.ator"
+                /></label>
+              }
+              <label class="col-sm-6 col-lg-3"
+                >Emissão inicial<input
+                  class="form-control"
+                  name="emissaoDesde"
+                  type="date"
+                  [(ngModel)]="filtros.emissaoDesde"
+              /></label>
+              <label class="col-sm-6 col-lg-3"
+                >Emissão final<input
+                  class="form-control"
+                  name="emissaoAte"
+                  type="date"
+                  [(ngModel)]="filtros.emissaoAte"
+              /></label>
+              <label class="col-sm-6 col-lg-3"
+                >Competência inicial<input
+                  class="form-control"
+                  name="competenciaDesde"
+                  type="date"
+                  [(ngModel)]="filtros.competenciaDesde"
+              /></label>
+              <label class="col-sm-6 col-lg-3"
+                >Competência final<input
+                  class="form-control"
+                  name="competenciaAte"
+                  type="date"
+                  [(ngModel)]="filtros.competenciaAte"
+              /></label>
+              <div>
+                <button class="btn btn-outline-primary">Aplicar filtros</button>
+              </div>
+            </form>
+          </details>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Número</th>
+                  <th scope="col">Competência</th>
+                  <th scope="col">Ambiente</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (nota of notas(); track nota.id) {
+                  <tr>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-link p-0"
+                        (click)="exibir(nota)"
+                      >
+                        {{ nota.numero || '#' + nota.id }}
+                      </button>
+                    </td>
+                    <td>{{ nota.competencia | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                      {{
+                        nota.ambiente === 'producao'
+                          ? 'Produção'
+                          : 'Homologação'
+                      }}
+                    </td>
+                    <td>{{ nota.estado.replaceAll('_', ' ') }}</td>
+                    <td>{{ nota.valorCentavos / 100 | currency: 'BRL' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="text-body-secondary py-4">
+                      Nenhum documento para os filtros selecionados.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (pagina > 1 || notas().length === 25) {
+            <nav
+              aria-label="Páginas de documentos"
+              class="d-flex align-items-center gap-3 mt-3"
+            >
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                [disabled]="pagina === 1"
+                (click)="paginar(pagina - 1)"
+              >
+                Anterior
+              </button>
+              <span>Página {{ pagina }}</span>
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                [disabled]="notas().length < 25"
+                (click)="paginar(pagina + 1)"
+              >
+                Próxima
+              </button>
+            </nav>
+          }
+        </section>
+        @if (meses.length) {
+          <section
+            class="card card-body rounded-4 mt-4"
+            aria-labelledby="faturamento-nfse"
+          >
+            <h3 class="h5" id="faturamento-nfse">
+              Faturamento mensal em produção
+            </h3>
+            @for (linha of meses; track linha.mes) {
+              <div class="mb-2">
+                <div class="small d-flex justify-content-between gap-2">
+                  <span>{{ linha.mes }} · {{ linha.total }} emissões</span
+                  ><span>{{
+                    linha.faturamentoCentavos / 100 | currency: 'BRL'
+                  }}</span>
+                </div>
+                <progress
+                  class="w-100"
+                  [attr.aria-label]="'Faturamento de ' + linha.mes"
+                  [value]="linha.proporcao"
+                  max="1"
+                ></progress>
+              </div>
+            }
+          </section>
+        }
+      }
+      @case ('emissao') {
+        <ng-container [ngTemplateOutlet]="formNota" />
+      }
+      @case ('simulacao') {
+        <ng-container [ngTemplateOutlet]="formNota" />
+      }
+      @case ('configuracoes') {
+        <form
+          #configForm="ngForm"
+          (ngSubmit)="salvarFiscal()"
+          class="card card-body rounded-4"
+        >
+          <h3 class="h5">Configurações fiscais</h3>
+          <div class="row g-3 mb-3">
+            <label class="col-md-4"
+              >Município (IBGE)<input
+                class="form-control"
+                required
+                pattern="[0-9]{7}"
+                name="municipio"
+                [(ngModel)]="fiscal.municipio"
+            /></label>
+            <label class="col-md-4"
+              >Inscrição municipal<input
+                class="form-control"
+                maxlength="15"
+                name="inscricao"
+                [(ngModel)]="fiscal.inscricaoMunicipal"
+            /></label>
+            <label class="col-md-4"
+              >Série da DPS<input
+                class="form-control"
+                required
+                pattern="[1-9][0-9]{0,4}"
+                name="serie"
+                [(ngModel)]="fiscal.serie"
+            /></label>
+            <label class="col-md-4"
+              >Opção pelo Simples nacional<select
+                class="form-select"
+                required
+                name="simples"
+                [(ngModel)]="fiscal.simples"
+              >
+                <option value="">Selecione</option>
+                <option value="1">Não optante</option>
+                <option value="2">MEI</option>
+                <option value="3">ME/EPP</option>
+              </select></label
+            >
+            <label class="col-md-4"
+              >Regime de apuração do Simples (1 a 3)<input
+                class="form-control"
+                pattern="[1-3]"
+                name="apuracao"
+                [(ngModel)]="fiscal.apuracao"
+            /></label>
+            <label class="col-md-4"
+              >Código do regime especial (0 a 6)<input
+                class="form-control"
+                required
+                pattern="[0-6]"
+                name="regime"
+                [(ngModel)]="fiscal.regime"
+            /></label>
+          </div>
+          <label class="form-check mb-2"
+            ><input
+              class="form-check-input"
+              type="checkbox"
+              name="habilitada"
+              [(ngModel)]="fiscal.habilitada"
+            />
+            Habilitar emissão</label
+          >
+          <label class="form-check mb-2"
+            ><input
+              class="form-check-input"
+              type="checkbox"
+              name="producao"
+              [(ngModel)]="fiscal.producao"
+            />
+            Habilitar produção</label
+          >
+          @if (fiscal.producao && cfg.ambiente !== 'producao') {
+            <label class="form-check mb-3"
+              ><input
+                class="form-check-input"
+                required
+                type="checkbox"
+                name="confirmar"
+                [(ngModel)]="confirmarProducao"
+              />
+              Confirmo que a empresa poderá emitir documentos com validade
+              fiscal.</label
+            >
+          }
+          <div>
+            <button class="btn btn-primary" [disabled]="configForm.invalid">
+              Salvar configurações
+            </button>
+          </div>
+        </form>
+      }
+      @case ('certificados') {
+        <section class="card card-body rounded-4">
+          <h3 class="h5">Certificado digital A1</h3>
+          <form class="row g-3 mb-3" (ngSubmit)="salvarCertificado(arquivo)">
+            <label class="col-md-6"
+              >Arquivo .pfx ou .p12
+              <input
+                #arquivo
+                class="form-control"
+                required
+                type="file"
+                accept=".pfx,.p12"
+            /></label>
+            <label class="col-md-6"
+              >Senha
+              <input
+                class="form-control"
+                type="password"
+                name="senha"
+                autocomplete="off"
+                [(ngModel)]="senha"
+            /></label>
+            <div>
+              <button class="btn btn-primary">Vincular certificado</button>
+            </div>
+          </form>
+          <ul class="list-group list-group-flush mb-3">
+            @for (cert of certificados(); track cert.id) {
+              <li class="list-group-item">
+                {{ cert.titular }} · {{ cert.ativo ? 'Ativo' : 'Inativo' }} ·
+                Validade {{ cert.validade | date: 'dd/MM/yyyy' }}
+                @if (cert.ativo && vencimento(cert.validade); as alerta) {
+                  <span class="badge text-bg-warning ms-2">{{ alerta }}</span>
+                }
+              </li>
+            } @empty {
+              <li class="list-group-item text-body-secondary">
+                Nenhum certificado cadastrado.
+              </li>
+            }
+          </ul>
+          @if (certificados()[0]?.ativo) {
+            <div class="d-flex gap-2 flex-wrap">
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                (click)="acaoCertificado(true)"
+              >
+                Testar em homologação
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                (click)="acaoCertificado(false)"
+              >
+                Desativar certificado
+              </button>
+            </div>
+          }
+        </section>
+      }
+      @case ('transmissoes') {
+        <section class="card card-body rounded-4 mb-4">
+          <h3 class="h5">Distribuição pelo ADN</h3>
+          <label class="form-check mb-2"
+            ><input
+              type="checkbox"
+              class="form-check-input"
+              [(ngModel)]="adnHomologacao"
+              (ngModelChange)="documentosAdn.set([])"
+            />
+            Consultar em homologação</label
+          >
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              (click)="consultarAdn()"
+            >
+              Consultar lote armazenado
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="consultarAdn(true)"
+            >
+              Buscar próximo lote
+            </button>
+          </div>
+          @if (documentosAdn().length) {
+            <ul class="list-group list-group-flush">
+              @for (item of documentosAdn(); track item.nsu) {
+                <li class="list-group-item text-break">
+                  {{ item.nsu }} · {{ item.tipo }} · {{ item.chave }}
+                </li>
+              }
+            </ul>
+          }
+        </section>
+        <section class="card card-body rounded-4">
+          <h3 class="h5">Histórico administrativo</h3>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Registro</th>
+                  <th scope="col">Operação</th>
+                  <th scope="col">Resultado</th>
+                  <th scope="col">HTTP</th>
+                  <th scope="col">Duração</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of transmissoes(); track item.id) {
+                  <tr>
+                    <td>#{{ item.id }} · {{ item.criado }}</td>
+                    <td>{{ item.operacao }}</td>
+                    <td>{{ item.resultado }}</td>
+                    <td>{{ item.codigoHttp ?? '—' }}</td>
+                    <td>{{ item.duracaoMs ?? '—' }} ms</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5">Nenhum registro de transmissão.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    }
+  </fieldset>
+} @else if (!ocupado() && !erro()) {
+  <p class="text-body-secondary">Nenhuma empresa disponível para sua conta.</p>
+}
+
+<ng-template #formNota>
+  <form
+    #emissao="ngForm"
+    (ngSubmit)="submeter('transmitir')"
+    class="card card-body rounded-4"
+  >
+    <h3 class="h5">
+      {{ tela() === 'simulacao' ? 'Simulador de NFS-e' : 'Emitir nota fiscal' }}
+    </h3>
+    <details class="mb-3">
+      <summary>Tomadores e serviços favoritos</summary>
+      <div class="row g-3 mt-1">
+        <label class="col-md-6"
+          >Usar tomador salvo
+          <select
+            #tomador
+            class="form-select"
+            (change)="usarReferencia('tomadores', tomador.value)"
+          >
+            <option value="">Selecione</option>
+            @for (item of referencias().tomadores; track item.id) {
+              <option [value]="item.id">{{ item.nome }}</option>
+            }
+          </select>
+        </label>
+        <label class="col-md-6"
+          >Usar serviço favorito
+          <select
+            #servico
+            class="form-select"
+            (change)="usarReferencia('servicos', servico.value)"
+          >
+            <option value="">Selecione</option>
+            @for (item of referencias().servicos; track item.id) {
+              <option [value]="item.id">{{ item.nome }}</option>
+            }
+          </select>
+        </label>
+        <label class="col-md-6"
+          >Nome do cadastro<input
+            class="form-control"
+            name="nomeReferencia"
+            maxlength="150"
+            [(ngModel)]="nomeReferencia"
+        /></label>
+        <div class="col-md-6 d-flex gap-2 align-items-end flex-wrap">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="
+              !nomeReferencia.trim() ||
+              (!nota.documentoTomador &&
+                !nota.nifTomador &&
+                !nota.semNifTomador)
+            "
+            (click)="salvarReferencia('tomadores')"
+          >
+            Salvar tomador atual
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="
+              !nomeReferencia.trim() || !nota.codigoServico || !nota.descricao
+            "
+            (click)="salvarReferencia('servicos')"
+          >
+            Salvar serviço atual
+          </button>
+        </div>
+      </div>
+    </details>
+    @if (substituicao; as original) {
+      <label class="mb-3"
+        >Motivo da substituição da nota {{ original.numero }}
+        <select
+          class="form-select"
+          required
+          name="motivoSubstituicao"
+          [(ngModel)]="motivoSubstituicao"
+        >
+          <option value="">Selecione</option>
+          <option value="01">Desenquadramento do Simples Nacional</option>
+          <option value="02">Enquadramento no Simples Nacional</option>
+          <option value="03">
+            Inclusão retroativa de imunidade ou isenção
+          </option>
+          <option value="04">
+            Exclusão retroativa de imunidade ou isenção
+          </option>
+          <option value="05">Rejeição pelo tomador ou intermediário</option>
+          <option value="99">Outros</option>
+        </select>
+      </label>
+    }
+    <div class="row g-3 mb-3">
+      <details class="col-12">
+        <summary>Dados do tomador no exterior</summary>
+        <p class="small text-body-secondary mt-2 mb-0">
+          Use estes campos para identificação estrangeira. Preencha o nome do
+          tomador no formulário.
+        </p>
+        <div class="row g-3 mt-1">
+          <label class="col-md-4"
+            >NIF<input
+              class="form-control"
+              name="nif"
+              [(ngModel)]="nota.nifTomador"
+              maxlength="40"
+          /></label>
+          <label class="col-md-4"
+            >Motivo da ausência do NIF<select
+              class="form-select"
+              name="semNif"
+              [(ngModel)]="nota.semNifTomador"
+            >
+              <option value="">Selecione, se aplicável</option>
+              <option value="0">Não informado na nota de origem</option>
+              <option value="1">Dispensado</option>
+              <option value="2">Não exigido</option>
+            </select></label
+          >
+          <label class="col-md-4"
+            >País (ISO2)<input
+              class="form-control"
+              name="pais"
+              [(ngModel)]="nota.paisTomador"
+              pattern="[A-Z]{2}"
+              maxlength="2"
+          /></label>
+          <label class="col-md-4"
+            >Cidade<input
+              class="form-control"
+              name="cidadeExterior"
+              [(ngModel)]="nota.cidadeTomador"
+              maxlength="60"
+          /></label>
+          <label class="col-md-4"
+            >Estado ou província<input
+              class="form-control"
+              name="estadoExterior"
+              [(ngModel)]="nota.estadoTomador"
+              maxlength="60"
+          /></label>
+          <label class="col-md-4"
+            >Código postal<input
+              class="form-control"
+              name="codigoPostal"
+              [(ngModel)]="nota.codigoPostalTomador"
+              maxlength="15"
+          /></label>
+          <label class="col-md-4"
+            >Logradouro<input
+              class="form-control"
+              name="logradouroExterior"
+              [(ngModel)]="nota.logradouroTomador"
+              maxlength="255"
+          /></label>
+          <label class="col-md-4"
+            >Número<input
+              class="form-control"
+              name="numeroExterior"
+              [(ngModel)]="nota.numeroTomador"
+              maxlength="60"
+          /></label>
+          <label class="col-md-4"
+            >Bairro<input
+              class="form-control"
+              name="bairroExterior"
+              [(ngModel)]="nota.bairroTomador"
+              maxlength="60"
+          /></label>
+        </div>
+      </details>
+      <label class="col-md-4"
+        >Competência<input
+          class="form-control"
+          type="date"
+          required
+          name="competencia"
+          [(ngModel)]="nota.competencia"
+      /></label>
+      @for (campo of camposNota; track campo.nome) {
+        <label class="col-md-4"
+          >{{ campo.rotulo
+          }}<input
+            class="form-control"
+            [name]="campo.nome"
+            [required]="!!campo.obrigatorio"
+            [maxlength]="campo.max"
+            [(ngModel)]="nota[campo.nome]"
+        /></label>
+      }
+      <label class="col-md-6"
+        >Tributação de ISS<select
+          class="form-select"
+          required
+          name="iss"
+          [(ngModel)]="nota.iss"
+        >
+          <option value="">Selecione</option>
+          <option value="1">Operação tributável</option>
+          <option value="2">Imunidade</option>
+          <option value="3">Exportação de serviço</option>
+          <option value="4">Não incidência</option>
+        </select></label
+      >
+      <label class="col-md-6"
+        >Retenção de ISS<select
+          class="form-select"
+          required
+          name="retencao"
+          [(ngModel)]="nota.retencao"
+        >
+          <option value="">Selecione</option>
+          <option value="1">Sem retenção</option>
+          <option value="2">Retido pelo tomador</option>
+          <option value="3">Retido pelo intermediário</option>
+        </select></label
+      >
+      <label class="col-12"
+        >Descrição do serviço<textarea
+          class="form-control"
+          rows="4"
+          required
+          maxlength="2000"
+          name="descricao"
+          [(ngModel)]="nota.descricao"
+        ></textarea>
+      </label>
+      <details class="col-12">
+        <summary>Tributos federais, IBS e CBS</summary>
+        <div class="row g-3 mt-1">
+          @for (campo of camposTributos; track campo.nome) {
+            <label class="col-md-4"
+              >{{ campo.rotulo
+              }}<input
+                class="form-control"
+                [name]="campo.nome"
+                [maxlength]="campo.max"
+                [(ngModel)]="nota[campo.nome]"
+            /></label>
+          }
+          <label class="col-md-4"
+            >Consumo pessoal<select
+              class="form-select"
+              name="consumoPessoal"
+              [(ngModel)]="nota.consumoPessoal"
+            >
+              <option value="">Selecione, se aplicável</option>
+              <option value="0">Não</option>
+              <option value="1">Sim</option>
+            </select></label
+          >
+        </div>
+      </details>
+    </div>
+    @if (ambienteFormulario === 'producao') {
+      <label class="form-check mb-3"
+        ><input
+          class="form-check-input"
+          type="checkbox"
+          name="confirmarNota"
+          [(ngModel)]="confirmarNota"
+        />
+        Confirmo a emissão deste documento fiscal em produção.</label
+      >
+    }
+    <div class="d-flex flex-wrap gap-2">
+      @if (tela() === 'emissao' && !substituicao) {
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="submeter('rascunhos')"
+        >
+          Salvar rascunho
+        </button>
+      }
+      @if (!substituicao) {
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="emissao.invalid"
+          (click)="submeter('validar')"
+        >
+          Validar DPS localmente
+        </button>
+      }
+      <button
+        class="btn btn-primary"
+        [disabled]="
+          emissao.invalid ||
+          (ambienteFormulario === 'producao' && !confirmarNota)
+        "
+      >
+        {{
+          tela() === 'simulacao'
+            ? 'Transmitir em homologação'
+            : 'Transmitir nota'
+        }}
+      </button>
+    </div>
+    @if (xmlPrevia()) {
+      <details class="mt-3">
+        <summary>Prévia da DPS</summary>
+        <pre class="small overflow-auto border rounded p-3 mt-2">{{
+          xmlPrevia()
+        }}</pre>
+      </details>
+    }
+  </form>
+</ng-template>

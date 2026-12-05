@@ -17,6 +17,8 @@ import {
   DestinatarioTarefa1796486500000,
 } from './tarefas/destinatario.migration';
 import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
+import { CreateNfse1796486700000 } from './nfse/nfse.migration';
+import { NfseModule } from './nfse/nfse.module';
 
 @Module({
   imports: [
@@ -40,6 +42,7 @@ import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
           TarefasContabeis1796486400000,
           DestinatarioTarefa1796486500000,
           ChamadoPessoal1796486600000,
+          CreateNfse1796486700000,
         ],
         migrationsRun: true,
       }),
@@ -51,6 +54,7 @@ import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
     CadastroModule,
     MensalidadesModule,
     TarefasModule,
+    NfseModule,
   ],
 })
 export class AppModule {}

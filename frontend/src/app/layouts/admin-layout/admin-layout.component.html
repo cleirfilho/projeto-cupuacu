@@ -65,6 +65,15 @@
           {{ conta()?.role === 'ADMIN' ? 'Tarefas e solicitações' : 'Tarefas' }}
         </a>
         <a
+          routerLink="/admin/notas-fiscais"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-link"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-receipt me-2" aria-hidden="true"></i>Notas fiscais
+        </a>
+        <a
           routerLink="/admin/empresas"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"

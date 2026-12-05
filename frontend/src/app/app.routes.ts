@@ -68,6 +68,11 @@ export const appRoutes: Route[] = [
       ),
     children: [
       {
+        path: 'notas-fiscais',
+        loadComponent: () =>
+          import('./pages/nfse/nfse.component').then((m) => m.NfseComponent),
+      },
+      {
         path: 'tarefas',
         loadChildren: () =>
           import('./pages/tarefas/tarefas.routes').then((m) => m.tarefasRoutes),

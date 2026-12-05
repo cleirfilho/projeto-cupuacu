@@ -172,3 +172,8 @@ A prévia do painel exige autenticação e não registra visualizações. A
 renderização social usa a imagem Open Graph, a capa ou a imagem institucional.
 Configure o domínio público no SSR para que redes sociais e buscadores possam
 acessar essas URLs.
+
+## Notas fiscais
+
+Consulte o [guia de NFS-e Nacional](docs/nfse/README.md) para configurar o A1,
+emitir em homologação e consultar a situação dos documentos.
