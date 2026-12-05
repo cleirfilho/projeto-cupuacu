@@ -1,5 +1,38 @@
+.service-card {
+  --bs-card-bg: var(--bs-tertiary-bg);
+  --bs-card-border-color: var(--bs-primary-border-subtle);
+}
+
 .service-icon {
   width: 3rem;
   height: 3rem;
   place-items: center;
+}
+
+.service-actions .btn {
+  min-block-size: 2.75rem;
+}
+
+.service-actions .btn:focus-visible {
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .service-card:hover {
+    --bs-card-border-color: var(--bs-link-color);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-card {
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-2px);
+  }
 }
