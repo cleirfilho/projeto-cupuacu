@@ -6,10 +6,10 @@ import {
   inject,
   signal,
   viewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -32,6 +32,7 @@ export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(HotToastService);
 
   private readonly emailInput =
@@ -74,7 +75,14 @@ export class LoginComponent {
       .login(email, senha)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: () => void this.router.navigate(['/admin']),
+        next: () => {
+          const aviso = this.route.snapshot.queryParamMap.get('aviso');
+          if (aviso && /^[a-f0-9]{48}$/.test(aviso))
+            void this.router.navigate(['/admin/tarefas'], {
+              queryParams: { aviso },
+            });
+          else void this.router.navigate(['/admin']);
+        },
         error: (error: unknown) => {
           this.toast.error(this.getLoginError(error));
         },

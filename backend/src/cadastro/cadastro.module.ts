@@ -19,6 +19,7 @@ import { DocumentosService } from './documentos.service';
 import { EmpresasService } from './empresas.service';
 
 @Module({
+  exports: [CadastroTransacoes, EmpresasService],
   imports: [
     TypeOrmModule.forFeature([
       Empresa,

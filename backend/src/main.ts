@@ -9,6 +9,11 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.setGlobalPrefix('api');
+  const parseTarefasJson = json({ limit: '5mb' });
+  app.use('/api/tarefas', (req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    parseTarefasJson(req, res, next);
+  });
   const parseBlogJson = json({ limit: '1mb' });
   app.use(
     '/api/admin/blog',

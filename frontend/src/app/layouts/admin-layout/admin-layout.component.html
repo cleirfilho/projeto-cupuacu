@@ -46,6 +46,14 @@
 
       <nav class="nav nav-pills flex-column gap-1" aria-label="Menu principal">
         <a
+          class="nav-link"
+          routerLink="/admin/tarefas"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          ><i class="bi bi-list-check me-2" aria-hidden="true"></i>Tarefas e
+          solicitações</a
+        >
+        <a
           routerLink="/admin/dashboard"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
@@ -120,8 +128,8 @@
           class="nav-link"
           (click)="closeMenu()"
         >
-          <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i
-          >Termos de Uso e Política de Privacidade
+          <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Termos
+          de Uso e Política de Privacidade
           @if (conta()?.role === 'ADMIN') {
             <span class="badge text-bg-secondary ms-1">Aceite</span>
           }

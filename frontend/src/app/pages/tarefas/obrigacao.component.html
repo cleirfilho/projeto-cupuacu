@@ -1,0 +1,284 @@
+<form #form="ngForm" (ngSubmit)="enviar(files)" class="card card-body mb-4">
+  <h3 class="h5">{{ recorrente() ? 'Modelo recorrente' : 'Nova tarefa' }}</h3>
+  <fieldset class="row g-3" [disabled]="ocupado()">
+    <label class="col-md-6 form-label"
+      >Título<input
+        class="form-control"
+        type="text"
+        name="titulo"
+        [(ngModel)]="f.titulo"
+        required
+        maxlength="160"
+    /></label>
+    <label class="col-md-6 form-label"
+      >Atribuir a
+      <select class="form-select" name="destino" [(ngModel)]="destino">
+        <option>Empresa</option>
+        <option>Usuário</option>
+      </select>
+    </label>
+    @if (destino === 'Empresa') {
+      <label class="col-md-6 form-label"
+        >Empresas destinatárias<select
+          class="form-select"
+          name="empresas"
+          [(ngModel)]="f.empresas"
+          multiple
+          required
+        >
+          @for (e of empresas(); track e.id) {
+            <option [ngValue]="e.id">{{ e.razaoSocial }}</option>
+          }</select
+        ><span class="form-text"
+          >Todos os usuários com vínculo ativo podem responder pela
+          empresa.</span
+        ></label
+      >
+    } @else {
+      <label class="col-md-6 form-label"
+        >Usuário destinatário
+        <select
+          class="form-select"
+          name="destinatario"
+          required
+          [(ngModel)]="f.destinatario"
+        >
+          <option [ngValue]="undefined">Selecione um usuário</option>
+          @for (u of config().usuarios; track u.id) {
+            <option [ngValue]="u.id">{{ u.nome }} · {{ u.email }}</option>
+          }</select
+        ><span class="form-text"
+          >Somente este usuário recebe a tarefa e pode respondê-la.</span
+        >
+      </label>
+    }
+    <label class="col-md-6 form-label"
+      >Descrição<textarea
+        class="form-control"
+        name="descricao"
+        [(ngModel)]="f.descricao"
+        required
+        maxlength="6000"
+      ></textarea>
+    </label>
+    <label class="col-md-6 form-label"
+      >Orientações de envio<textarea
+        class="form-control"
+        name="instrucoes"
+        [(ngModel)]="f.instrucoes"
+        maxlength="6000"
+      ></textarea>
+    </label>
+    <label class="col-md-6 form-label"
+      >Responsável<select
+        class="form-select"
+        name="responsavel"
+        [(ngModel)]="f.responsavel"
+      >
+        <option [ngValue]="null">Sem responsável</option>
+        @for (u of config().equipe; track u.id) {
+          <option [ngValue]="u.id">{{ u.nome }}</option>
+        }
+      </select></label
+    >
+    <label class="col-md-6 form-label"
+      >Resposta exigida<select
+        class="form-select"
+        name="exigencia"
+        [(ngModel)]="f.exigencia"
+      >
+        <option>Texto</option>
+        <option>Arquivo</option>
+        <option>Ambos</option>
+      </select></label
+    >
+    <label class="col-md-6 form-label"
+      >Anexos de referência (até 3 PDF, PNG ou JPEG de 1 MiB cada)<input
+        #files
+        class="form-control"
+        type="file"
+        multiple
+        accept=".pdf,.png,.jpg,.jpeg"
+    /></label>
+    @if (recorrente()) {
+      <label class="col-md-6 form-label"
+        >Periodicidade<select
+          class="form-select"
+          name="periodicidade"
+          [(ngModel)]="f.periodicidade"
+        >
+          <option>Semanal</option>
+          <option>Mensal</option>
+          <option>Anual</option>
+        </select></label
+      >
+      @if (f.periodicidade === 'Semanal') {
+        <label class="col-md-6 form-label"
+          >Dia da semana<select
+            class="form-select"
+            name="dia"
+            [(ngModel)]="f.dia"
+          >
+            <option [ngValue]="0">Domingo</option>
+            <option [ngValue]="1">Segunda-feira</option>
+            <option [ngValue]="2">Terça-feira</option>
+            <option [ngValue]="3">Quarta-feira</option>
+            <option [ngValue]="4">Quinta-feira</option>
+            <option [ngValue]="5">Sexta-feira</option>
+            <option [ngValue]="6">Sábado</option>
+          </select></label
+        >
+      } @else {
+        <label class="col-md-6 form-label"
+          >Dia do mês (0 para último dia na regra mensal)<input
+            class="form-control"
+            type="number"
+            name="dia"
+            [(ngModel)]="f.dia"
+            [min]="f.periodicidade === 'Anual' ? 1 : 0"
+            max="31"
+            required
+        /></label>
+        @if (f.periodicidade === 'Anual') {
+          <label class="col-md-6 form-label"
+            >Mês<input
+              class="form-control"
+              type="number"
+              name="mes"
+              [(ngModel)]="f.mes"
+              min="1"
+              max="12"
+              required
+          /></label>
+        }
+      }
+      <label class="col-md-6 form-label"
+        >Início<input
+          class="form-control"
+          type="date"
+          name="inicio"
+          [(ngModel)]="f.inicio"
+          required /></label
+      ><label class="col-md-6 form-label"
+        >Término<input
+          class="form-control"
+          type="date"
+          name="fim"
+          [(ngModel)]="f.fim"
+      /></label>
+      <label class="col-md-6 form-label"
+        >Publicar com antecedência de (dias)<input
+          class="form-control"
+          type="number"
+          name="antecedencia"
+          [(ngModel)]="f.antecedencia"
+          min="0"
+          max="365"
+          required /></label
+      ><label class="col-md-6 form-label"
+        >Horário de publicação<input
+          class="form-control"
+          type="time"
+          name="hora"
+          [(ngModel)]="f.hora"
+          required
+      /></label>
+    } @else {
+      <label class="col-md-6 form-label"
+        >Vencimento<input
+          class="form-control"
+          type="date"
+          name="prazo"
+          [(ngModel)]="f.prazo"
+          required /></label
+      ><label
+        ><input type="checkbox" name="publicar" [(ngModel)]="f.publicar" />
+        Publicar agora</label
+      >
+    }
+    <legend class="h6">Notificações · {{ config().fuso }}</legend>
+    <div class="d-flex gap-3 flex-wrap">
+      <label
+        ><input
+          type="checkbox"
+          name="publicacao"
+          [(ngModel)]="f.avisos.publicacao"
+        />
+        Na publicação</label
+      ><label
+        ><input type="checkbox" name="email" [(ngModel)]="f.avisos.email" />
+        E-mail</label
+      ><label
+        ><input type="checkbox" name="push" [(ngModel)]="f.avisos.push" /> Web
+        Push</label
+      >
+    </div>
+    <label class="col-md-6 form-label"
+      >Lembretes<select
+        class="form-select"
+        name="avisos-dias"
+        [(ngModel)]="f.avisos.dias"
+        multiple
+      >
+        <option [ngValue]="3">Três dias antes</option>
+        <option [ngValue]="1">Um dia antes</option>
+        <option [ngValue]="0">No vencimento</option>
+      </select></label
+    >
+    <label class="col-md-6 form-label"
+      >Horário dos lembretes<input
+        class="form-control"
+        type="time"
+        name="avisos-hora"
+        [(ngModel)]="f.avisos.hora"
+        required
+    /></label>
+    <label class="col-md-6 form-label"
+      >Intervalo após vencimento (dias)<input
+        class="form-control"
+        type="number"
+        name="avisos-intervalo"
+        [(ngModel)]="f.avisos.intervalo"
+        min="1"
+        max="365"
+        required
+    /></label>
+    <label class="col-md-6 form-label"
+      >Máximo de lembretes após vencimento<input
+        class="form-control"
+        type="number"
+        name="avisos-repeticoes"
+        [(ngModel)]="f.avisos.repeticoes"
+        min="0"
+        max="30"
+        required
+    /></label>
+    @if (recorrente()) {
+      <p>
+        Se o dia escolhido não existir, o vencimento será no último dia válido
+        do mês.
+      </p>
+      <button
+        class="btn btn-outline-primary col-auto"
+        type="button"
+        [disabled]="form.invalid"
+        (click)="enviar(files, true)"
+      >
+        Prévia das ocorrências
+      </button>
+      @for (d of datas(); track d.prazo) {
+        <p class="mb-0">
+          Publicação {{ d.publicacao }} · vencimento {{ d.prazo }}
+        </p>
+      }
+    }
+    <div>
+      <button class="btn btn-primary" [disabled]="form.invalid">
+        Salvar {{ recorrente() ? 'modelo' : 'tarefa' }}
+      </button>
+    </div>
+  </fieldset>
+  @if (erro()) {
+    <p role="alert" class="alert alert-danger">{{ erro() }}</p>
+  }
+</form>

@@ -11,6 +11,9 @@ import { ContactModule } from './contact/contact.module';
 import { MensalidadesModule } from './mensalidades/mensalidades.module';
 import { CreateTabelaComercial1796299200000 } from './mensalidades/tabela-comercial.migration';
 import { UserModule } from './users/user.module';
+import { TarefasModule } from './tarefas/tarefas.module';
+import { DestinatarioTarefa1796486500000 } from './tarefas/destinatario.migration';
+import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
 
 @Module({
   imports: [
@@ -31,6 +34,8 @@ import { UserModule } from './users/user.module';
           CreateCadastro1785801600000,
           CreateTabelaComercial1796299200000,
           UpdateBlogHeading1796479200000,
+          TarefasContabeis1796486400000,
+          DestinatarioTarefa1796486500000,
         ],
         migrationsRun: true,
       }),
@@ -41,6 +46,7 @@ import { UserModule } from './users/user.module';
     BlogModule,
     CadastroModule,
     MensalidadesModule,
+    TarefasModule,
   ],
 })
 export class AppModule {}

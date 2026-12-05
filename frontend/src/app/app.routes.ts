@@ -68,6 +68,11 @@ export const appRoutes: Route[] = [
       ),
     children: [
       {
+        path: 'tarefas',
+        loadChildren: () =>
+          import('./pages/tarefas/tarefas.routes').then((m) => m.tarefasRoutes),
+      },
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: 'dashboard',

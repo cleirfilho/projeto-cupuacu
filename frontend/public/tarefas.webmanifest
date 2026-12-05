@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Kupuaçu — Área do Cliente",
+  "short_name": "Kupuaçu",
+  "start_url": "/admin/tarefas",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/Images/logos/kupuassu-favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ]
+}

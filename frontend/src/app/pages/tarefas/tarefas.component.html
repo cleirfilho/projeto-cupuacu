@@ -1,0 +1,495 @@
+<header class="mb-4">
+  <h1 class="h2">Tarefas e solicitações</h1>
+  @if (admin) {
+    <nav aria-label="Gestão contábil" class="nav gap-3">
+      <a routerLink="/admin/tarefas">Painel</a
+      ><a routerLink="/admin/tarefas/publicadas">Tarefas publicadas</a
+      ><a routerLink="/admin/tarefas/modelos">Modelos recorrentes</a
+      ><a routerLink="/admin/tarefas/chamados">Chamados recebidos</a>
+    </nav>
+  }
+</header>
+@if (ocupado()) {
+  <p role="status">Carregando…</p>
+}
+@if (erro()) {
+  <p role="alert" class="alert alert-danger">
+    {{ erro() }}
+    <button class="btn btn-link p-0" (click)="recarregar()">Recarregar</button>
+  </p>
+}
+@if (sucesso()) {
+  <p role="status" class="alert alert-success">{{ sucesso() }}</p>
+}
+@if (config; as cfg) {
+  <fieldset [disabled]="ocupado()" class="border-0 p-0">
+    <div class="d-flex flex-wrap gap-3 align-items-end mb-4">
+      @if (tela !== 'Modelos recorrentes') {
+        <label
+          >Exibir<select
+            class="form-select"
+            [(ngModel)]="empresa"
+            (ngModelChange)="trocar()"
+          >
+            @if (admin && tela !== 'Painel') {
+              <option [ngValue]="0">Todos os destinatários</option>
+            }
+            @if (tela === 'Painel') {
+              <option [ngValue]="null">Minhas tarefas</option>
+            }
+            @for (e of empresas; track e.id) {
+              <option [ngValue]="e.id">
+                {{ e.nomeFantasia || e.razaoSocial }}
+              </option>
+            }
+          </select></label
+        >
+      }
+      <button
+        class="btn btn-outline-primary"
+        (click)="central = !central; detalhe = undefined; formulario = false"
+      >
+        Notificações ({{ naoLidas }} não lidas)
+      </button>
+      @if (!central && !detalhe && !formulario) {
+        @if (tela === 'Painel') {
+          <button
+            class="btn btn-primary"
+            [disabled]="!empresa"
+            (click)="novo()"
+          >
+            Nova solicitação
+          </button>
+        }
+        @if (tela === 'Tarefas publicadas' || tela === 'Modelos recorrentes') {
+          <button class="btn btn-primary" (click)="novo()">
+            {{ tela === 'Modelos recorrentes' ? 'Novo modelo' : 'Nova tarefa' }}
+          </button>
+        }
+      }
+    </div>
+    @if (central) {
+      <h2 class="h4">Central de notificações</h2>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-outline-primary" (click)="push(false)">
+          Ativar notificações neste dispositivo</button
+        ><button class="btn btn-outline-secondary" (click)="push(true)">
+          Desativar neste dispositivo
+        </button>
+      </div>
+      <div class="list-group">
+        @for (n of avisos; track n.id) {
+          <button
+            class="list-group-item list-group-item-action"
+            (click)="verAviso(n)"
+          >
+            {{ n.mensagem }} · {{ n.momento.replace('T', ' ') }}
+            @if (!n.lida) {
+              <strong>Não lida</strong>
+            }
+          </button>
+        } @empty {
+          <p>Nenhuma notificação.</p>
+        }
+      </div>
+    } @else if (detalhe; as d) {
+      <button class="btn btn-link px-0 mb-3" (click)="voltar()">
+        Voltar à lista
+      </button>
+      <article class="card card-body mb-4">
+        <h2 class="h4">{{ d.titulo }}</h2>
+        <p>{{ d.tipo }} · {{ d.status }}</p>
+        @if (d.destinatario) {
+          <p>Destinatário: {{ d.nomeDestinatario }}</p>
+        }
+        <p class="text-break">{{ d.descricao }}</p>
+        @if (d.prazo) {
+          <p>Vencimento {{ d.prazo }} · {{ d.periodicidade }}</p>
+          <p>{{ d.instrucoes }}</p>
+          <p>Resposta exigida: {{ d.exigencia }}</p>
+        }
+        @if (d.enviado) {
+          <p>Último envio: {{ d.enviado | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (d.categoria) {
+          <p>{{ d.categoria }} · Prioridade {{ d.prioridade }}</p>
+        }
+      </article>
+      <h3 class="h5">Histórico</h3>
+      <ol class="list-group mb-4">
+        @for (h of d.historico; track h.id) {
+          <li class="list-group-item text-break">
+            <strong>{{ h.acao }} · {{ h.nome }}</strong
+            ><small class="d-block"
+              >{{ h.data | date: 'dd/MM/yyyy HH:mm' }} · {{ h.status }}</small
+            >
+            <p class="mb-1">{{ h.texto }}</p>
+            @for (f of d.arquivos; track f.id) {
+              @if (f.evento === h.id) {
+                <button
+                  class="btn btn-link px-0 me-3"
+                  (click)="baixar(f.id, f.nome)"
+                >
+                  Baixar {{ f.nome }}
+                </button>
+              }
+            }
+          </li>
+        }
+      </ol>
+      @if (acoes.length) {
+        <form (ngSubmit)="aplicar(arquivo)" class="card card-body gap-2">
+          <label
+            >Ação<select name="acao" class="form-select" [(ngModel)]="acao">
+              @for (v of acoes; track v) {
+                <option>{{ v }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Mensagem ou justificativa<textarea
+              class="form-control"
+              name="texto"
+              [(ngModel)]="texto"
+              maxlength="6000"
+            ></textarea>
+          </label>
+          @if (acao === 'Atribuir' || acao === 'Editar') {
+            <label
+              >Responsável<select
+                class="form-select"
+                name="atribuido"
+                [(ngModel)]="atribuido"
+              >
+                <option [ngValue]="0">Selecione</option>
+                @for (u of cfg.equipe; track u.id) {
+                  <option [ngValue]="u.id">{{ u.nome }}</option>
+                }
+              </select></label
+            >
+          }
+          @if (acao === 'Priorizar') {
+            <label
+              >Prioridade<select
+                class="form-select"
+                name="prior"
+                [(ngModel)]="novaPrioridade"
+              >
+                @for (v of prioridades; track v) {
+                  <option>{{ v }}</option>
+                }
+              </select></label
+            >
+          }
+          @if (acao === 'Editar') {
+            <label
+              >Prazo<input
+                class="form-control"
+                type="date"
+                name="prazo"
+                [(ngModel)]="novoPrazo" /></label
+            ><label
+              >Orientações<textarea
+                class="form-control"
+                name="orientacoes"
+                [(ngModel)]="orientacoes"
+              ></textarea>
+            </label>
+          }
+          <label
+            >Anexos (até 3 PDF, PNG ou JPEG de 1 MiB cada)<input
+              #arquivo
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg"
+              class="form-control"
+          /></label>
+          <div><button class="btn btn-primary">Registrar ação</button></div>
+        </form>
+      }
+    } @else if (formulario) {
+      <button class="btn btn-link px-0" (click)="formulario = false">
+        Voltar à lista
+      </button>
+      @if (tela === 'Painel') {
+        <form
+          #chamado="ngForm"
+          class="card card-body gap-3"
+          (ngSubmit)="enviarChamado(anexos)"
+        >
+          <h2 class="h4">Nova solicitação</h2>
+          <label
+            >Categoria<select
+              class="form-select"
+              name="categoria"
+              [(ngModel)]="cat"
+            >
+              @for (v of cfg.categorias; track v) {
+                <option>{{ v }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Assunto<input
+              required
+              maxlength="160"
+              class="form-control"
+              name="assunto"
+              [(ngModel)]="assunto"
+          /></label>
+          <label
+            >Descrição<textarea
+              required
+              maxlength="6000"
+              class="form-control"
+              name="descricao"
+              [(ngModel)]="descricao"
+            ></textarea>
+          </label>
+          <label
+            >Anexos opcionais (até 3 PDF, PNG ou JPEG de 1 MiB cada)<input
+              #anexos
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg"
+              class="form-control"
+          /></label>
+          <div>
+            <button class="btn btn-primary" [disabled]="chamado.invalid">
+              Abrir chamado
+            </button>
+          </div>
+        </form>
+      } @else {
+        <app-obrigacao
+          [empresas]="empresas"
+          [config]="cfg"
+          [modelo]="modelo"
+          [recorrente]="tela === 'Modelos recorrentes'"
+          (salvo)="salvo()"
+        />
+      }
+    } @else if (tela === 'Modelos recorrentes') {
+      <h2 class="h4">Modelos recorrentes</h2>
+      <p>Fuso da operação: {{ cfg.fuso }}</p>
+      <div class="list-group">
+        @for (m of modelos; track m.id) {
+          <div class="list-group-item">
+            <h3 class="h6">{{ m.config.titulo }}</h3>
+            <p>{{ m.config.periodicidade }} · {{ m.estado }}</p>
+            @if (m.estado !== 'Arquivado') {
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-primary" (click)="novo(m)">
+                  Editar</button
+                ><button
+                  class="btn btn-outline-secondary"
+                  (click)="
+                    mudarEstado(
+                      m.id,
+                      m.estado === 'Ativo' ? 'Pausado' : 'Ativo'
+                    )
+                  "
+                >
+                  {{ m.estado === 'Ativo' ? 'Pausar' : 'Ativar' }}</button
+                ><button
+                  class="btn btn-outline-danger"
+                  (click)="mudarEstado(m.id, 'Arquivado')"
+                >
+                  Arquivar
+                </button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <p>Nenhum modelo cadastrado.</p>
+        }
+      </div>
+    } @else {
+      @if (tela === 'Painel') {
+        <div class="row row-cols-2 row-cols-lg-4 g-2 mb-4">
+          @for (t of titulos; track t) {
+            <div class="col">
+              <button
+                class="btn border bg-body-tertiary text-body w-100 h-100 text-start p-3"
+                [attr.aria-pressed]="card === t"
+                [class.border-primary]="card === t"
+                (click)="escolher(t)"
+              >
+                <strong class="d-block h4">{{ total(t) }}</strong
+                >{{ t }}
+              </button>
+            </div>
+          }
+        </div>
+        <h2 class="h5">Próximos vencimentos</h2>
+        <ul>
+          @for (i of proximos; track i.id) {
+            <li>
+              <button class="btn btn-link p-0" (click)="ver(i.id)">
+                {{ i.prazo }} · {{ i.titulo }}
+              </button>
+            </li>
+          } @empty {
+            <li>Nenhum vencimento pendente.</li>
+          }
+        </ul>
+      }
+      <h2 #tituloLista tabindex="-1" class="h4">
+        {{ card || (tela === 'Painel' ? 'Tarefas e chamados' : tela) }}
+      </h2>
+      @if (card) {
+        <button class="btn btn-link px-0" (click)="escolher('')">
+          Ver todos
+        </button>
+      }
+      <div class="row g-2 mb-3">
+        <label class="col-md-6 form-label"
+          >Busca<input
+            type="search"
+            class="form-control"
+            [(ngModel)]="busca"
+            (ngModelChange)="pagina = 1"
+        /></label>
+        <label class="col-6 col-lg-3 form-label"
+          >Status<select
+            class="form-select"
+            [(ngModel)]="status"
+            (ngModelChange)="pagina = 1"
+          >
+            <option value="">Todos</option>
+            @for (v of estados; track v) {
+              <option>{{ v }}</option>
+            }
+          </select></label
+        >
+        @if (tela !== 'Chamados recebidos') {
+          <label class="col-6 col-lg-3 form-label"
+            >Periodicidade<select
+              class="form-select"
+              [(ngModel)]="periodicidade"
+              (ngModelChange)="pagina = 1"
+            >
+              <option value="">Todos</option>
+              @for (v of periodos; track v) {
+                <option>{{ v }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (tela !== 'Tarefas publicadas') {
+          <label class="col-6 col-lg-3 form-label"
+            >Categoria<select
+              class="form-select"
+              [(ngModel)]="categoria"
+              (ngModelChange)="pagina = 1"
+            >
+              <option value="">Todos</option>
+              @for (v of cfg.categorias; track v) {
+                <option>{{ v }}</option>
+              }
+            </select></label
+          ><label class="col-6 col-lg-3 form-label"
+            >Prioridade<select
+              class="form-select"
+              [(ngModel)]="prioridade"
+              (ngModelChange)="pagina = 1"
+            >
+              <option value="">Todos</option>
+              @for (v of prioridades; track v) {
+                <option>{{ v }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (admin) {
+          <label class="col-md-3 form-label"
+            >Responsável<select
+              class="form-select"
+              [(ngModel)]="responsavel"
+              (ngModelChange)="pagina = 1"
+            >
+              <option [ngValue]="0">Todos</option>
+              @for (u of cfg.equipe; track u.id) {
+                <option [ngValue]="u.id">{{ u.nome }}</option>
+              }
+            </select></label
+          >
+        }
+        <label class="col-6 col-md-3 form-label"
+          >Data inicial<input
+            class="form-control"
+            type="date"
+            [(ngModel)]="inicio"
+            (ngModelChange)="pagina = 1"
+        /></label>
+        <label class="col-6 col-md-3 form-label"
+          >Data final<input
+            class="form-control"
+            type="date"
+            [(ngModel)]="fim"
+            (ngModelChange)="pagina = 1"
+        /></label>
+        <label class="col-md-3 form-label"
+          >Ordenação<select
+            class="form-select"
+            [(ngModel)]="ordem"
+            (ngModelChange)="pagina = 1"
+          >
+            <option>Recentes</option>
+            <option>Vencimento</option>
+            <option>Título</option>
+          </select></label
+        >
+      </div>
+      @let lista = filtrados;
+      <div class="list-group">
+        @for (i of lista.slice((pagina - 1) * 10, pagina * 10); track i.id) {
+          <button
+            class="list-group-item list-group-item-action text-break"
+            (click)="ver(i.id)"
+          >
+            <strong>{{ i.titulo }}</strong>
+            @if (i.novaResposta) {
+              <span class="badge text-bg-primary">Resposta não lida</span>
+            }
+            <span class="d-block"
+              >{{ i.nomeDestinatario || i.nomeEmpresa }} · {{ i.status }}
+              @if (i.prazo) {
+                · Vencimento {{ i.prazo }}
+                @if (corresponde(i, titulos[4])) {
+                  · Atrasada
+                }
+              }
+            </span>
+            @if (i.enviado) {
+              <small>Envio em {{ i.enviado | date: 'dd/MM/yyyy HH:mm' }}</small>
+            }
+          </button>
+        } @empty {
+          <p>Nenhum item encontrado.</p>
+        }
+      </div>
+      @if (lista.length > 10) {
+        <nav
+          aria-label="Paginação"
+          class="d-flex gap-2 align-items-center mt-3"
+        >
+          <button
+            class="btn btn-outline-primary"
+            [disabled]="pagina === 1"
+            (click)="pagina = pagina - 1"
+          >
+            Anterior</button
+          >Página {{ pagina
+          }}<button
+            class="btn btn-outline-primary"
+            [disabled]="pagina * 10 >= lista.length"
+            (click)="pagina = pagina + 1"
+          >
+            Próxima
+          </button>
+        </nav>
+      }
+    }
+  </fieldset>
+}
