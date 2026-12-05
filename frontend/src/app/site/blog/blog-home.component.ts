@@ -4,7 +4,7 @@ import {
   DestroyRef,
   inject,
   signal,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -24,10 +24,12 @@ import { BlogCard } from './blog.types';
       >
         <div class="container">
           <div class="section-heading mb-4">
-            <span class="section-kicker">Blog</span>
-            <h2 id="home-blog-title" class="section-title mt-3">
-              Publicações em destaque
+            <h2 id="home-blog-title" class="section-title mb-2">
+              Notícias de contabilidade
             </h2>
+            <p class="section-copy mb-0">
+              Mudanças fiscais e trabalhistas que afetam sua empresa.
+            </p>
           </div>
           <div class="row g-3 g-lg-4">
             @for (post of posts(); track post.id) {
@@ -37,7 +39,7 @@ import { BlogCard } from './blog.types';
             }
           </div>
           <a class="btn btn-outline-primary mt-4" routerLink="/blog"
-            >Ver todas as publicações</a
+            >Acessar o blog</a
           >
         </div>
       </section>

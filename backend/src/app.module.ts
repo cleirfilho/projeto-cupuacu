@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
+import { UpdateBlogHeading1796479200000 } from './blog/blog-heading.migration';
 import { CreateBlog1770000000000 } from './blog/blog.migration';
 import { BlogModule } from './blog/blog.module';
 import { CreateCadastro1785801600000 } from './cadastro/cadastro.migration';
@@ -29,6 +30,7 @@ import { UserModule } from './users/user.module';
           CreateBlog1770000000000,
           CreateCadastro1785801600000,
           CreateTabelaComercial1796299200000,
+          UpdateBlogHeading1796479200000,
         ],
         migrationsRun: true,
       }),

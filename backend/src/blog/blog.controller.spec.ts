@@ -11,6 +11,7 @@ import { AppModule } from '../app.module';
 import { Role } from '../common/enums/role.enum';
 import { TipoPessoa } from '../common/enums/tipo-pessoa.enum';
 import { UserService } from '../users/user.service';
+import { UpdateBlogHeading1796479200000 } from './blog-heading.migration';
 
 describe('Blog HTTP e migration SQLite', () => {
   let app: INestApplication;
@@ -107,9 +108,32 @@ describe('Blog HTTP e migration SQLite', () => {
       .auth(user, { type: 'bearer' })
       .expect(403);
     expect(await db.showMigrations()).toBe(false);
-    expect(
-      (await server.get('/api/blog/settings').expect(200)).body.title,
-    ).toBe('Novidades e Conteúdos');
+    await server.get('/api/blog/settings').expect(200, {
+      title: 'Blog de contabilidade',
+      description:
+        'Artigos para empresas e profissionais liberais sobre impostos, folha de pagamento e obrigações contábeis.',
+    });
+  });
+
+  it('preserva o cabeçalho quando o título do blog já foi personalizado', async () => {
+    const title = 'Blog da equipe';
+    const description =
+      'Acompanhe nossas novidades, informações e conteúdos especiais.';
+    const runner = db.createQueryRunner();
+    await runner.startTransaction();
+    try {
+      await runner.query(
+        'UPDATE blog_settings SET title = ?, description = ? WHERE id = 1',
+        [title, description],
+      );
+      await new UpdateBlogHeading1796479200000().up(runner);
+      expect(
+        await runner.query('SELECT title, description FROM blog_settings'),
+      ).toEqual([{ title, description }]);
+    } finally {
+      await runner.rollbackTransaction();
+      await runner.release();
+    }
   });
 
   it('cria, edita, duplica, publica, arquiva e exclui com slugs únicos e rascunhos privados', async () => {
