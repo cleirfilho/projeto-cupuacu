@@ -113,6 +113,13 @@
                   <button
                     type="button"
                     class="btn btn-sm btn-outline-primary"
+                    (click)="abrirRedefinicao(redefinirSenhaDialogo, usuario)"
+                  >
+                    {{ usuario.pendente ? 'Definir senha' : 'Redefinir senha' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
                     (click)="abrirEmpresas(empresasDialogo, usuario)"
                   >
                     Empresas
@@ -187,6 +194,25 @@
         <p class="text-body-secondary">
           O usuário receberá um convite para ativar a conta.
         </p>
+        <div class="mb-4">
+          <div class="form-check">
+            <input
+              id="senha-no-convite"
+              type="checkbox"
+              class="form-check-input"
+              [checked]="definirSenhaNoConvite()"
+              (change)="alternarSenhaNoConvite()"
+            />
+            <label class="form-check-label" for="senha-no-convite"
+              >Definir senha inicial</label
+            >
+          </div>
+          @if (definirSenhaNoConvite()) {
+            <div class="mt-3">
+              <app-acesso-form [form]="novaSenhaForm" />
+            </div>
+          }
+        </div>
         <div class="d-flex flex-wrap gap-2 mb-3">
           <button
             type="button"
@@ -375,6 +401,59 @@
       Salvar usuário
     </button>
   </div>
+</ng-template>
+
+<ng-template #redefinirSenhaDialogo let-modal>
+  @if (selecionado(); as usuario) {
+    <div class="modal-header">
+      <h2 class="modal-title h5" id="redefinir-senha-titulo">
+        {{ usuario.pendente ? 'Definir senha' : 'Redefinir senha' }}
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Fechar"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      ></button>
+    </div>
+    <div class="modal-body">
+      <ng-container [ngTemplateOutlet]="feedbackAcao" />
+      <p>Defina uma nova senha para <strong>{{ usuario.email }}</strong>.</p>
+      @if (usuario.pendente) {
+        <p class="text-body-secondary">
+          O usuário ainda precisa aceitar o convite para ativar a conta.
+        </p>
+      }
+      <form
+        id="redefinir-senha-form"
+        (submit)="redefinirSenha($event, usuario)"
+        novalidate
+      >
+        <fieldset [disabled]="enviando()">
+          <app-acesso-form [form]="novaSenhaForm" />
+        </fieldset>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="enviando()"
+        (click)="modal.dismiss()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        form="redefinir-senha-form"
+        class="btn btn-primary"
+        [disabled]="enviando()"
+      >
+        Salvar nova senha
+      </button>
+    </div>
+  }
 </ng-template>
 
 <ng-template #empresasDialogo let-modal>

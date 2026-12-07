@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsByteLength,
   IsEmail,
   IsEnum,
   IsNotEmpty,
@@ -64,9 +65,10 @@ export class CreateUserDto {
   @IsString()
   celular?: string;
 
-  @ApiProperty({ example: 'Senha@123', minLength: 8 })
+  @ApiProperty({ minLength: 8, description: 'Até 72 bytes', writeOnly: true })
   @IsString()
   @MinLength(8)
+  @IsByteLength(8, 72)
   senha: string;
 
   @ApiPropertyOptional({ default: true })

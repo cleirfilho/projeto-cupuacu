@@ -66,6 +66,8 @@ import { acessoForm } from './formulario';
               <form (submit)="ativar($event)" novalidate>
                 @if (dados.definirSenha) {
                   <app-acesso-form [form]="acesso" />
+                }
+                @if (dados.confirmarDocumentos) {
                   <div class="my-4">
                     @if (carregando()) {
                       <p role="status">Carregando documentos…</p>
@@ -92,13 +94,14 @@ import { acessoForm } from './formulario';
                   type="submit"
                   class="btn btn-primary"
                   [disabled]="
-                    enviando() || (dados.definirSenha && !pronto(documentos()))
+                    enviando() ||
+                    (dados.confirmarDocumentos && !pronto(documentos()))
                   "
                 >
                   {{
                     enviando()
                       ? 'Confirmando…'
-                      : dados.definirSenha
+                      : dados.confirmarDocumentos
                         ? 'Ativar conta e aceitar convite'
                         : 'Aceitar convite'
                   }}
@@ -152,7 +155,7 @@ export class AtivarContaComponent {
         .subscribe({
           next: (convite) => {
             this.convite.set(convite);
-            if (convite.definirSenha) this.carregarDocumentos();
+            if (convite.confirmarDocumentos) this.carregarDocumentos();
           },
           error: (error: unknown) => this.erro.set(mensagemCadastro(error)),
         });
@@ -181,13 +184,16 @@ export class AtivarContaComponent {
     if (!convite || this.enviando()) return;
     this.erro.set('');
 
-    const documentos = convite.definirSenha
+    const documentos = convite.confirmarDocumentos
       ? confirmacao(this.documentos(), this.confirmacoes)
       : undefined;
     if (convite.definirSenha) {
       this.acesso.markAllAsTouched();
+      if (this.acesso.invalid) return;
+    }
+    if (convite.confirmarDocumentos) {
       this.confirmacoes.markAllAsTouched();
-      if (this.acesso.invalid || !documentos) return;
+      if (!documentos) return;
     }
 
     this.enviando.set(true);

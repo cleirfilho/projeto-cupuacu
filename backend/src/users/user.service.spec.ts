@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { compare } from 'bcrypt';
 import { DataSource } from 'typeorm';
 import { CreateCadastro1785801600000 } from '../cadastro/cadastro.migration';
+import { SenhaConvite1796486900000 } from '../cadastro/senha-convite.migration';
 import { Role } from '../common/enums/role.enum';
 import { User } from './user.entity';
 import { UserService } from './user.service';
@@ -15,7 +16,7 @@ describe('Criação do administrador na inicialização', () => {
       type: 'sqlite',
       database: ':memory:',
       entities: [User],
-      migrations: [CreateCadastro1785801600000],
+      migrations: [CreateCadastro1785801600000, SenhaConvite1796486900000],
       migrationsRun: true,
     });
     await database.initialize();

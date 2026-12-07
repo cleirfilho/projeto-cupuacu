@@ -162,6 +162,7 @@ export class CadastroService {
     const {
       usuario: dadosUsuario,
       usuarioId,
+      acesso,
       empresa: dadosEmpresa,
       empresaId,
     } = dto;
@@ -176,8 +177,15 @@ export class CadastroService {
       );
     }
 
-    const senhaInutilizavel = dadosUsuario
-      ? await hashPassword(randomBytes(32).toString('hex'))
+    if (acesso) {
+      if (!dadosUsuario)
+        throw new BadRequestException(
+          'Informe a senha inicial apenas para um novo usuário.',
+        );
+      validarSenha(acesso);
+    }
+    const senha = dadosUsuario
+      ? await hashPassword(acesso?.senha ?? randomBytes(32).toString('hex'))
       : null;
     const resultado = await this.transacoes.run(async (manager) => {
       const empresa = dadosEmpresa
@@ -185,8 +193,13 @@ export class CadastroService {
         : (await this.empresas.acessar(manager, ator, empresaId ?? 0, true))
             .empresa;
       const usuario =
-        dadosUsuario && senhaInutilizavel
-          ? await this.criarPendente(manager, dadosUsuario, senhaInutilizavel)
+        dadosUsuario && senha
+          ? await this.criarPendente(
+              manager,
+              dadosUsuario,
+              senha,
+              Boolean(acesso),
+            )
           : await this.buscarUsuario(manager, usuarioId ?? 0);
       const pendente = usuario.pendenteAtivacao;
       if (pendente && !empresa.ativa) {
@@ -303,7 +316,8 @@ export class CadastroService {
     );
     return {
       empresa: empresa.razaoSocial,
-      definirSenha: usuario.pendenteAtivacao,
+      definirSenha: usuario.pendenteAtivacao && !usuario.senhaDefinidaNoConvite,
+      confirmarDocumentos: usuario.pendenteAtivacao,
     };
   }
 
@@ -326,9 +340,13 @@ export class CadastroService {
         dto.token,
       );
       if (usuario.pendenteAtivacao) {
-        if (!senha || !dto.documentos)
+        if (usuario.senhaDefinidaNoConvite && dto.acesso)
+          throw new ConflictException(
+            'A senha foi definida pelo administrador. Reabra o convite para continuar.',
+          );
+        if (!dto.documentos || (!usuario.senhaDefinidaNoConvite && !senha))
           throw new BadRequestException(
-            'Defina sua senha e confirme os documentos vigentes.',
+            'Confira a senha e confirme os documentos vigentes.',
           );
         const documentos = await this.documentos.versoesConfirmadas(
           manager,
@@ -338,6 +356,7 @@ export class CadastroService {
           senha,
           ativo: true,
           pendenteAtivacao: false,
+          senhaDefinidaNoConvite: false,
         });
         await this.documentos.registrar(
           manager,
@@ -387,7 +406,7 @@ export class CadastroService {
   private async buscarUsuario(manager: EntityManager, id: number) {
     const usuario = await manager
       .createQueryBuilder(User, 'usuario')
-      .addSelect('usuario.pendenteAtivacao')
+      .addSelect(['usuario.pendenteAtivacao', 'usuario.senhaDefinidaNoConvite'])
       .where('usuario.id = :id', { id })
       .getOne();
     if (!usuario) throw new NotFoundException('Usuário não encontrado.');
@@ -398,6 +417,7 @@ export class CadastroService {
     manager: EntityManager,
     dto: UsuarioConviteDto,
     senha: string,
+    senhaDefinidaNoConvite = false,
   ) {
     return manager
       .save(
@@ -406,6 +426,7 @@ export class CadastroService {
           tipoPessoa: TipoPessoa.FISICA,
           ativo: false,
           pendenteAtivacao: true,
+          senhaDefinidaNoConvite,
           role: Role.USUARIO,
           senha,
         }),

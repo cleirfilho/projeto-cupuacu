@@ -119,6 +119,7 @@ export interface EmpresaVinculada
 export interface CadastroPainel {
   usuario?: { nome: string; email: string };
   usuarioId?: number;
+  acesso?: { senha: string; confirmarSenha: string };
   empresa?: NovaEmpresa;
   empresaId?: number;
   papel: PapelEmpresa;
@@ -152,6 +153,7 @@ export interface CadastroPublico {
 export interface Convite {
   empresa: string;
   definirSenha: boolean;
+  confirmarDocumentos: boolean;
 }
 
 export function mensagemCadastro(error: unknown): string {
@@ -320,7 +322,9 @@ export class CadastroService {
 
   atualizarUsuario(
     id: number,
-    dados: Partial<Omit<UsuarioDetalhes, 'id' | 'pendente' | 'tipoPessoa'>>,
+    dados: Partial<Omit<UsuarioDetalhes, 'id' | 'pendente' | 'tipoPessoa'>> & {
+      senha?: string;
+    },
   ) {
     return this.http.patch<Usuario>(
       this.api + '/users/' + id,

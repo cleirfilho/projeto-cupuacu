@@ -9,6 +9,7 @@ import { CreateBlog1770000000000 } from './blog/blog.migration';
 import { BlogModule } from './blog/blog.module';
 import { CreateCadastro1785801600000 } from './cadastro/cadastro.migration';
 import { CadastroModule } from './cadastro/cadastro.module';
+import { SenhaConvite1796486900000 } from './cadastro/senha-convite.migration';
 import { ContactModule } from './contact/contact.module';
 import { MensalidadesModule } from './mensalidades/mensalidades.module';
 import { CreateTabelaComercial1796299200000 } from './mensalidades/tabela-comercial.migration';
@@ -56,6 +57,7 @@ import { validateEnvironment } from './common/environment';
             ChamadoPessoal1796486600000,
             CreateNfse1796486700000,
             CreateInstagram1796486800000,
+            SenhaConvite1796486900000,
           ],
           migrationsRun: true,
         };

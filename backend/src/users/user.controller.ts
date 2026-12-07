@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -71,11 +72,18 @@ export class UserController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Atualizar usuário' })
+  @ApiOperation({
+    summary: 'Atualizar usuário',
+    description:
+      'Envie o campo senha para redefinir a senha do usuário, inclusive durante a espera pela ativação do convite.',
+  })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({ type: User })
+  @ApiBadRequestResponse({ description: 'Dados inválidos para atualização' })
   @ApiNotFoundResponse({ description: 'Usuário não encontrado' })
-  @ApiConflictResponse({ description: 'E-mail, CPF ou CNPJ já cadastrado' })
+  @ApiConflictResponse({
+    description: 'E-mail, CPF ou CNPJ já cadastrado ou conta pendente de ativação',
+  })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,

@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { CreateCadastro1785801600000 } from '../cadastro/cadastro.migration';
+import { SenhaConvite1796486900000 } from '../cadastro/senha-convite.migration';
 import { TipoPessoa } from '../common/enums/tipo-pessoa.enum';
 import { UserService } from '../users/user.service';
 import { AuthModule } from './auth.module';
@@ -41,7 +42,7 @@ describe('Recuperação de senha por e-mail', () => {
           type: 'sqlite',
           database: ':memory:',
           autoLoadEntities: true,
-          migrations: [CreateCadastro1785801600000],
+          migrations: [CreateCadastro1785801600000, SenhaConvite1796486900000],
           migrationsRun: true,
         }),
         AuthModule,

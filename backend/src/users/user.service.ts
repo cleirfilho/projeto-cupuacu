@@ -119,14 +119,14 @@ export class UserService implements OnApplicationBootstrap {
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
-    const user = await this.findById(id);
+    await this.findById(id);
     const pending = await this.userRepository.existsBy({
       id,
       pendenteAtivacao: true,
     });
     if (
       pending &&
-      (['email', 'senha', 'role', 'ativo'] as const).some(
+      (['email', 'role', 'ativo'] as const).some(
         (field) => updateUserDto[field] !== undefined,
       )
     ) {
@@ -150,18 +150,17 @@ export class UserService implements OnApplicationBootstrap {
       senha: updateUserDto.senha
         ? await hashPassword(updateUserDto.senha)
         : undefined,
+      senhaDefinidaNoConvite: updateUserDto.senha
+        ? () => 'pendenteAtivacao'
+        : undefined,
     };
 
-    Object.assign(
-      user,
-      Object.fromEntries(
-        Object.entries(update).filter(([, value]) => value !== undefined),
-      ),
-    );
-    await this.userRepository
-      .save(user)
-      .catch((error: unknown) => this.handleWriteConflict(error));
-    return this.findById(user.id);
+    if (Object.values(update).some((value) => value !== undefined)) {
+      await this.userRepository
+        .update(id, update)
+        .catch((error: unknown) => this.handleWriteConflict(error));
+    }
+    return this.findById(id);
   }
 
   async remove(id: number) {

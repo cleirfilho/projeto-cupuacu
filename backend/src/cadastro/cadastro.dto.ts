@@ -242,6 +242,17 @@ export class CadastroPainelDto {
   @Type(() => UsuarioConviteDto)
   usuario?: UsuarioConviteDto;
 
+  @ApiPropertyOptional({
+    type: NovaSenhaDto,
+    description: 'Senha inicial opcional para um novo usuário convidado',
+    writeOnly: true,
+  })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => NovaSenhaDto)
+  acesso?: NovaSenhaDto;
+
   @ApiPropertyOptional()
   @IsOptional()
   @Min(1)
@@ -491,6 +502,9 @@ export class ConviteVisivelDto {
 
   @ApiProperty()
   definirSenha: boolean;
+
+  @ApiProperty()
+  confirmarDocumentos: boolean;
 }
 
 export class ContaDocumentosDto {

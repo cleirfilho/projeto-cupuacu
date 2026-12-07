@@ -18,6 +18,7 @@ export class DetalhesUserDto extends OmitType(User, [
   'endereco',
   'senha',
   'pendenteAtivacao',
+  'senhaDefinidaNoConvite',
 ] as const) {
   @ApiPropertyOptional({ type: EnderecoDto, nullable: true })
   endereco: EnderecoDto | null;

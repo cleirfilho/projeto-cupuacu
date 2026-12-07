@@ -598,6 +598,59 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       .expect(200);
   });
 
+  it.each(['no envio', 'após o envio'])(
+    'permite ao administrador definir a senha %s do convite e exige aceite para ativar',
+    async (momento) => {
+      const auth = { type: 'bearer' as const };
+      const email =
+        momento === 'no envio'
+          ? 'senha-inicial@example.test'
+          : 'senha-pendente@example.test';
+      const senha = 'Senha inicial de teste';
+      const convite = await server
+        .post('/api/admin/cadastros')
+        .auth(admin, auth)
+        .send({
+          usuario: { nome: 'Pessoa convidada', email },
+          empresaId: outraEmpresa,
+          acesso:
+            momento === 'no envio' ? { senha, confirmarSenha: senha } : undefined,
+        })
+        .expect(201);
+      const { vinculoId } = convite.body as RespostaConvite;
+      const { usuarioId } = await db.manager.findOneByOrFail(UsuarioEmpresa, {
+        id: vinculoId,
+      });
+      if (momento === 'após o envio') {
+        await server
+          .patch('/api/users/' + usuarioId)
+          .auth(admin, auth)
+          .send({ senha })
+          .expect(200);
+      }
+      const token = enviar.mock.calls.at(-1)?.[1];
+      const tentarEntrar = () =>
+        server.post('/api/auth/login').send({ email, senha });
+      await tentarEntrar().expect(401);
+      await server
+        .post('/api/convites/consultar')
+        .send({ token })
+        .expect(200)
+        .expect(({ body }) =>
+          expect(body).toMatchObject({
+            definirSenha: false,
+            confirmarDocumentos: true,
+          }),
+        );
+      const ativar = (documentos?: typeof confirmacoes) =>
+        server.post('/api/convites/ativar').send({ token, documentos });
+      await ativar().expect(400);
+      await ativar(confirmacoes).expect(204);
+      await tentarEntrar().expect(201);
+      expect(await db.manager.countBy(AceiteDocumento, { usuarioId })).toBe(2);
+    },
+  );
+
   it('convida um usuário existente para outra empresa sem redefinir credenciais', async () => {
     const auth = { type: 'bearer' as const };
     const rota = '/api/empresas/' + empresaDoResponsavel;
@@ -776,6 +829,55 @@ describe('Cadastro, empresas e documentos HTTP', () => {
       .send({ conteudo: 'Texto para a próxima publicação.', revisao: null })
       .expect(200);
     expect(proxima.body).toMatchObject({ versao: '3.0', publicado: false });
+  });
+
+  it('permite somente ao administrador redefinir a senha de uma conta cadastrada', async () => {
+    const auth = { type: 'bearer' as const };
+    const email = 'redefinir-admin@example.test';
+    const criada = await server
+      .post('/api/users')
+      .auth(admin, auth)
+      .send({
+        tipoPessoa: 'FISICA',
+        nome: 'Conta de teste',
+        email,
+        senha: acesso.senha,
+      })
+      .expect(201);
+    const usuario = '/api/users/' + (criada.body as { id: number }).id;
+    const senha = 'Nova senha de teste';
+    await server.patch(usuario).send({ senha }).expect(401);
+    await server
+      .patch(usuario)
+      .auth(responsavel, auth)
+      .send({ senha })
+      .expect(403);
+    for (const invalida of ['curta', 'á'.repeat(37)]) {
+      await server
+        .patch(usuario)
+        .auth(admin, auth)
+        .send({ senha: invalida })
+        .expect(400);
+    }
+    await server
+      .patch(usuario)
+      .auth(admin, auth)
+      .send({ senha })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          nome: 'Conta de teste',
+          email,
+          ativo: true,
+          role: Role.USUARIO,
+        });
+        expect(body).not.toHaveProperty('senha');
+      });
+    await server
+      .post('/api/auth/login')
+      .send({ email, senha: acesso.senha })
+      .expect(401);
+    await server.post('/api/auth/login').send({ email, senha }).expect(201);
   });
 
   it('permite ao administrador editar dados pessoais e gerenciar os vínculos de um usuário', async () => {

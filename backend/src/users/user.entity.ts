@@ -74,6 +74,10 @@ export class User {
   pendenteAtivacao: boolean;
 
   @ApiHideProperty()
+  @Column({ default: false, select: false })
+  senhaDefinidaNoConvite: boolean;
+
+  @ApiHideProperty()
   @Column({ type: 'simple-json', nullable: true, select: false })
   endereco: object | null;
 

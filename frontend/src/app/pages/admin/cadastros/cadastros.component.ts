@@ -14,6 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { Observable, finalize, forkJoin } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { AcessoFormComponent } from '../../cadastro/acesso-form.component';
 import {
   CadastroService,
   Empresa,
@@ -28,6 +29,7 @@ import { CampoCadastroComponent } from '../../cadastro/campo-cadastro.component'
 import { EmpresaFormComponent } from '../../cadastro/empresa-form.component';
 import { EnderecoComponent } from '../../cadastro/endereco.component';
 import {
+  acessoForm,
   empresaForm,
   enderecoForm,
   semMascara,
@@ -41,6 +43,7 @@ import {
     NgTemplateOutlet,
     RouterLink,
     ReactiveFormsModule,
+    AcessoFormComponent,
     CampoCadastroComponent,
     EmpresaFormComponent,
     EnderecoComponent,
@@ -71,6 +74,7 @@ export class CadastrosComponent {
   protected readonly avisoAcao = signal('');
   protected readonly resultado = signal<ResultadoConvite | null>(null);
   protected readonly modoEmpresa = signal<'nova' | 'existente' | null>(null);
+  protected readonly definirSenhaNoConvite = signal(false);
   protected readonly empresasDisponiveis = computed(() =>
     this.empresas().filter(
       (empresa) =>
@@ -116,6 +120,7 @@ export class CadastrosComponent {
     endereco: enderecoForm(this.fb),
   });
   protected readonly temEndereco = this.fb.nonNullable.control(false);
+  protected readonly novaSenhaForm = acessoForm(this.fb);
   protected readonly empresaForm = empresaForm(this.fb);
   protected readonly empresaId = this.fb.nonNullable.control(0);
   protected readonly papel =
@@ -141,9 +146,11 @@ export class CadastrosComponent {
 
   protected abrirNovoUsuario(template: TemplateRef<unknown>) {
     this.novoUsuarioForm.reset();
+    this.definirSenhaNoConvite.set(false);
     this.vinculos.set([]);
     this.iniciarVinculo('nova');
     this.abrir(template, 'novo-usuario-titulo');
+    this.limparSenhaAoFechar();
     this.executar(this.api.empresas(), (empresas) =>
       this.empresas.set(empresas),
     );
@@ -287,6 +294,36 @@ export class CadastrosComponent {
     );
   }
 
+  protected abrirRedefinicao(
+    template: TemplateRef<unknown>,
+    usuario: UsuarioPainel,
+  ) {
+    this.selecionado.set(usuario);
+    this.abrir(template, 'redefinir-senha-titulo');
+    this.limparSenhaAoFechar();
+  }
+
+  protected redefinirSenha(event: SubmitEvent, usuario: UsuarioPainel) {
+    event.preventDefault();
+    this.novaSenhaForm.markAllAsTouched();
+    if (this.novaSenhaForm.invalid) return;
+
+    this.executar(
+      this.api.atualizarUsuario(usuario.id, {
+        senha: this.novaSenhaForm.controls.senha.value,
+      }),
+      () => {
+        this.dialogo?.close();
+        this.aviso.set('Senha redefinida.');
+      },
+    );
+  }
+
+  protected alternarSenhaNoConvite() {
+    this.definirSenhaNoConvite.update((definir) => !definir);
+    this.novaSenhaForm.reset();
+  }
+
   protected iniciarVinculo(modo: 'nova' | 'existente') {
     this.modoEmpresa.set(modo);
     this.empresaId.reset();
@@ -299,11 +336,14 @@ export class CadastrosComponent {
   protected cadastrar(event: SubmitEvent, usuario?: UsuarioPainel) {
     event.preventDefault();
     const nova = this.modoEmpresa() === 'nova';
+    const definirSenha = !usuario && this.definirSenhaNoConvite();
     if (!usuario) this.novoUsuarioForm.markAllAsTouched();
     if (nova) this.empresaForm.markAllAsTouched();
+    if (definirSenha) this.novaSenhaForm.markAllAsTouched();
     if (
       (!usuario && this.novoUsuarioForm.invalid) ||
-      (nova && this.empresaForm.invalid)
+      (nova && this.empresaForm.invalid) ||
+      (definirSenha && this.novaSenhaForm.invalid)
     )
       return;
     if (!nova && !this.empresaId.value) {
@@ -315,6 +355,7 @@ export class CadastrosComponent {
       this.api.cadastrarNoPainel({
         usuario: usuario ? undefined : this.novoUsuarioForm.getRawValue(),
         usuarioId: usuario?.id,
+        acesso: definirSenha ? this.novaSenhaForm.getRawValue() : undefined,
         empresa: nova ? this.empresaForm.getRawValue() : undefined,
         empresaId: nova ? undefined : this.empresaId.value,
         papel: this.papel.value,
@@ -421,6 +462,12 @@ export class CadastrosComponent {
       scrollable: true,
       beforeDismiss: () => !this.enviando(),
     });
+  }
+
+  private limparSenhaAoFechar() {
+    const limparSenha = () => this.novaSenhaForm.reset();
+    limparSenha();
+    void this.dialogo?.result.then(limparSenha, limparSenha);
   }
 
   private executar<T>(
