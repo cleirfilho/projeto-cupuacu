@@ -7,10 +7,11 @@ import {
 import express from 'express';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { apiOrigin, siteOrigin } from './blog-server-config';
-import { blogSitemap } from './blog-sitemap';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { apiOrigin, siteOrigin } from './blog-server-config';
+import { blogSitemap } from './blog-sitemap';
+import { paginaManutencao } from './pagina-manutencao';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const browserDistFolder = resolve(serverDistFolder, '../browser');
@@ -56,6 +57,19 @@ app.use('/api', (req, res) => {
   });
   res.on('close', () => forward.destroy());
   req.pipe(forward);
+});
+
+app.use((req, res, next) => {
+  if (
+    process.env['NODE_ENV'] !== 'production' ||
+    process.env['exibir_manutencao'] !== 'true' ||
+    req.path === '/assets/manutencao/bootstrap.min.css' ||
+    req.path === '/Images/logos/kupuassu-clara-160.webp'
+  ) {
+    return next();
+  }
+
+  res.status(503).set('Cache-Control', 'no-store').send(paginaManutencao);
 });
 
 app.get('/robots.txt', (req, res) => {

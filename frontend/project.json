@@ -24,6 +24,11 @@
             "glob": "quill.snow.css",
             "input": "node_modules/quill/dist",
             "output": "/assets/blog"
+          },
+          {
+            "glob": "bootstrap.min.css",
+            "input": "node_modules/bootstrap/dist/css",
+            "output": "/assets/manutencao"
           }
         ],
         "stylePreprocessorOptions": {
