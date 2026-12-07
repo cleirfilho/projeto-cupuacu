@@ -12,6 +12,7 @@ import { createTransport } from 'nodemailer';
 import * as push from 'web-push';
 import { CadastroTransacoes } from '../cadastro/cadastro.transacoes';
 import { AtorCadastro } from '../cadastro/empresas.service';
+import { smtpOptions } from '../common/email/smtp';
 import { CentralService } from './central.service';
 import { DispositivoDto } from './tarefas.dto';
 import { TarefasService } from './tarefas.service';
@@ -139,18 +140,12 @@ export class EntregasService
               !['localhost', '127.0.0.1'].includes(origem.hostname)
             )
               throw new Error('Origem insegura');
-            const port = Number(this.cfg.get('SMTP_PORT', 587));
+            const smtp = smtpOptions(this.cfg);
+            if (!smtp) throw new Error('Configuração SMTP indisponível');
             await createTransport({
-              host: this.cfg.getOrThrow<string>('SMTP_HOST'),
-              port,
-              secure: port === 465,
-              requireTLS: port !== 465,
+              ...smtp,
               connectionTimeout: 10000,
               socketTimeout: 15000,
-              auth: {
-                user: this.cfg.getOrThrow('SMTP_USER'),
-                pass: this.cfg.getOrThrow('SMTP_PASS'),
-              },
             }).sendMail({
               from: this.cfg.getOrThrow('CONTACT_FROM'),
               to: aviso.email,

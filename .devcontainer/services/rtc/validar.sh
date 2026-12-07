@@ -25,32 +25,33 @@ get() {
 }
 
 verificar() {
-  local servico=$1 origem=$2 base variavel rota swagger
+  local servico=$1 origem=$2 base base_app rota swagger
   case "$servico" in
     rtc-regime-regular)
       if [[ $origem == host ]]; then
         base=http://$("${compose[@]}" port "$servico" 8080)
       fi
-      variavel=RTC_REGIME_REGULAR_URL
+      base_app=http://rtc-regime-regular:8080
       rota=/api/calculadora/dados-abertos/ufs
       swagger=/api/swagger-ui.html
       ;;
     rtc-simples-nacional)
       base=http://127.0.0.1:8082
-      variavel=RTC_SIMPLES_NACIONAL_URL
+      base_app=http://rtc-simples-nacional:8082
       rota='/api/calculadora/simples-nacional/atividades?data=2027-01-01'
       swagger=/api/swagger-ui.html
       ;;
     rtc-danfse)
       base=http://127.0.0.1:8083
-      variavel=RTC_DANFSE_URL
+      if [[ $origem == app ]]; then
+        base_app=$("${compose[@]}" exec -T app printenv RTC_DANFSE_URL)
+      fi
       swagger=/api/swagger-ui/index.html
       ;;
   esac
 
   if [[ $origem == app ]]; then
-    base=$("${compose[@]}" exec -T app printenv "$variavel")
-    base=${base%/api}
+    base=${base_app%/api}
   fi
 
   get "$origem" "$base$swagger" > "$tmp/swagger.html"

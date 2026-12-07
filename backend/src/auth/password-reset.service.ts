@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { prepararEmailDeConta } from '../common/email/email-de-conta';
+import { developmentJwtSecrets } from '../common/environment';
 import { User } from '../users/user.entity';
 import { UserService } from '../users/user.service';
 
@@ -104,7 +105,7 @@ export class PasswordResetService {
   private chave(user: User) {
     return createHmac(
       'sha256',
-      this.config.get('JWT_SECRET', 'cupuacu-dev-access-secret'),
+      this.config.get('JWT_SECRET', developmentJwtSecrets.JWT_SECRET),
     )
       .update(JSON.stringify([audience, user.uuid, user.email, user.senha]))
       .digest('hex');

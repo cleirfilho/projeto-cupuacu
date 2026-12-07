@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createTransport } from 'nodemailer';
+import { smtpOptions } from '../common/email/smtp';
 import { ContactDto } from './contact.dto';
 
 @Injectable()
@@ -14,33 +15,17 @@ export class ContactService {
   constructor(private readonly config: ConfigService) {}
 
   async send(contact: ContactDto): Promise<void> {
-    const host = this.config.get<string>('SMTP_HOST');
-    const port = Number(this.config.get<string>('SMTP_PORT', '587'));
-    const user = this.config.get<string>('SMTP_USER');
-    const pass = this.config.get<string>('SMTP_PASS');
+    const smtp = smtpOptions(this.config);
     const from = this.config.get<string>('CONTACT_FROM');
     const to = this.config.get<string>('CONTACT_TO');
 
-    if (
-      !host ||
-      !user ||
-      !pass ||
-      !from ||
-      !to ||
-      !Number.isInteger(port) ||
-      port < 1 ||
-      port > 65535
-    ) {
+    if (!smtp || !from || !to) {
       this.logger.error('Configuração SMTP do contato incompleta ou inválida.');
       throw new ServiceUnavailableException('Envio de contato indisponível.');
     }
 
     const transport = createTransport({
-      host,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user, pass },
+      ...smtp,
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 15_000,

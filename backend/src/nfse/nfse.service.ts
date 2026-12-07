@@ -6,6 +6,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type {
   Ambiente,
   DpsJsonRequest,
@@ -20,6 +21,7 @@ import { isEmail } from 'class-validator';
 import { DataSource } from 'typeorm';
 import { CadastroTransacoes } from '../cadastro/cadastro.transacoes';
 import { AtorCadastro, EmpresasService } from '../cadastro/empresas.service';
+import { smtpOptions } from '../common/email/smtp';
 import { abrirCertificado, cifrarCertificado } from './nfse.crypto';
 import {
   CancelarNfseDto,
@@ -31,7 +33,7 @@ import {
   SubstituirNfseDto,
 } from './nfse.dto';
 import { carregarLibXml, carregarSdk } from './nfse.sdk';
-import { validarXsd } from './nfse.xsd';
+import { type Esquema, validarXsd } from './nfse.xsd';
 
 const rede = { timeoutMs: 15000 };
 const campos =
@@ -71,10 +73,24 @@ export class NfseService {
     private readonly db: DataSource,
     private readonly tx: CadastroTransacoes,
     private readonly empresas: EmpresasService,
+    private readonly environment: ConfigService,
   ) {}
 
   empresasDisponiveis(ator: AtorCadastro) {
     return this.empresas.listar(ator);
+  }
+
+  private validarXsd(xml: string, ambiente: Ambiente, esquema?: Esquema) {
+    const variavel =
+      ambiente === 'producao'
+        ? 'NFSE_XSD_PRODUCAO_DIR'
+        : 'NFSE_XSD_RESTRITA_DIR';
+    return validarXsd(
+      xml,
+      ambiente,
+      esquema,
+      this.environment.get<string>(variavel),
+    );
   }
 
   private avisar(
@@ -359,7 +375,12 @@ export class NfseService {
     const acesso = await this.acessar(ator, empresa);
     const cert = await this.certificado(pfx, senha, acesso.empresa.cnpj);
     try {
-      const envelope = cifrarCertificado(empresa, pfx, senha);
+      const envelope = cifrarCertificado(
+        empresa,
+        pfx,
+        senha,
+        this.environment.get<string>('NFSE_ENCRYPTION_KEY'),
+      );
       await this.tx.run(async (db) => {
         await db.query(
           "UPDATE nfse_certificados SET ativo=0,envelope='' WHERE empresa=? AND ativo=1",
@@ -405,7 +426,11 @@ export class NfseService {
       [empresa],
     );
     if (!r) throw new BadRequestException('Cadastre um certificado A1 ativo.');
-    const segredo = abrirCertificado(empresa, r.envelope);
+    const segredo = abrirCertificado(
+      empresa,
+      r.envelope,
+      this.environment.get<string>('NFSE_ENCRYPTION_KEY'),
+    );
     try {
       const cert = await this.certificado(segredo.pfx, segredo.senha, cnpj);
       try {
@@ -926,7 +951,7 @@ export class NfseService {
         '1',
         ambiente,
       );
-      await validarXsd(xml, ambiente);
+      await this.validarXsd(xml, ambiente);
       return { xml, ambiente };
     } catch (erro) {
       throw this.erroXml(sdk, erro);
@@ -1077,7 +1102,7 @@ export class NfseService {
                         '</cMotivo></subst>',
                     )
                   : base;
-              await validarXsd(xml, ambiente);
+              await this.validarXsd(xml, ambiente);
               const signedXml = sdk.signDps(xml, dpsId, cert);
               const certificado = signedXml.match(
                 /<X509Certificate>([^<]+)<\/X509Certificate>/,
@@ -1096,7 +1121,7 @@ export class NfseService {
                 );
               }
               nota = { ambiente, dpsId, signedXml, unsignedXml: xml };
-              await validarXsd(nota.signedXml, ambiente);
+              await this.validarXsd(nota.signedXml, ambiente);
             } catch (erro) {
               throw this.erroXml(sdk, erro);
             }
@@ -1352,7 +1377,7 @@ export class NfseService {
             cMotivo: dados.motivo,
             xMotivo: dados.justificativa,
           });
-          await validarXsd(evento.xml, doc.ambiente, 'pedRegEvento');
+          await this.validarXsd(evento.xml, doc.ambiente, 'pedRegEvento');
           await db.query(
             "UPDATE nfse_documentos SET estado='CANCELAMENTO_PENDENTE' WHERE id=?",
             [id],
@@ -1450,7 +1475,7 @@ export class NfseService {
 
   async pdf(ator: AtorCadastro, empresa: number, id: number) {
     const xml = await this.xml(ator, empresa, id);
-    const origem = process.env['RTC_DANFSE_URL'];
+    const origem = this.environment.get<string>('RTC_DANFSE_URL');
     if (!origem)
       throw new ServiceUnavailableException(
         'Configure o gerador local de DANFSe.',
@@ -1518,33 +1543,16 @@ export class NfseService {
       throw new BadRequestException(
         'A NFS-e não identifica um e-mail válido para o tomador.',
       );
-    const {
-      SMTP_HOST: host,
-      SMTP_USER: user,
-      SMTP_PASS: pass,
-      CONTACT_FROM: from,
-    } = process.env;
-    const port = Number(process.env['SMTP_PORT'] ?? '587');
-    if (
-      !host ||
-      !user ||
-      !pass ||
-      !from ||
-      !Number.isInteger(port) ||
-      port < 1 ||
-      port > 65535
-    ) {
+    const smtp = smtpOptions(this.environment);
+    const from = this.environment.get<string>('CONTACT_FROM');
+    if (!smtp || !from) {
       throw new ServiceUnavailableException(
         'O SMTP do Cupuaçu não está configurado.',
       );
     }
     const pdf = await this.pdf(ator, empresa, id);
     const mail = createTransport({
-      host,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user, pass },
+      ...smtp,
       connectionTimeout: 5000,
       greetingTimeout: 5000,
       socketTimeout: 8000,

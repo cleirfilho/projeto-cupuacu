@@ -5,9 +5,6 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 process.env.NODE_ENV ??= 'production';
 process.env.BLOG_API_ORIGIN = `http://127.0.0.1:${port}`;
-if (!process.env.BLOG_SITE_URL && process.env.APP_PUBLIC_ORIGIN) {
-  process.env.BLOG_SITE_URL = process.env.APP_PUBLIC_ORIGIN;
-}
 
 async function start() {
   const { reqHandler } = await import('../dist/frontend/server/server.mjs');

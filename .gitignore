@@ -3,6 +3,9 @@ dist/
 coverage/
 /storage/
 .env
+.env.*
+!.env.example
+!frontend/.env.serve
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal

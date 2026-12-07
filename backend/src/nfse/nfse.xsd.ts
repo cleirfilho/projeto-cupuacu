@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { carregarLibXml } from './nfse.sdk';
 
 type LibXml = Awaited<ReturnType<typeof carregarLibXml>>;
-type Esquema = 'DPS' | 'pedRegEvento';
+export type Esquema = 'DPS' | 'pedRegEvento';
 
 const validadores = new Map<string, InstanceType<LibXml['XsdValidator']>>();
 
@@ -16,14 +16,11 @@ export async function validarXsd(
   xml: string,
   ambiente: Ambiente,
   esquema: Esquema = 'DPS',
+  diretorio?: string,
 ) {
   const assets = join(__dirname, 'assets', 'nfse');
   const pasta =
-    process.env[
-      ambiente === 'producao'
-        ? 'NFSE_XSD_PRODUCAO_DIR'
-        : 'NFSE_XSD_RESTRITA_DIR'
-    ] ??
+    diretorio ??
     join(
       existsSync(assets) ? assets : join(__dirname, '../assets/nfse'),
       ambiente,

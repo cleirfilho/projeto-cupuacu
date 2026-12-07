@@ -3,5 +3,9 @@ export const apiOrigin = new URL(
 ).origin;
 
 export function siteOrigin(requestUrl: string) {
-  return new URL(process.env['BLOG_SITE_URL'] || requestUrl).origin;
+  return new URL(
+    process.env['BLOG_SITE_URL'] ||
+      process.env['APP_PUBLIC_ORIGIN'] ||
+      requestUrl,
+  ).origin;
 }

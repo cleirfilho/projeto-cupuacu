@@ -1,4 +1,5 @@
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -7,6 +8,9 @@ import { AppModule } from './app.module';
 
 export async function createApplication() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const config = app.get(ConfigService);
+  const production = config.get('NODE_ENV') === 'production';
+  const publicOrigin = config.get<string>('APP_PUBLIC_ORIGIN');
 
   app.setGlobalPrefix('api');
   const parseTarefasJson = json({ limit: '5mb' });
@@ -20,14 +24,17 @@ export async function createApplication() {
     (req: Request, res: Response, next: NextFunction) =>
       parseBlogJson(req, res, next),
   );
-  const proxyHops = Number(process.env.BLOG_TRUST_PROXY_HOPS ?? 0);
+  const proxyHops = Number(config.get('BLOG_TRUST_PROXY_HOPS', '0'));
   if (Number.isSafeInteger(proxyHops) && proxyHops > 0)
     app.set('trust proxy', proxyHops);
 
   app.enableCors({
     origin:
-      process.env.CORS_ORIGINS?.split(',').map((origin) => origin.trim()) ??
-      true,
+      config
+        .get<string>('CORS_ORIGINS')
+        ?.split(',')
+        .map((origin) => origin.trim()) ??
+      (production ? (publicOrigin ? [publicOrigin] : false) : true),
     credentials: true,
   });
   app.useGlobalPipes(
@@ -38,9 +45,12 @@ export async function createApplication() {
     }),
   );
 
-  if (process.env.SWAGGER_ENABLED !== 'false') {
-    const swaggerPath = process.env.SWAGGER_PATH ?? 'docs';
-    const config = new DocumentBuilder()
+  if (
+    config.get<string>('SWAGGER_ENABLED', production ? 'false' : 'true') !==
+    'false'
+  ) {
+    const swaggerPath = config.get<string>('SWAGGER_PATH', 'docs');
+    const swaggerConfig = new DocumentBuilder()
       .setTitle('Kupuassu API')
       .setDescription('API de gestão para empresa de contabilidade')
       .setVersion('1.0')
@@ -54,7 +64,7 @@ export async function createApplication() {
         'access-token',
       )
       .build();
-    const document = SwaggerModule.createDocument(app, config);
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
 
     SwaggerModule.setup(swaggerPath, app, document, {
       useGlobalPrefix: true,

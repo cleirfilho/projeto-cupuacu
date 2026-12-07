@@ -24,6 +24,7 @@ import { NfseModule } from './nfse/nfse.module';
 import { InstagramModule } from './instagram/instagram.module';
 import { CreateInstagram1796486800000 } from './instagram/instagram.migration';
 import { storagePaths } from './common/storage-paths';
+import { validateEnvironment } from './common/environment';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { storagePaths } from './common/storage-paths';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => {
+        validateEnvironment(configService);
         const { database } = storagePaths(configService);
         if (database !== ':memory:') {
           await mkdir(dirname(database), { recursive: true, mode: 0o700 });

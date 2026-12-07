@@ -85,8 +85,10 @@ com `npm ci --include=dev`, `NX_NO_CLOUD=true` e `NODE_ENV=production` nos dois
 ambientes. O serviço usa a variável `PORT` do Railway, com `3000` como padrão local.
 
 Use **Generate Domain** para obter a URL HTTPS do serviço. Defina
-`APP_PUBLIC_ORIGIN` e `CORS_ORIGINS` com essa URL em cada ambiente.
-`BLOG_SITE_URL` usa `APP_PUBLIC_ORIGIN` por padrão no deploy unificado.
+`APP_PUBLIC_ORIGIN` com essa URL em cada ambiente. A origem é usada pelo SSR e
+como padrão de CORS em produção. Defina `CORS_ORIGINS` apenas para substituir
+essa lista, com origens separadas por vírgulas. `BLOG_SITE_URL` permanece como
+sobrescrita para o SSR em instalações existentes.
 
 Vincule a branch `main` à produção. No seletor de ambientes do projeto, use
 **New Environment → Duplicate Environment** para criar a homologação e altere
@@ -95,15 +97,15 @@ aplicar o deploy. Em instalações novas, monte um volume em `/storage` em cada
 ambiente.
 [Ambientes do Railway](https://docs.railway.com/environments)
 
-Configure estas variáveis para usar o volume em cada ambiente.
+Configure `STORAGE_PATH` para usar o volume em cada ambiente.
 
 ```dotenv
 STORAGE_PATH=/storage
-SWAGGER_ENABLED=false
 ```
 
-Preencha `JWT_SECRET`, `JWT_REFRESH_SECRET`, `BLOG_VIEW_SECRET` e
-`ADMIN_INITIAL_PASSWORD` com valores próprios de cada ambiente. Na homologação,
+Preencha `JWT_SECRET` e `JWT_REFRESH_SECRET` com segredos distintos em cada
+ambiente. Para um banco novo, defina `ADMIN_INITIAL_PASSWORD`. Defina
+`BLOG_VIEW_SECRET` se quiser uma chave própria para o blog. Na homologação,
 use uma base com dados de teste. Após o deploy, verifique `/login`,
 `/api/blog/posts` e `/sitemap.xml` no domínio do serviço.
 Para repetir a verificação local depois do build, execute
@@ -153,9 +155,13 @@ credencial local `Admin@123` se
 `NODE_ENV=development` e a variável estiver ausente. Altere a credencial padrão
 antes de expor uma base que já contenha essa conta.
 
-Configure `JWT_SECRET` e `JWT_REFRESH_SECRET` com valores seguros fora do
-ambiente de desenvolvimento. O Swagger pode ser desabilitado com
-`SWAGGER_ENABLED=false`.
+Em produção, a API valida `JWT_SECRET` e `JWT_REFRESH_SECRET` durante a
+inicialização e mantém o Swagger desabilitado por padrão. Para ativar a
+documentação, use `SWAGGER_ENABLED=true`. O caminho padrão é `docs` sob `/api`
+e pode ser alterado com `SWAGGER_PATH`.
+
+O [guia de variáveis](docs/variaveis-de-ambiente.md) descreve os valores padrão,
+os campos obrigatórios e as opções de cada integração.
 
 ## Dev Container
 
@@ -246,7 +252,7 @@ com a origem pública HTTPS e `BLOG_API_ORIGIN` com a origem interna do NestJS.
 Com as origens definidas no `.env`, inicie a API e o SSR após o build:
 
 ```bash
-npm run start:prod
+NODE_ENV=production npm run start:prod
 # Em outro terminal
 PORT=4000 node --env-file-if-exists=.env dist/frontend/server/server.mjs
 ```

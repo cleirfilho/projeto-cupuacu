@@ -1,28 +1,17 @@
 import { ConfigService } from '@nestjs/config';
 import { createTransport } from 'nodemailer';
+import { smtpOptions } from './smtp';
 
 export function prepararEmailDeConta(
   config: ConfigService,
   caminho: string,
   from: string | undefined,
 ) {
-  const host = config.get<string>('SMTP_HOST');
-  const user = config.get<string>('SMTP_USER');
-  const pass = config.get<string>('SMTP_PASS');
-  const port = Number(config.get('SMTP_PORT', '587'));
+  const smtp = smtpOptions(config);
   const origin =
     config.get<string>('APP_PUBLIC_ORIGIN') ??
     config.get<string>('BLOG_SITE_URL');
-  if (
-    !host ||
-    !user ||
-    !pass ||
-    !from ||
-    !origin ||
-    !Number.isInteger(port) ||
-    port < 1 ||
-    port > 65535
-  ) {
+  if (!smtp || !from || !origin) {
     return null;
   }
 
@@ -48,11 +37,7 @@ export function prepararEmailDeConta(
   ) => {
     url.hash = token;
     return createTransport({
-      host,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user, pass },
+      ...smtp,
       connectionTimeout: 5_000,
       greetingTimeout: 5_000,
       socketTimeout: 8_000,

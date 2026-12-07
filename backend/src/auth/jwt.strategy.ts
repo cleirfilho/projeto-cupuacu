@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { developmentJwtSecrets } from '../common/environment';
 import { UserService } from '../users/user.service';
 
 interface JwtPayload {
@@ -22,7 +23,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       ignoreExpiration: false,
       secretOrKey: configService.get<string>(
         'JWT_SECRET',
-        'cupuacu-dev-access-secret',
+        developmentJwtSecrets.JWT_SECRET,
       ),
     });
   }

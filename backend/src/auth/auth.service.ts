@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { developmentJwtSecrets } from '../common/environment';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserService } from '../users/user.service';
@@ -48,7 +49,7 @@ export class AuthService {
         {
           secret: this.configService.get<string>(
             'JWT_REFRESH_SECRET',
-            'cupuacu-dev-refresh-secret',
+            developmentJwtSecrets.JWT_REFRESH_SECRET,
           ),
         },
       );
@@ -75,7 +76,7 @@ export class AuthService {
       {
         secret: this.configService.get<string>(
           'JWT_REFRESH_SECRET',
-          'cupuacu-dev-refresh-secret',
+          developmentJwtSecrets.JWT_REFRESH_SECRET,
         ),
         expiresIn: this.configService.get<string>(
           'JWT_REFRESH_EXPIRES_IN',

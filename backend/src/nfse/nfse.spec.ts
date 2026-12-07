@@ -57,6 +57,7 @@ describe('NFS-e via HTTP com certificado A1 de teste', () => {
     Awaited<ReturnType<typeof importarTestes>>['installMockSefin']
   >;
   const path = '/api/nfse/1/';
+  const encryptionKey = 'a'.repeat(64);
   const nota = () => ({
     operacao: randomUUID(),
     competencia: new Date().toISOString().slice(0, 10),
@@ -77,7 +78,7 @@ describe('NFS-e via HTTP com certificado A1 de teste', () => {
       DATABASE_PATH: join(pasta, 'teste.sqlite'),
       BLOG_MEDIA_PATH: join(pasta, 'media'),
       ADMIN_INITIAL_PASSWORD: 'Admin@123',
-      NFSE_ENCRYPTION_KEY: 'a'.repeat(64),
+      NFSE_ENCRYPTION_KEY: encryptionKey,
     });
     sdkTeste = await importarTestes();
     await carregarSdk();
@@ -178,10 +179,12 @@ describe('NFS-e via HTTP com certificado A1 de teste', () => {
       expect(registro.envelope).not.toContain(
         certificado.pfx.toString('base64'),
       );
-      expect(abrirCertificado(1, registro.envelope).pfx).toEqual(
+      expect(abrirCertificado(1, registro.envelope, encryptionKey).pfx).toEqual(
         certificado.pfx,
       );
-      expect(() => abrirCertificado(2, registro.envelope)).toThrow();
+      expect(() =>
+        abrirCertificado(2, registro.envelope, encryptionKey),
+      ).toThrow();
       await api
         .get(path + 'certificados')
         .auth(cliente, { type: 'bearer' })

@@ -38,7 +38,7 @@ um pin próprio das migrations.
 - `.devcontainer/services/rtc/danfse.Dockerfile` adapta o build upstream para a arquitetura nativa e fixa as imagens base.
 - `.devcontainer/services/rtc/validar.sh` verifica saúde, Swagger e operações HTTP pelo host e pelo `app`.
 - `.devcontainer/services/rtc/exemplo-nfse.xml` contém uma nota fictícia adaptada do teste de preparação upstream.
-- `.env.example` registra as variáveis de integração.
+- `.env.example` documenta `RTC_DANFSE_URL`. O Compose a fornece ao NestJS, e o script de validação usa o DNS do Compose para as duas calculadoras.
 - `README.md` aponta para este guia.
 
 ## Versões fixadas

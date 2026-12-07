@@ -14,6 +14,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -48,7 +49,10 @@ const cookie = 'instagram_oauth_state';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('admin/instagram')
 export class InstagramAdminController {
-  constructor(private readonly instagram: InstagramService) {}
+  constructor(
+    private readonly instagram: InstagramService,
+    private readonly config: ConfigService,
+  ) {}
 
   @Get('accounts')
   @RequireInstagramPermission('viewAccounts')
@@ -85,7 +89,10 @@ export class InstagramAdminController {
     response.setHeader('Cache-Control', 'no-store');
     response.cookie(cookie, state, {
       httpOnly: true,
-      secure: process.env.INSTAGRAM_REDIRECT_URI?.startsWith('https:') ?? true,
+      secure:
+        this.config
+          .get<string>('INSTAGRAM_REDIRECT_URI')
+          ?.startsWith('https:') ?? true,
       sameSite: 'lax',
       path: callbackPath,
       maxAge: oauthStateLifetime,

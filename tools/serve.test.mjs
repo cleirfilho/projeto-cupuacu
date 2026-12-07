@@ -33,7 +33,8 @@ test('serve o Angular e a API NestJS na mesma porta', async () => {
         BLOG_MEDIA_PATH: '',
         BLOG_SITE_URL: '',
         APP_PUBLIC_ORIGIN: publicOrigin,
-        SWAGGER_ENABLED: 'false',
+        CORS_ORIGINS: undefined,
+        SWAGGER_ENABLED: undefined,
         JWT_SECRET: randomBytes(32).toString('hex'),
         JWT_REFRESH_SECRET: randomBytes(32).toString('hex'),
         ADMIN_INITIAL_PASSWORD: password,
@@ -81,6 +82,24 @@ test('serve o Angular e a API NestJS na mesma porta', async () => {
     const missing = await fetch(origin + '/api/nao-existe');
     assert.equal(missing.status, 404);
     assert.equal((await missing.json()).statusCode, 404);
+
+    const apiRoute = origin + '/api/blog/posts';
+    const allowed = await fetch(apiRoute, {
+      headers: { Origin: publicOrigin },
+    });
+    assert.equal(
+      allowed.headers.get('access-control-allow-origin'),
+      publicOrigin,
+    );
+    await allowed.arrayBuffer();
+    const denied = await fetch(apiRoute, {
+      headers: { Origin: 'https://outra.example.com' },
+    });
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+    await denied.arrayBuffer();
+    const docs = await fetch(origin + '/api/docs');
+    assert.equal(docs.status, 404);
+    await docs.arrayBuffer();
 
     const login = await fetch(origin + '/api/auth/login', {
       method: 'POST',
