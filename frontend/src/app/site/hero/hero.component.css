@@ -1,76 +1,289 @@
 .hero-section {
-  background-color: var(--bs-tertiary-bg);
+  --hero-green: var(--bs-primary-text-emphasis);
+  --hero-brown: var(--bs-secondary-text-emphasis);
 }
 
-.hero-content {
-  padding-block: clamp(2rem, 5vw, 5rem);
+.hero-layout {
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-block: clamp(2.75rem, 5vw, 5rem);
+}
+
+.hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+  margin-bottom: 1.35rem;
+  font-size: 0.7rem;
+}
+
+.hero-kicker span[aria-hidden] {
+  color: var(--hero-brown);
 }
 
 h1 {
+  margin-bottom: 1.65rem;
   color: var(--bs-emphasis-color);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  font:
+    400 clamp(2.65rem, 5.7vw, 4.6rem) / 1.02 Georgia,
+    serif;
+  letter-spacing: -0.06em;
 }
 
-.section-copy {
-  max-width: 52ch;
+.hero-highlight {
+  display: inline-block;
+  position: relative;
+  color: var(--hero-green);
 }
 
-.hero-link {
-  text-underline-offset: 0.2em;
+.hero-highlight::after {
+  position: absolute;
+  inset: auto 0 -0.11em;
+  height: 0.17em;
+  border-top: 2px solid var(--hero-brown);
+  border-radius: 65% 45% 0 0;
+  opacity: 0.72;
+  pointer-events: none;
+  content: '';
 }
 
-.hero-link:hover {
-  text-decoration-thickness: 0.125em;
+.hero-description {
+  max-width: 47ch;
+  margin-bottom: 1.65rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.7;
+}
+
+.hero-actions .btn {
+  min-height: 3.1rem;
+  padding-inline: clamp(0.75rem, 1.5vw, 1.2rem);
+  font-size: 0.875rem;
+}
+
+.hero-benefits {
+  gap: 0.55rem 1.15rem;
+  margin-top: 1.65rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--bs-border-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hero-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hero-benefits i {
+  color: var(--hero-green);
+  font-size: 1rem;
+}
+
+.hero-visual {
+  max-width: 39rem;
+}
+
+.hero-art {
+  aspect-ratio: 600 / 535;
+}
+
+.hero-contours {
+  fill: none;
+  stroke-width: 1.2;
+}
+
+.hero-canopy {
+  fill: var(--bs-primary-bg-subtle);
+}
+
+.hero-outline {
+  stroke: var(--bs-primary-border-subtle);
+}
+
+.hero-seed {
+  stroke: var(--hero-brown);
+  opacity: 0.65;
+}
+
+.hero-frame {
+  position: absolute;
+  inset: 14% 5% 16% 9%;
+  overflow: hidden;
+  border: 1px solid var(--bs-primary-border-subtle);
+  border-radius: 27% 8% 23% 9% / 29% 11% 27% 11%;
+  background: var(--bs-primary-bg-subtle);
+  box-shadow: 0 1rem 2.5rem rgba(var(--bs-black-rgb), 0.15);
 }
 
 .hero-photo {
-  aspect-ratio: 4 / 3;
-  block-size: auto;
-  max-block-size: 29rem;
-  object-position: right 25%;
+  object-position: 56% center;
+}
+
+.hero-botanical,
+.hero-growth {
+  position: absolute;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-botanical {
+  top: 0;
+  right: -1%;
+  width: 29%;
+  color: var(--hero-green);
+  transform-origin: 15% 95%;
+}
+
+.hero-leaf-fill {
+  fill: var(--bs-primary-bg-subtle);
+  fill-opacity: 0.84;
+}
+
+.hero-growth {
+  bottom: 10%;
+  left: 1%;
+  width: 14%;
+  color: var(--hero-brown);
+  opacity: 0.65;
+}
+
+.hero-card {
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.hero-card i {
+  display: grid;
+  flex: 0 0 2.125rem;
+  height: 2.125rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--hero-green);
+  font-size: 1rem;
+}
+
+@media (min-width: 576px) {
+  .hero-card {
+    position: absolute;
+  }
+
+  .hero-card:nth-child(1) {
+    top: 17%;
+    left: 0;
+  }
+
+  .hero-card:nth-child(2) {
+    right: 0;
+    bottom: 21%;
+  }
+
+  .hero-card:nth-child(3) {
+    bottom: 3%;
+    left: 18%;
+  }
 }
 
 @media (min-width: 992px) {
-  .hero-section {
-    display: grid;
-    align-items: center;
-    min-block-size: clamp(30rem, 47vw, 53rem);
-    background-color: var(--brand-dark);
+  .hero-layout {
+    min-height: calc(100svh - 5rem);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3.75rem);
   }
 
-  .hero-media {
-    position: absolute;
-    inset: 0;
+  h1 {
+    font-size: clamp(3.25rem, 5.1vw, 4.6rem);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hero-kicker {
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
   }
 
-  .hero-media::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--brand-dark) 92%, transparent),
-      color-mix(in srgb, var(--brand-dark) 79%, transparent) 48%,
-      transparent 76%
-    );
-    content: '';
+  .hero-art {
+    aspect-ratio: 1.23;
   }
+}
 
-  .hero-photo {
-    block-size: 100%;
-    max-block-size: none;
-    object-position: center 27%;
-  }
-
-  .hero-content {
-    --bs-link-color: var(--bs-white);
-    --bs-link-color-rgb: var(--bs-white-rgb);
-    --bs-link-hover-color-rgb: var(--bs-white-rgb);
-  }
-
+@media (prefers-reduced-motion: no-preference) {
   h1,
-  .section-copy {
-    color: var(--bs-white);
+  .hero-description,
+  .hero-frame {
+    animation: hero-enter 600ms ease-out both;
+  }
+
+  .hero-description {
+    animation-delay: 80ms;
+  }
+
+  .hero-highlight::after {
+    animation: hero-underline 550ms 200ms ease-out both;
+    transform-origin: left;
+  }
+
+  .hero-botanical {
+    animation: hero-sway 2.8s ease-in-out 2 alternate;
+  }
+
+  .hero-actions .btn,
+  .hero-photo {
+    transition: transform 180ms ease-out;
+  }
+
+  .hero-actions .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .hero-actions .btn:active {
+    transform: translateY(1px);
+  }
+
+  .hero-frame:hover .hero-photo {
+    transform: scale(1.025);
+  }
+
+  @media (min-width: 576px) {
+    .hero-card {
+      animation: hero-float 2.6s ease-in-out 2 alternate;
+    }
+
+    .hero-card:nth-child(2) {
+      animation-delay: 160ms;
+    }
+
+    .hero-card:nth-child(3) {
+      animation-delay: 320ms;
+    }
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0.78;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes hero-underline {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hero-sway {
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes hero-float {
+  to {
+    transform: translateY(-4px);
   }
 }

@@ -1,38 +1,193 @@
-<section id="inicio" class="hero-section position-relative border-bottom">
-  <picture class="hero-media d-block">
-    <source
-      type="image/webp"
-      srcset="
-        /celia-escritorio-kupuacu-1000.webp 1000w,
-        /celia-escritorio-kupuacu.webp      1672w
-      "
-      sizes="100vw"
-    />
-    <img
-      class="hero-photo d-block w-100 object-fit-cover"
-      src="/celia-escritorio-kupuacu.png"
-      alt="Célia em seu escritório, com cupuaçus na mesa e uma fotografia da Amazônia ao fundo"
-      width="1672"
-      height="941"
-      fetchpriority="high"
-    />
-  </picture>
-  <div class="hero-content container position-relative">
-    <div class="col-lg-6 col-xl-5">
-      <h1 class="display-4 fw-bold mb-3">
-        Contabilidade para empresas e profissionais liberais
-      </h1>
-      <p class="section-copy mb-4">
-        Da abertura da empresa à folha de pagamento, encontre orientação para
-        suas obrigações contábeis, fiscais e trabalhistas.
-      </p>
-      <div class="d-flex align-items-center flex-wrap gap-3">
-        <a class="btn btn-primary btn-lg" href="/#simulador"
-          >Simular mensalidade</a
+<section
+  id="inicio"
+  class="hero-section site-section-bg border-bottom"
+  aria-labelledby="hero-title"
+  data-enter
+>
+  <div class="container">
+    <div class="hero-layout d-grid align-items-center">
+      <div class="hero-content">
+        <p class="section-kicker hero-kicker">
+          <span>Contabilidade consultiva</span>
+          <span aria-hidden="true">•</span>
+          <span>Tecnologia</span>
+          <span aria-hidden="true">•</span>
+          <span>Confiança</span>
+        </p>
+
+        <h1 id="hero-title">
+          <span class="d-block">Cuidamos dos números.</span>
+          Você faz
+          <em class="hero-highlight">seu negócio crescer.</em>
+        </h1>
+
+        <p class="hero-description">
+          Contabilidade inteligente, atendimento humanizado e tecnologia para
+          simplificar sua rotina, cuidar das suas obrigações e acompanhar o
+          crescimento da sua empresa.
+        </p>
+
+        <div
+          class="hero-actions d-flex flex-column flex-sm-row flex-wrap gap-2 gap-xl-3"
         >
-        <a class="hero-link fw-semibold py-2" href="/#contato"
-          >Falar com a equipe</a
+          <a
+            class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold"
+            href="/#contato"
+          >
+            Fale com um especialista
+            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+          <a
+            class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold"
+            href="/#servicos"
+          >
+            Conheça nossos serviços
+            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <ul
+          class="hero-benefits list-unstyled d-flex flex-wrap mb-0"
+          role="list"
         >
+          <li>
+            <i class="bi bi-chat-heart" aria-hidden="true"></i> Atendimento
+            humanizado
+          </li>
+          <li>
+            <i class="bi bi-laptop" aria-hidden="true"></i> Contabilidade
+            digital
+          </li>
+          <li>
+            <i class="bi bi-shield-check" aria-hidden="true"></i> Segurança e
+            transparência
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-visual position-relative w-100 mx-auto">
+        <div class="hero-art position-relative">
+          <svg
+            class="hero-contours position-absolute top-0 start-0 w-100 h-100"
+            viewBox="0 0 600 540"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              class="hero-canopy"
+              d="M87 148C141 34 277 17 409 32c102 12 164 73 166 171 3 117-23 227-125 271-95 40-244 49-321-21C48 380 35 254 87 148Z"
+            />
+            <path
+              class="hero-outline"
+              d="M140 86C229 22 413 6 514 70c88 56 82 181 48 292-29 94-83 142-191 152-115 11-228-9-273-89C42 329 49 149 140 86Z"
+            />
+            <path
+              class="hero-seed"
+              d="M535 497c5-14 21-22 37-20-3 15-16 26-34 24m-3-4 24-13M562 516c6-8 18-9 27-5-5 9-16 13-26 8"
+            />
+          </svg>
+
+          <div class="hero-frame">
+            <!-- Foto de Andrea Stuart (Unsplash), usada como imagem ilustrativa.
+                 https://unsplash.com/photos/Kx4DzUnAIFg -->
+            <img
+              class="hero-photo d-block w-100 h-100 object-fit-cover"
+              src="/Images/hero-mesa-de-trabalho.webp"
+              srcset="
+                /Images/hero-mesa-de-trabalho-640.webp  640w,
+                /Images/hero-mesa-de-trabalho.webp     1200w
+              "
+              sizes="(min-width: 1400px) 515px, (min-width: 1200px) 450px, (min-width: 992px) 375px, (min-width: 768px) 538px, (min-width: 576px) 444px, calc(86vw - 21px)"
+              width="1200"
+              height="714"
+              alt="Mesa de madeira com notebook, xícara, óculos e uma planta."
+              fetchpriority="high"
+            />
+          </div>
+
+          <svg
+            class="hero-botanical"
+            viewBox="0 0 164 182"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <g id="hero-cupuacu-leaf">
+                <path
+                  class="hero-leaf-fill"
+                  d="M0 0C7-22 37-33 76-26 62-3 37 14 0 0Z"
+                />
+                <path
+                  d="M0 0c22-3 44-11 67-23M17-4l8-13m6 9 11-16m4 11 11-12M22-6l17 7m-3-11 18 4"
+                />
+              </g>
+            </defs>
+            <path d="M24 174C55 151 77 107 96 76c12-20 30-35 49-48" />
+            <use
+              href="#hero-cupuacu-leaf"
+              transform="translate(58 134) rotate(-94) scale(.82)"
+            />
+            <use
+              href="#hero-cupuacu-leaf"
+              transform="translate(70 118) rotate(14) scale(.84)"
+            />
+            <use
+              href="#hero-cupuacu-leaf"
+              transform="translate(95 78) rotate(-89) scale(.88)"
+            />
+            <use
+              href="#hero-cupuacu-leaf"
+              transform="translate(111 56) rotate(10) scale(.67)"
+            />
+          </svg>
+
+          <svg
+            class="hero-growth"
+            viewBox="0 0 82 53"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M4 49V37m13 12V31m13 18V34m13 15V24m13 25V17m13 32V10M4 29l13-9 13 3L67 3m-8 0h8v8"
+            />
+          </svg>
+        </div>
+
+        <ul class="d-grid gap-2 list-unstyled mb-0" role="list">
+          <li
+            class="hero-card d-flex align-items-center gap-2 border rounded-3 bg-body shadow-sm"
+          >
+            <i class="bi bi-laptop" aria-hidden="true"></i>
+            <span
+              ><strong class="d-block text-body-emphasis"
+                >Contabilidade digital</strong
+              >
+              <small>Tecnologia que simplifica.</small></span
+            >
+          </li>
+          <li
+            class="hero-card d-flex align-items-center gap-2 border rounded-3 bg-body shadow-sm"
+          >
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            <span
+              ><strong class="d-block text-body-emphasis"
+                >Gestão de obrigações</strong
+              >
+              <small>Sua empresa em dia.</small></span
+            >
+          </li>
+          <li
+            class="hero-card d-flex align-items-center gap-2 border rounded-3 bg-body shadow-sm"
+          >
+            <i class="bi bi-chat-heart" aria-hidden="true"></i>
+            <span
+              ><strong class="d-block text-body-emphasis"
+                >Atendimento próximo</strong
+              >
+              <small>Pessoas cuidando de pessoas.</small></span
+            >
+          </li>
+        </ul>
       </div>
     </div>
   </div>
