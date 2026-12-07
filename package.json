@@ -10,6 +10,7 @@
     "start:backend": "nx serve backend",
     "start:frontend": "nx serve frontend",
     "start:prod": "node dist/backend/main.js",
+    "start:deploy": "node --env-file-if-exists=.env tools/serve.mjs",
     "build": "nx run-many -t build --projects=backend,frontend",
     "build:backend": "nx build backend",
     "build:frontend": "nx build frontend",

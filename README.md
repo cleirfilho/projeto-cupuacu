@@ -57,6 +57,63 @@ npx nx build frontend
 npx nx serve frontend
 ```
 
+## Deploy no Railway
+
+O deploy usa um serviço Node por ambiente. O NestJS atende `/api` e o handler
+SSR do Angular atende as páginas, os arquivos estáticos, `robots.txt` e
+`sitemap.xml` na mesma porta. O Angular usa a API local durante a renderização.
+
+Para executar o build e iniciar o serviço localmente com as variáveis do `.env`:
+
+```bash
+npm ci
+npm run build
+npm run start:deploy
+```
+
+No Railway, crie um projeto e conecte o repositório do GitHub a um serviço.
+Em **Settings**, use a raiz `/` e o builder **Railpack**.
+
+| Configuração | Valor |
+| --- | --- |
+| Build Command | `npm run build` |
+| Start Command | `node tools/serve.mjs` |
+| Healthcheck Path | `/api/blog/posts` |
+
+Em **Variables**, configure `RAILPACK_NODE_VERSION=22`, `RAILPACK_NODE_NPM_INSTALL`
+com `npm ci --include=dev`, `NX_NO_CLOUD=true` e `NODE_ENV=production` nos dois
+ambientes. O serviço usa a variável `PORT` do Railway, com `3000` como padrão local.
+
+Use **Generate Domain** para obter a URL HTTPS do serviço. Defina
+`APP_PUBLIC_ORIGIN` e `CORS_ORIGINS` com essa URL em cada ambiente.
+`BLOG_SITE_URL` usa `APP_PUBLIC_ORIGIN` por padrão no deploy unificado.
+
+Vincule a branch `main` à produção. No seletor de ambientes do projeto, use
+**New Environment → Duplicate Environment** para criar a homologação e altere
+a branch do serviço para `homologacao`. Revise as variáveis copiadas antes de
+aplicar o deploy. Use um volume próprio montado em `/data` em cada ambiente.
+[Ambientes do Railway](https://docs.railway.com/environments)
+
+Configure estas variáveis para usar o volume em cada ambiente.
+
+```dotenv
+DATABASE_PATH=/data/cupuacu.sqlite
+BLOG_MEDIA_PATH=/data/blog-media
+SWAGGER_ENABLED=false
+```
+
+Preencha `JWT_SECRET`, `JWT_REFRESH_SECRET`, `BLOG_VIEW_SECRET` e
+`ADMIN_INITIAL_PASSWORD` com valores próprios de cada ambiente. Na homologação,
+use uma base com dados de teste. Após o deploy, verifique `/login`,
+`/api/blog/posts` e `/sitemap.xml` no domínio do serviço.
+Para repetir a verificação local depois do build, execute
+`node --test tools/serve.test.mjs`.
+
+O Railway Free bloqueia SMTP de saída. O formulário de contato, os convites e a
+recuperação de senha por e-mail dependem de SMTP. O gerador de PDF fiscal também
+fica indisponível até configurar o serviço DANFSe.
+[Política de SMTP do Railway](https://docs.railway.com/networking/outbound-networking)
+
 ## Banco e autenticação
 
 Configure o caminho do SQLite com `DATABASE_PATH`. Para criar a primeira
@@ -155,10 +212,9 @@ ambiente com dados. O diretório padrão é `<DATABASE_PATH>.blog-media`. Config
 de até 5 MB são convertidos em WebP. O backend remove arquivos sem vínculo
 após sete dias.
 
-Em produção, configure `BLOG_SITE_URL` com a origem pública HTTPS e
-`BLOG_API_ORIGIN` com a origem interna do NestJS. Inicie o servidor Angular
-SSR depois do build para servir metadados, `/sitemap.xml` e o proxy de `/api`.
-Por exemplo, com as origens definidas no arquivo `.env`:
+Para executar o Angular SSR em um processo separado, configure `BLOG_SITE_URL`
+com a origem pública HTTPS e `BLOG_API_ORIGIN` com a origem interna do NestJS.
+Com as origens definidas no `.env`, inicie a API e o SSR após o build:
 
 ```bash
 npm run start:prod
