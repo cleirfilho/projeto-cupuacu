@@ -8,11 +8,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import { createTransport } from 'nodemailer';
 import * as push from 'web-push';
 import { CadastroTransacoes } from '../cadastro/cadastro.transacoes';
 import { AtorCadastro } from '../cadastro/empresas.service';
-import { smtpOptions } from '../common/email/smtp';
+import { prepararEnvioEmail } from '../common/email/envio';
 import { CentralService } from './central.service';
 import { DispositivoDto } from './tarefas.dto';
 import { TarefasService } from './tarefas.service';
@@ -140,13 +139,12 @@ export class EntregasService
               !['localhost', '127.0.0.1'].includes(origem.hostname)
             )
               throw new Error('Origem insegura');
-            const smtp = smtpOptions(this.cfg);
-            if (!smtp) throw new Error('Configuração SMTP indisponível');
-            await createTransport({
-              ...smtp,
+            const enviar = prepararEnvioEmail(this.cfg, {
               connectionTimeout: 10000,
               socketTimeout: 15000,
-            }).sendMail({
+            });
+            if (!enviar) throw new Error('Configuração de e-mail indisponível');
+            await enviar({
               from: this.cfg.getOrThrow('CONTACT_FROM'),
               to: aviso.email,
               subject: 'Atualização na Área do Cliente',

@@ -29,7 +29,9 @@ export class ConviteEmail {
       );
       return true;
     } catch {
-      this.logger.warn('O provedor SMTP não confirmou o envio do convite.');
+      this.logger.warn(
+        'O provedor de e-mail não confirmou o envio do convite.',
+      );
       return false;
     }
   }

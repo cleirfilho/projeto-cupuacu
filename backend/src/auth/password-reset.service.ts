@@ -67,7 +67,7 @@ export class PasswordResetService {
     )
       .catch(() =>
         this.logger.warn(
-          'O provedor SMTP não confirmou o envio do link de recuperação.',
+          'O provedor de e-mail não confirmou o envio do link de recuperação.',
         ),
       )
       .finally(() => {

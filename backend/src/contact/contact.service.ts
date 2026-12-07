@@ -4,8 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createTransport } from 'nodemailer';
-import { smtpOptions } from '../common/email/smtp';
+import { prepararEnvioEmail } from '../common/email/envio';
 import { ContactDto } from './contact.dto';
 
 @Injectable()
@@ -15,24 +14,23 @@ export class ContactService {
   constructor(private readonly config: ConfigService) {}
 
   async send(contact: ContactDto): Promise<void> {
-    const smtp = smtpOptions(this.config);
-    const from = this.config.get<string>('CONTACT_FROM');
-    const to = this.config.get<string>('CONTACT_TO');
-
-    if (!smtp || !from || !to) {
-      this.logger.error('Configuração SMTP do contato incompleta ou inválida.');
-      throw new ServiceUnavailableException('Envio de contato indisponível.');
-    }
-
-    const transport = createTransport({
-      ...smtp,
+    const enviar = prepararEnvioEmail(this.config, {
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 15_000,
     });
+    const from = this.config.get<string>('CONTACT_FROM');
+    const to = this.config.get<string>('CONTACT_TO');
+
+    if (!enviar || !from || !to) {
+      this.logger.error(
+        'Configuração de e-mail do contato incompleta ou inválida.',
+      );
+      throw new ServiceUnavailableException('Envio de contato indisponível.');
+    }
 
     try {
-      await transport.sendMail({
+      await enviar({
         from,
         to,
         replyTo: { name: '', address: contact.email },
@@ -54,16 +52,16 @@ export class ContactService {
         error && typeof error === 'object' && 'responseCode' in error
           ? error.responseCode
           : undefined;
-      const smtpCode =
+      const codigo =
         typeof code === 'string' && /^E[A-Z0-9_]{1,24}$/.test(code)
           ? code
           : 'desconhecido';
-      const smtpStatus =
+      const status =
         typeof responseCode === 'number' && Number.isInteger(responseCode)
           ? responseCode
           : 'sem resposta';
       this.logger.error(
-        `Falha no envio SMTP da mensagem de contato (código ${smtpCode}, status ${smtpStatus}).`,
+        `Falha no envio da mensagem de contato (código ${codigo}, status ${status}).`,
       );
       throw new ServiceUnavailableException('Envio de contato indisponível.');
     }

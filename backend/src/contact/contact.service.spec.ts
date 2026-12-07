@@ -59,7 +59,7 @@ describe('ContactService', () => {
         ServiceUnavailableException,
       );
       expect(log).toHaveBeenCalledWith(
-        'Falha no envio SMTP da mensagem de contato (código EMESSAGE, status 550).',
+        'Falha no envio da mensagem de contato (código EMESSAGE, status 550).',
       );
     } finally {
       log.mockRestore();

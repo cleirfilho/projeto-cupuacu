@@ -16,12 +16,11 @@ import type {
 } from '@useinvio/nfse-sdk';
 import { X509Certificate } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { createTransport } from 'nodemailer';
 import { isEmail } from 'class-validator';
 import { DataSource } from 'typeorm';
 import { CadastroTransacoes } from '../cadastro/cadastro.transacoes';
 import { AtorCadastro, EmpresasService } from '../cadastro/empresas.service';
-import { smtpOptions } from '../common/email/smtp';
+import { prepararEnvioEmail } from '../common/email/envio';
 import { abrirCertificado, cifrarCertificado } from './nfse.crypto';
 import {
   CancelarNfseDto,
@@ -1543,22 +1542,20 @@ export class NfseService {
       throw new BadRequestException(
         'A NFS-e não identifica um e-mail válido para o tomador.',
       );
-    const smtp = smtpOptions(this.environment);
-    const from = this.environment.get<string>('CONTACT_FROM');
-    if (!smtp || !from) {
-      throw new ServiceUnavailableException(
-        'O SMTP do Cupuaçu não está configurado.',
-      );
-    }
-    const pdf = await this.pdf(ator, empresa, id);
-    const mail = createTransport({
-      ...smtp,
+    const enviar = prepararEnvioEmail(this.environment, {
       connectionTimeout: 5000,
       greetingTimeout: 5000,
       socketTimeout: 8000,
     });
+    const from = this.environment.get<string>('CONTACT_FROM');
+    if (!enviar || !from) {
+      throw new ServiceUnavailableException(
+        'O envio de e-mail do Cupuaçu não está configurado.',
+      );
+    }
+    const pdf = await this.pdf(ator, empresa, id);
     try {
-      await mail.sendMail({
+      await enviar({
         from,
         to,
         subject: 'NFS-e ' + nota.numero,
@@ -1578,7 +1575,7 @@ export class NfseService {
       });
     } catch {
       throw new ServiceUnavailableException(
-        'O SMTP não confirmou o envio da nota.',
+        'O provedor de e-mail não confirmou o envio da nota.',
       );
     }
     await this.auditar(this.db.manager, ator, empresa, 'EMAIL', 'ENVIADO', id);

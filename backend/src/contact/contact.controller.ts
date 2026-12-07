@@ -15,7 +15,9 @@ export class ContactController {
 
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse({ description: 'Mensagem aceita pelo servidor SMTP.' })
+  @ApiNoContentResponse({
+    description: 'Mensagem aceita pelo provedor de e-mail.',
+  })
   @ApiBadRequestResponse({ description: 'Dados do formulário inválidos.' })
   @ApiServiceUnavailableResponse({
     description: 'Envio temporariamente indisponível.',

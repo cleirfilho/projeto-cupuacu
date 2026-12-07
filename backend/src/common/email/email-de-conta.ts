@@ -1,17 +1,20 @@
 import { ConfigService } from '@nestjs/config';
-import { createTransport } from 'nodemailer';
-import { smtpOptions } from './smtp';
+import { prepararEnvioEmail } from './envio';
 
 export function prepararEmailDeConta(
   config: ConfigService,
   caminho: string,
   from: string | undefined,
 ) {
-  const smtp = smtpOptions(config);
+  const enviar = prepararEnvioEmail(config, {
+    connectionTimeout: 5_000,
+    greetingTimeout: 5_000,
+    socketTimeout: 8_000,
+  });
   const origin =
     config.get<string>('APP_PUBLIC_ORIGIN') ??
     config.get<string>('BLOG_SITE_URL');
-  if (!smtp || !from || !origin) {
+  if (!enviar || !from || !origin) {
     return null;
   }
 
@@ -36,11 +39,6 @@ export function prepararEmailDeConta(
     mensagem: string,
   ) => {
     url.hash = token;
-    return createTransport({
-      ...smtp,
-      connectionTimeout: 5_000,
-      greetingTimeout: 5_000,
-      socketTimeout: 8_000,
-    }).sendMail({ from, to, subject, text: `${mensagem}\n\n${url.href}` });
+    await enviar({ from, to, subject, text: `${mensagem}\n\n${url.href}` });
   };
 }

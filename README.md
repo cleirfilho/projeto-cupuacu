@@ -111,9 +111,8 @@ use uma base com dados de teste. Após o deploy, verifique `/login`,
 Para repetir a verificação local depois do build, execute
 `node --test tools/serve.test.mjs`.
 
-O Railway Free bloqueia SMTP de saída. O formulário de contato, os convites e a
-recuperação de senha por e-mail dependem de SMTP. O gerador de PDF fiscal também
-fica indisponível até configurar o serviço DANFSe.
+No Railway Free, Trial e Hobby, use `resend=true` e `RESEND_API_KEY` para enviar
+e-mails por HTTPS. O gerador de PDF fiscal requer a configuração do serviço DANFSe.
 [Política de SMTP do Railway](https://docs.railway.com/networking/outbound-networking)
 
 ## Armazenamento
@@ -188,12 +187,16 @@ Consulte o [guia de programação agêntica](docs/programacao-agentica.md) para 
 
 ### Envio do formulário de contato
 
-O formulário envia as mensagens pelo backend com Nodemailer. No `.env`, configure
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` e `SMTP_PASS` com os dados da sua conta
-SMTP. Use um remetente autorizado pelo provedor em `CONTACT_FROM` e a caixa que
-deve receber as mensagens em `CONTACT_TO`. A resposta ao e-mail vai para o
-endereço informado no formulário. Use a porta 465 para TLS direto ou a 587 para
-STARTTLS. Reinicie o backend após editar o `.env`.
+O backend envia e-mails de contato, convites, recuperação de senha, avisos de
+tarefas e NFS-e pelo provedor configurado. Para usar o Resend, verifique o domínio
+remetente no provedor e configure `resend=true` e `RESEND_API_KEY`. Com
+`resend=false` ou ausente, o Nodemailer usa `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`
+e `SMTP_PASS`. Use a porta `465` para TLS direto ou `587` para STARTTLS.
+
+Configure um remetente autorizado em `CONTACT_FROM` e a caixa que deve receber
+as mensagens do formulário em `CONTACT_TO`. A resposta ao e-mail vai para o
+endereço informado no formulário. Aplique as alterações nas variáveis do Railway
+ou reinicie o backend após editar o `.env` local.
 
 ## Cadastro, convites e documentos legais
 
@@ -204,7 +207,7 @@ Em `/admin/empresas`, o papel do vínculo define quem consulta o resumo, edita
 o cadastro ou gerencia convites e membros. O papel global `ADMIN` mantém o acesso
 administrativo a todas as empresas.
 
-Os convites usam o SMTP descrito acima e o remetente `INVITE_FROM`
+Os convites usam o provedor de e-mail configurado e o remetente `INVITE_FROM`
 (com `CONTACT_FROM` como valor alternativo). Configure `APP_PUBLIC_ORIGIN` com
 a origem HTTPS do frontend. O link expira em 48 horas. Se o envio falhar, o
 vínculo continua pendente e o painel permite reenviar. A nova emissão invalida
