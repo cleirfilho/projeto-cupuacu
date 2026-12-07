@@ -23,9 +23,8 @@ internas 9101 e 9103. O DANFSe usa `GET /health/ready`.
 O Maven Wrapper compila os JARs com Java 25. Um estágio separado executa o
 Flyway do Regime Regular com as migrations e o POM oficiais. Cada imagem Java
 contém um catálogo inicial gerado no build. Na primeira inicialização pelo
-Compose, cada serviço copia seu catálogo para a mesma pasta de
-`backend/database.sqlite`, usando os arquivos
-`backend/rtc-regime-regular.sqlite` e `backend/rtc-simples-nacional.sqlite`.
+Compose, cada serviço copia seu catálogo para a pasta `backend/`, usando os
+arquivos `backend/rtc-regime-regular.sqlite` e `backend/rtc-simples-nacional.sqlite`.
 As APIs leem esses arquivos pelo caminho interno
 `/app/calculadora/db/calculadora-pro.db`. Os arquivos são somente leitura para
 as APIs e são reutilizados após recriar os containers. O Simples Nacional tem

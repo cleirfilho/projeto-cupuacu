@@ -15,9 +15,10 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
+import { extname, join } from 'node:path';
 import sanitizeHtml = require('sanitize-html');
 import sharp from 'sharp';
+import { storagePaths } from '../common/storage-paths';
 import { MEDIA_NAME, MEDIA_PATH } from './blog.dto';
 
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -102,10 +103,7 @@ export class BlogMediaService {
   private readonly folder: string;
 
   constructor(config: ConfigService) {
-    const database = config.get<string>('DATABASE_PATH', 'database.sqlite');
-    this.folder = resolve(
-      config.get<string>('BLOG_MEDIA_PATH', `${database}.blog-media`),
-    );
+    this.folder = storagePaths(config).blogMedia;
   }
 
   async upload(file?: BlogUpload) {
@@ -148,13 +146,13 @@ export class BlogMediaService {
         'Envie uma imagem JPG, PNG ou WebP estática e válida.',
       );
     }
-    await mkdir(this.folder, { recursive: true });
+    await mkdir(this.folder, { recursive: true, mode: 0o700 });
     const name = `${randomUUID()}.webp`;
     const full = join(this.folder, name);
     const thumb = this.thumbnail(full);
     try {
-      await writeFile(`${full}.tmp`, optimized, { flag: 'wx' });
-      await writeFile(`${thumb}.tmp`, thumbnail, { flag: 'wx' });
+      await writeFile(`${full}.tmp`, optimized, { flag: 'wx', mode: 0o600 });
+      await writeFile(`${thumb}.tmp`, thumbnail, { flag: 'wx', mode: 0o600 });
       await rename(`${thumb}.tmp`, thumb);
       await rename(`${full}.tmp`, full);
     } catch (error) {
@@ -197,7 +195,7 @@ export class BlogMediaService {
   }
 
   async cleanup(isUsed: (url: string) => Promise<boolean>) {
-    await mkdir(this.folder, { recursive: true });
+    await mkdir(this.folder, { recursive: true, mode: 0o700 });
     const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
     for (const name of await readdir(this.folder)) {
       const original = name

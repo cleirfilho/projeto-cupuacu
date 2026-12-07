@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,8 +28,9 @@ test('serve o Angular e a API NestJS na mesma porta', async () => {
         ...process.env,
         NODE_ENV: 'production',
         PORT: String(port),
-        DATABASE_PATH: join(directory, 'cupuacu.sqlite'),
-        BLOG_MEDIA_PATH: join(directory, 'blog-media'),
+        STORAGE_PATH: join(directory, 'storage'),
+        DATABASE_PATH: '',
+        BLOG_MEDIA_PATH: '',
         BLOG_SITE_URL: '',
         APP_PUBLIC_ORIGIN: publicOrigin,
         SWAGGER_ENABLED: 'false',
@@ -88,6 +89,19 @@ test('serve o Angular e a API NestJS na mesma porta', async () => {
     });
     assert.equal(login.status, 201);
     assert.ok((await login.json()).accessToken);
+
+    const database = await stat(
+      join(directory, 'storage/database/cupuacu.sqlite'),
+    );
+    assert.ok(database.isFile());
+    const storageResponse = await fetch(
+      origin + '/storage/database/cupuacu.sqlite',
+    );
+    assert.ok(
+      storageResponse.status === 404 ||
+        storageResponse.headers.get('content-type')?.startsWith('text/html'),
+    );
+    await storageResponse.arrayBuffer();
   } finally {
     server.kill();
     await exited;

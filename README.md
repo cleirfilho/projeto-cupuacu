@@ -91,14 +91,14 @@ Use **Generate Domain** para obter a URL HTTPS do serviço. Defina
 Vincule a branch `main` à produção. No seletor de ambientes do projeto, use
 **New Environment → Duplicate Environment** para criar a homologação e altere
 a branch do serviço para `homologacao`. Revise as variáveis copiadas antes de
-aplicar o deploy. Use um volume próprio montado em `/data` em cada ambiente.
+aplicar o deploy. Em instalações novas, monte um volume em `/storage` em cada
+ambiente.
 [Ambientes do Railway](https://docs.railway.com/environments)
 
 Configure estas variáveis para usar o volume em cada ambiente.
 
 ```dotenv
-DATABASE_PATH=/data/cupuacu.sqlite
-BLOG_MEDIA_PATH=/data/blog-media
+STORAGE_PATH=/storage
 SWAGGER_ENABLED=false
 ```
 
@@ -114,11 +114,42 @@ recuperação de senha por e-mail dependem de SMTP. O gerador de PDF fiscal tamb
 fica indisponível até configurar o serviço DANFSe.
 [Política de SMTP do Railway](https://docs.railway.com/networking/outbound-networking)
 
+## Armazenamento
+
+A raiz padrão é `storage/`, relativa à pasta de execução da API.
+`STORAGE_PATH` permite apontar para um volume persistente, como `/storage` no Railway.
+
+- `storage/database/cupuacu.sqlite` guarda os dados da aplicação, incluindo anexos privados de tarefas e certificados A1 cifrados.
+- `storage/media/blog/` guarda as imagens geradas pelo blog.
+
+Use um volume privado por ambiente. O Angular serve seus próprios arquivos
+estáticos, e o NestJS controla o acesso às mídias e documentos pelas rotas da API.
+Inclua o SQLite e as mídias no mesmo backup e preserve a `NFSE_ENCRYPTION_KEY`
+separadamente, em um gerenciador de segredos, para restaurar certificados A1.
+[Armazenamento de uploads (OWASP)](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+· [Backups de volumes no Railway](https://docs.railway.com/volumes/backups)
+
+### Instalações existentes
+
+`DATABASE_PATH` e `BLOG_MEDIA_PATH` continuam aceitando os caminhos existentes.
+Sem configuração explícita e sem um banco no `storage/`, a API reutiliza um
+banco legado em `database.sqlite` ou `backend/database.sqlite`. Se os dois
+existirem, defina `DATABASE_PATH` para selecionar qual banco abrir. A pasta
+legada `<DATABASE_PATH>.blog-media` continua disponível para o banco associado.
+
+Para migrar, mantenha o volume atual montado e pause as gravações. Faça um backup
+consistente do SQLite com `.backup` e copie o diretório de mídias. Restaure as
+cópias em `database/cupuacu.sqlite` e `media/blog/`, sob a raiz escolhida, e então
+ajuste `STORAGE_PATH` e remova os caminhos legados das variáveis. No Railway, um
+volume existente em `/data` pode continuar montado nesse caminho com
+`STORAGE_PATH=/data`. Confira o login e as imagens existentes antes de descartar
+os arquivos antigos. [Backup do SQLite](https://www.sqlite.org/backup.html)
+
 ## Banco e autenticação
 
-Configure o caminho do SQLite com `DATABASE_PATH`. Para criar a primeira
-conta `admin@cupuacu.local` em uma base nova, defina `ADMIN_INITIAL_PASSWORD`
-antes de iniciar a API. O Dev Container usa a credencial local `Admin@123` se
+Para criar a primeira conta `admin@cupuacu.local` em uma base nova, defina
+`ADMIN_INITIAL_PASSWORD` antes de iniciar a API. O Dev Container usa a
+credencial local `Admin@123` se
 `NODE_ENV=development` e a variável estiver ausente. Altere a credencial padrão
 antes de expor uma base que já contenha essa conta.
 
@@ -207,10 +238,8 @@ ativo nas configurações do blog.
 
 A migration TypeORM `CreateBlog1770000000000` roda automaticamente ao iniciar
 a API. Faça backup do SQLite e do diretório de mídias antes de atualizar um
-ambiente com dados. O diretório padrão é `<DATABASE_PATH>.blog-media`. Configure
-`BLOG_MEDIA_PATH` para usar outro volume persistente. JPG, PNG e WebP estáticos
-de até 5 MB são convertidos em WebP. O backend remove arquivos sem vínculo
-após sete dias.
+ambiente com dados. JPG, PNG e WebP estáticos de até 5 MB são convertidos em
+WebP. O backend remove arquivos sem vínculo após sete dias.
 
 Para executar o Angular SSR em um processo separado, configure `BLOG_SITE_URL`
 com a origem pública HTTPS e `BLOG_API_ORIGIN` com a origem interna do NestJS.

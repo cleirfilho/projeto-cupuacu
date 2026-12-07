@@ -11,7 +11,6 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      DATABASE_PATH: backend/database.sqlite
       RTC_REGIME_REGULAR_URL: http://rtc-regime-regular:8080/api
       RTC_SIMPLES_NACIONAL_URL: http://rtc-simples-nacional:8082/api
       RTC_DANFSE_URL: http://rtc-danfse:8080
