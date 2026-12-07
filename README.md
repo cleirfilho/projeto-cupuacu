@@ -148,11 +148,12 @@ os arquivos antigos. [Backup do SQLite](https://www.sqlite.org/backup.html)
 
 ## Banco e autenticação
 
-Para criar a primeira conta `admin@cupuacu.local` em uma base nova, defina
-`ADMIN_INITIAL_PASSWORD` antes de iniciar a API. O Dev Container usa a
-credencial local `Admin@123` se
-`NODE_ENV=development` e a variável estiver ausente. Altere a credencial padrão
-antes de expor uma base que já contenha essa conta.
+Após aplicar as migrações, a API insere a conta `admin@cupuacu.local` no SQLite
+caso o e-mail ainda esteja livre. Em desenvolvimento (`NODE_ENV=development`),
+a senha padrão é `Admin@123`. Defina `ADMIN_INITIAL_PASSWORD` antes de iniciar
+a API para usar uma senha própria. Em produção, a criação da conta depende
+dessa variável. A senha é armazenada como hash bcrypt e uma conta já cadastrada
+com esse e-mail é preservada ao reiniciar a API.
 
 Em produção, a API valida `JWT_SECRET` e `JWT_REFRESH_SECRET` durante a
 inicialização e mantém o Swagger desabilitado por padrão. Para ativar a

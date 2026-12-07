@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
 import { FindOptionsWhere, Not, QueryFailedError, Repository } from 'typeorm';
 import { Role } from '../common/enums/role.enum';
 import { TipoPessoa } from '../common/enums/tipo-pessoa.enum';
@@ -196,23 +197,19 @@ export class UserService implements OnApplicationBootstrap {
       return;
     }
 
-    const admin = this.userRepository.create({
-      tipoPessoa: TipoPessoa.FISICA,
-      nome: 'Administrador',
-      email,
-      senha: await hashPassword(password),
-      role: Role.ADMIN,
-      ativo: true,
-    });
-    await this.userRepository.save(admin).catch((error: unknown) => {
-      if (
-        !(
-          error instanceof QueryFailedError &&
-          /UNIQUE constraint failed/i.test(error.message)
-        )
-      )
-        throw error;
-    });
+    await this.userRepository.query(
+      `INSERT INTO users (uuid, tipoPessoa, nome, email, senha, role, ativo)
+       VALUES (?, ?, ?, ?, ?, ?, 1)
+       ON CONFLICT (LOWER(TRIM(email))) DO NOTHING`,
+      [
+        randomUUID(),
+        TipoPessoa.FISICA,
+        'Administrador',
+        email,
+        await hashPassword(password),
+        Role.ADMIN,
+      ],
+    );
   }
 
   private async ensureUniqueFields(
