@@ -93,6 +93,30 @@ export class UserService implements OnApplicationBootstrap {
       .getOne();
   }
 
+  findActiveWithPassword(id: number) {
+    return this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.senha')
+      .where({ id, ativo: true, pendenteAtivacao: false })
+      .getOne();
+  }
+
+  async resetPassword(user: User, senha: string) {
+    // A senha original no filtro permite que apenas uma redefinição simultânea seja aplicada.
+    const result = await this.userRepository.update(
+      {
+        id: user.id,
+        uuid: user.uuid,
+        email: user.email,
+        senha: user.senha,
+        ativo: true,
+        pendenteAtivacao: false,
+      },
+      { senha: await hashPassword(senha) },
+    );
+    return result.affected === 1;
+  }
+
   async update(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.findById(id);
     const pending = await this.userRepository.existsBy({

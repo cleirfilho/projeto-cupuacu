@@ -1,0 +1,116 @@
+<main class="login-page d-grid min-vh-100">
+  <div class="login-shell--single container py-4">
+    <section class="card bg-body-tertiary rounded-4 shadow-sm">
+      <div class="card-body p-4 p-sm-5">
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-4">
+          <div
+            class="d-flex align-items-center gap-2 text-body-emphasis fw-bold"
+          >
+            <app-brand-logo alt="" /> Kupuassu
+          </div>
+          <app-theme-picker class="ms-auto" />
+        </div>
+
+        <h1 class="h3 fw-bold mb-3">
+          {{ redefinir ? 'Redefinir senha' : 'Recuperar senha' }}
+        </h1>
+
+        @if (concluido()) {
+          <p role="status" class="mb-4">
+            @if (redefinir) {
+              Senha alterada. Entre na sua conta com a nova senha.
+            } @else {
+              Se o e-mail estiver vinculado a uma conta ativa, você receberá um
+              link para redefinir a senha. Confira também a caixa de spam.
+            }
+          </p>
+          <a routerLink="/login" class="btn btn-primary btn-lg w-100"
+            >Voltar ao login</a
+          >
+        } @else if (linkInvalido()) {
+          <p role="alert" class="mb-4">
+            Este link é inválido ou expirou. Solicite um novo link para
+            redefinir a senha.
+          </p>
+          <a routerLink="/recuperar-senha" class="btn btn-primary btn-lg w-100"
+            >Solicitar novo link</a
+          >
+        } @else {
+          @if (!redefinir) {
+            <p class="text-body-secondary mb-4">
+              Informe o e-mail da sua conta para receber um link de recuperação.
+            </p>
+          }
+          <form method="post" (submit)="enviar($event, campo)" novalidate>
+            <div class="mb-4">
+              <label for="recuperacao-campo" class="form-label fw-semibold">{{
+                redefinir ? 'Nova senha' : 'E-mail'
+              }}</label>
+              <input
+                #campo
+                id="recuperacao-campo"
+                [name]="redefinir ? 'senha' : 'email'"
+                [type]="redefinir ? 'password' : 'email'"
+                [autocomplete]="redefinir ? 'new-password' : 'email'"
+                class="form-control form-control-lg"
+                required
+                [readOnly]="!pronto() || enviando()"
+                [class.is-invalid]="erroCampo()"
+                [attr.aria-invalid]="erroCampo() ? 'true' : null"
+                [attr.aria-describedby]="
+                  erroCampo()
+                    ? 'recuperacao-erro'
+                    : redefinir
+                      ? 'recuperacao-dica'
+                      : null
+                "
+                (input)="erroCampo.set('')"
+              />
+              @if (erroCampo()) {
+                <div
+                  id="recuperacao-erro"
+                  class="invalid-feedback"
+                  role="alert"
+                >
+                  {{ erroCampo() }}
+                </div>
+              } @else if (redefinir) {
+                <div id="recuperacao-dica" class="form-text">
+                  Use pelo menos 8 caracteres.
+                </div>
+              }
+            </div>
+            @if (erroEnvio()) {
+              <p class="alert alert-danger" role="alert">{{ erroEnvio() }}</p>
+            }
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg w-100"
+              [disabled]="!pronto() || enviando()"
+            >
+              @if (enviando()) {
+                <span
+                  class="spinner-border spinner-border-sm me-2"
+                  aria-hidden="true"
+                ></span>
+                {{ redefinir ? 'Salvando…' : 'Enviando…' }}
+              } @else {
+                {{ redefinir ? 'Salvar nova senha' : 'Enviar link por e-mail' }}
+              }
+            </button>
+          </form>
+        }
+
+        @if (!concluido()) {
+          <a
+            routerLink="/login"
+            class="login-link btn btn-outline-secondary d-flex align-items-center justify-content-center w-100 mt-3"
+          >
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Voltar ao
+            login
+          </a>
+        }
+      </div>
+    </section>
+  </div>
+</main>

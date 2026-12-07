@@ -8,6 +8,7 @@ import { FooterComponent } from './footer/footer.component';
 import { HeroComponent } from './hero/hero.component';
 import { ServicosComponent } from './servicos/servicos.component';
 import { SobreComponent } from './sobre/sobre.component';
+import { InstagramFeedComponent } from './instagram/instagram-feed.component';
 
 @Component({
   selector: 'app-site',
@@ -18,6 +19,7 @@ import { SobreComponent } from './sobre/sobre.component';
     SobreComponent,
     ServicosComponent,
     DiferenciaisComponent,
+    InstagramFeedComponent,
     SimuladorMensalidadeComponent,
     ContatoComponent,
     FooterComponent,

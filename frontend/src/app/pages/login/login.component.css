@@ -13,12 +13,29 @@
   max-width: 32rem;
 }
 
+.login-shell--single {
+  max-width: 32rem;
+  width: 100%;
+}
+
+.login-link {
+  min-height: 44px;
+}
+
 @media (min-width: 992px) {
   .login-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: center;
-    gap: clamp(3rem, 8vw, 8rem);
+    column-gap: 1.5rem;
     max-width: 71rem;
+  }
+
+  .login-shell > :first-child {
+    grid-column: span 6;
+  }
+
+  .login-shell > .card {
+    grid-column: 8 / -1;
   }
 }

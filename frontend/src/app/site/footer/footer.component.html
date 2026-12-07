@@ -1,11 +1,14 @@
 <footer class="brand-surface text-body-secondary" data-bs-theme="dark">
   <div class="container py-5">
-    <div class="row align-items-center g-4">
+    <div class="row align-items-start g-4">
       <div class="col-lg-5">
         <a routerLink="/" aria-label="Kupuassu, página inicial"
           ><app-brand-logo [tamanho]="80"
         /></a>
-        <p class="mt-2 mb-0">Assessoria contábil</p>
+        <p class="mt-2 mb-1">Assessoria contábil</p>
+        <a class="link-body-emphasis" href="mailto:kupuassu@gmail.com"
+          >kupuassu&#64;gmail.com</a
+        >
       </div>
       <div class="col-lg-4">
         <nav class="d-flex flex-wrap gap-3" aria-label="Links do rodapé">
@@ -21,6 +24,11 @@
           >
           <a
             class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
+            href="/#contadora-responsavel"
+            >Contadora responsável</a
+          >
+          <a
+            class="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
             href="/#contato"
             >Contato</a
           >
@@ -31,27 +39,43 @@
           >
         </nav>
       </div>
-      <div class="col-lg-3">
-        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-          <a
-            class="btn btn-outline-light rounded-circle"
-            href="https://www.instagram.com/contadora_celia?lqvp=Z3JvdXBxMDdjdXUx"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram (abre em nova aba)"
-            ><i class="bi bi-instagram" aria-hidden="true"></i
-          ></a>
-          <a
-            class="btn btn-outline-light rounded-circle"
-            href="https://www.linkedin.com/in/celiacontadora?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn (abre em nova aba)"
-            ><i class="bi bi-linkedin" aria-hidden="true"></i
-          ></a>
-        </div>
+      <div class="col-lg-3 text-lg-end">
+        <a
+          class="btn btn-outline-light"
+          href="https://www.instagram.com/kupu_assu?lqvp=MTg0MGJkaDA5N2Ezeg=="
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram da Kupuassu, @kupu_assu (abre em nova aba)"
+        >
+          <i class="bi bi-instagram me-2" aria-hidden="true"></i>&#64;kupu_assu
+        </a>
       </div>
     </div>
+    <hr class="my-4" />
+    <section aria-labelledby="dados-cadastrais" class="small">
+      <h2 id="dados-cadastrais" class="h6 text-body-emphasis mb-3">
+        Informações legais
+      </h2>
+      <dl class="row gy-2 mb-0">
+        <div class="col-lg-6">
+          <dt class="text-body-emphasis">Endereço</dt>
+          <dd class="mb-0">
+            <address class="mb-0">
+              Rua Almirante Lucas Boiteux, 40, sala 402, Estreito<br />
+              Florianópolis – SC, CEP 88070-310
+            </address>
+          </dd>
+        </div>
+        <div class="col-sm-5 col-lg-2">
+          <dt class="text-body-emphasis">CNPJ</dt>
+          <dd class="mb-0">64.925.014/0001-07</dd>
+        </div>
+        <div class="col-sm-7 col-lg-4">
+          <dt class="text-body-emphasis">CRC</dt>
+          <dd class="mb-0">Francisca Célia Cândida da Silva · AC-002450/O</dd>
+        </div>
+      </dl>
+    </section>
     <hr class="my-4" />
     <div class="d-flex flex-wrap justify-content-between gap-3 small">
       <p class="mb-0">© 2026 Kupuassu</p>

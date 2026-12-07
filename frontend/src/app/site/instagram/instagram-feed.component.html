@@ -1,0 +1,94 @@
+@if (data(); as feed) {
+  <section
+    class="site-section border-top"
+    aria-labelledby="instagram-feed-title"
+  >
+    <div class="container">
+      <div
+        class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4"
+      >
+        <div class="section-heading">
+          <h2 class="section-title mb-2" id="instagram-feed-title">
+            {{ feed.title }}
+          </h2>
+          @if (feed.subtitle) {
+            <p class="section-copy mb-0">{{ feed.subtitle }}</p>
+          }
+        </div>
+        @if (feed.layout === 'carousel' && feed.items.length > 1) {
+          <div class="d-flex gap-2">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              aria-label="Publicações anteriores"
+              aria-controls="instagram-feed-items"
+              (click)="scroll(items, -1)"
+            >
+              <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              aria-label="Próximas publicações"
+              aria-controls="instagram-feed-items"
+              (click)="scroll(items, 1)"
+            >
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+      </div>
+      <ul
+        #items
+        id="instagram-feed-items"
+        class="instagram-feed list-unstyled mb-0"
+        [class.instagram-carousel]="feed.layout === 'carousel'"
+        [style.--instagram-columns]="feed.columns"
+      >
+        @for (post of feed.items; track post.id) {
+          <li class="instagram-tile card overflow-hidden">
+            <app-instagram-media [post]="post" [play]="true" />
+            @if (
+              feed.showProfile ||
+              feed.showDate ||
+              (feed.showCaptions && post.caption) ||
+              feed.showLink
+            ) {
+              <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 small text-body-secondary">
+                  @if (feed.showProfile) {
+                    <span>&#64;{{ post.username }}</span>
+                  }
+                  @if (feed.showDate && post.publishedAt) {
+                    <time [attr.datetime]="post.publishedAt">{{
+                      post.publishedAt | date: 'dd/MM/yyyy'
+                    }}</time>
+                  }
+                </div>
+                @if (feed.showCaptions && post.caption) {
+                  <p class="instagram-feed-caption my-2">{{ post.caption }}</p>
+                }
+                @if (feed.showLink) {
+                  <a
+                    class="link-body-emphasis d-inline-block mt-2"
+                    [href]="post.permalink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ver no Instagram<span class="visually-hidden">
+                      (nova aba)</span
+                    >
+                    <i
+                      class="bi bi-box-arrow-up-right ms-1"
+                      aria-hidden="true"
+                    ></i>
+                  </a>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}

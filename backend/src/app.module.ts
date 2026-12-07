@@ -19,6 +19,8 @@ import {
 import { TarefasContabeis1796486400000 } from './tarefas/tarefas.migration';
 import { CreateNfse1796486700000 } from './nfse/nfse.migration';
 import { NfseModule } from './nfse/nfse.module';
+import { InstagramModule } from './instagram/instagram.module';
+import { CreateInstagram1796486800000 } from './instagram/instagram.migration';
 
 @Module({
   imports: [
@@ -43,6 +45,7 @@ import { NfseModule } from './nfse/nfse.module';
           DestinatarioTarefa1796486500000,
           ChamadoPessoal1796486600000,
           CreateNfse1796486700000,
+          CreateInstagram1796486800000,
         ],
         migrationsRun: true,
       }),
@@ -55,6 +58,7 @@ import { NfseModule } from './nfse/nfse.module';
     MensalidadesModule,
     TarefasModule,
     NfseModule,
+    InstagramModule,
   ],
 })
 export class AppModule {}

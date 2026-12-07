@@ -6,7 +6,6 @@ import {
   inject,
   signal,
   viewChild,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,6 +14,8 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
 import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
+
+const loginToastOptions = { position: 'top-center', duration: 7000 } as const;
 
 @Component({
   selector: 'app-login',
@@ -25,7 +26,6 @@ import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
     RouterLink,
   ],
   templateUrl: './login.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.css',
 })
 export class LoginComponent {
@@ -40,9 +40,10 @@ export class LoginComponent {
   private readonly senhaInput =
     viewChild<ElementRef<HTMLInputElement>>('senhaInput');
 
-  protected submitted = false;
+  private readonly submitted = signal(false);
   protected readonly ready = signal(false);
   protected readonly loading = signal(false);
+  protected readonly loginError = signal('');
   protected readonly loginForm = this.formBuilder.nonNullable.group({
     email: ['', Validators.required],
     senha: ['', [Validators.required, Validators.minLength(8)]],
@@ -54,7 +55,8 @@ export class LoginComponent {
 
   protected onSubmit(emailDigitado: string, senha: string): void {
     if (!this.ready() || this.loading()) return;
-    this.submitted = true;
+    this.loginError.set('');
+    this.submitted.set(true);
     // Alguns preenchimentos automáticos alteram o input sem emitir input.
     const email = emailDigitado.trim();
     this.loginForm.setValue({ email, senha });
@@ -84,31 +86,36 @@ export class LoginComponent {
           else void this.router.navigate(['/admin']);
         },
         error: (error: unknown) => {
-          this.toast.error(this.getLoginError(error));
+          const message = this.getLoginError(error);
+          this.loginError.set(message);
+          this.toast.error(message, { ...loginToastOptions, ariaLive: 'off' });
         },
       });
   }
 
   protected isInvalid(controlName: 'email' | 'senha'): boolean {
     const control = this.loginForm.controls[controlName];
-    return control.invalid && (control.touched || this.submitted);
+    return control.invalid && (control.touched || this.submitted());
   }
 
   private showValidationError(): void {
     const { email, senha } = this.loginForm.controls;
 
     if (email.invalid) {
-      this.toast.error('Informe seu e-mail.');
+      this.toast.error('Informe seu e-mail.', loginToastOptions);
       return;
     }
 
     if (senha.hasError('required')) {
-      this.toast.error('Informe sua senha.');
+      this.toast.error('Informe sua senha.', loginToastOptions);
       return;
     }
 
     if (senha.hasError('minlength')) {
-      this.toast.error('A senha deve ter pelo menos 8 caracteres.');
+      this.toast.error(
+        'A senha deve ter pelo menos 8 caracteres.',
+        loginToastOptions,
+      );
       return;
     }
   }

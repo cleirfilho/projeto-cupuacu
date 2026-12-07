@@ -1,0 +1,748 @@
+<section class="card rounded-4">
+  <div class="card-body p-3 p-lg-4">
+    <header
+      class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3"
+    >
+      <h1 class="h3 mb-0">
+        <i class="bi bi-instagram me-2" aria-hidden="true"></i>Instagram
+      </h1>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="busy()"
+        (click)="connect()"
+      >
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Vincular conta
+      </button>
+    </header>
+
+    <nav
+      aria-label="Administração do Instagram"
+      class="nav nav-underline flex-wrap border-bottom mb-4"
+    >
+      <button
+        type="button"
+        class="nav-link"
+        [disabled]="busy()"
+        [class.active]="tab() === 'accounts'"
+        [attr.aria-current]="tab() === 'accounts' ? 'true' : null"
+        (click)="changeTab('accounts')"
+      >
+        Contas vinculadas
+      </button>
+      <button
+        type="button"
+        class="nav-link"
+        [disabled]="busy()"
+        [class.active]="tab() === 'posts'"
+        [attr.aria-current]="tab() === 'posts' ? 'true' : null"
+        (click)="changeTab('posts')"
+      >
+        Publicações
+      </button>
+      <button
+        type="button"
+        class="nav-link"
+        [disabled]="busy()"
+        [class.active]="tab() === 'settings'"
+        [attr.aria-current]="tab() === 'settings' ? 'true' : null"
+        (click)="changeTab('settings')"
+      >
+        Configurações
+      </button>
+    </nav>
+
+    @if (message()) {
+      <p role="status" class="alert alert-success">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p role="alert" class="alert alert-danger">{{ error() }}</p>
+    }
+    @if (busy()) {
+      <p class="small text-body-secondary" role="status">
+        <span
+          class="spinner-border spinner-border-sm me-2"
+          aria-hidden="true"
+        ></span
+        >Carregando…
+      </p>
+    }
+
+    @switch (tab()) {
+      @case ('accounts') {
+        @for (account of accounts(); track account.id) {
+          <article class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex gap-3 align-items-center mb-3">
+                @if (account.profilePictureUrl) {
+                  <img
+                    [src]="account.profilePictureUrl"
+                    alt=""
+                    width="48"
+                    height="48"
+                    class="rounded-circle object-fit-cover"
+                    loading="lazy"
+                  />
+                }
+                <div>
+                  <h2 class="h5 mb-1">
+                    {{ account.name || account.username }}
+                  </h2>
+                  <p class="mb-0 text-body-secondary">
+                    &#64;{{ account.username }}
+                    @if (account.accountType) {
+                      · {{ account.accountType }}
+                    }
+                  </p>
+                </div>
+              </div>
+              <dl class="d-flex flex-wrap gap-4 small mb-3">
+                <div>
+                  <dt>Integração</dt>
+                  <dd class="mb-0">
+                    {{ account.isActive ? 'Ativa' : 'Desativada' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Autorização</dt>
+                  <dd class="mb-0">
+                    {{
+                      account.connectionStatus === 'connected'
+                        ? 'Autorizada'
+                        : 'Reconexão necessária'
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Expiração</dt>
+                  <dd class="mb-0">
+                    {{ account.tokenExpiresAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Última sincronização</dt>
+                  <dd class="mb-0">
+                    {{
+                      account.lastSyncAt
+                        ? (account.lastSyncAt | date: 'dd/MM/yyyy HH:mm')
+                        : 'Pendente'
+                    }}
+                  </dd>
+                </div>
+              </dl>
+              @if (account.lastSyncError) {
+                <p class="text-danger-emphasis small">
+                  {{ account.lastSyncError }}
+                </p>
+              }
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  [disabled]="busy()"
+                  (click)="viewAccount(account.id)"
+                >
+                  Ver publicações
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  [disabled]="
+                    busy() ||
+                    !account.isActive ||
+                    account.connectionStatus !== 'connected'
+                  "
+                  (click)="accountAction(account, 'sync')"
+                >
+                  Sincronizar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  [disabled]="busy()"
+                  (click)="accountAction(account, 'toggle')"
+                >
+                  {{ account.isActive ? 'Desativar' : 'Ativar' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  [disabled]="busy()"
+                  (click)="connect(account)"
+                >
+                  Reconectar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="busy()"
+                  (click)="pendingUnlink.set(account.id)"
+                >
+                  Desvincular
+                </button>
+              </div>
+              @if (pendingUnlink() === account.id) {
+                <div class="alert alert-warning mt-3 mb-0">
+                  <p>
+                    Desvincular &#64;{{ account.username }} remove suas
+                    publicações da galeria do site.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm me-2"
+                    [disabled]="busy()"
+                    (click)="accountAction(account, 'unlink')"
+                  >
+                    Confirmar desvinculação
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    (click)="pendingUnlink.set(null)"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          @if (!busy() && !error()) {
+            <p class="mb-0 text-body-secondary">
+              Vincule uma conta profissional para importar publicações.
+            </p>
+          }
+        }
+      }
+      @case ('posts') {
+        @if (page(); as result) {
+          <dl class="row row-cols-3 g-3 border-bottom pb-3 mb-4 instagram-stat">
+            <div class="col">
+              <dt class="small fw-normal text-body-secondary">
+                Contas vinculadas
+              </dt>
+              <dd class="display-6 fw-semibold mb-0">{{ result.accounts }}</dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-body-secondary">Publicações</dt>
+              <dd class="display-6 fw-semibold mb-0">{{ result.allPosts }}</dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-body-secondary">
+                Exibidas no site
+              </dt>
+              <dd class="display-6 fw-semibold text-success mb-0">
+                {{ result.selected }}
+              </dd>
+            </div>
+          </dl>
+        }
+        <form class="row g-2 mb-3 align-items-end" (ngSubmit)="applyFilters()">
+          <div class="col-sm-6 col-xl-3">
+            <label for="ig-account" class="form-label small mb-1">Conta</label>
+            <select
+              id="ig-account"
+              class="form-select"
+              name="accountId"
+              [(ngModel)]="filters.accountId"
+            >
+              <option value="">Todas as contas</option>
+              @for (account of accounts(); track account.id) {
+                <option [value]="account.id">
+                  &#64;{{ account.username }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <label for="ig-selected" class="form-label small mb-1"
+              >Publicações</label
+            >
+            <select
+              id="ig-selected"
+              class="form-select"
+              name="selected"
+              [(ngModel)]="filters.selected"
+            >
+              <option value="">Todas as publicações</option>
+              <option value="true">Selecionadas</option>
+              <option value="false">Não selecionadas</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <label for="ig-type" class="form-label small mb-1"
+              >Tipo de mídia</label
+            >
+            <select
+              id="ig-type"
+              class="form-select"
+              name="type"
+              [(ngModel)]="filters.type"
+            >
+              <option value="">Todos os tipos</option>
+              <option value="IMAGE">Imagem</option>
+              <option value="VIDEO">Vídeo</option>
+              <option value="REELS">Reel</option>
+              <option value="CAROUSEL_ALBUM">Carrossel</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <label for="ig-caption" class="form-label small mb-1">Legenda</label
+            ><input
+              id="ig-caption"
+              class="form-control"
+              name="text"
+              type="search"
+              maxlength="200"
+              [(ngModel)]="filters.text"
+            />
+          </div>
+          <div class="col-6 col-xl-auto">
+            <label for="ig-from" class="form-label small mb-1">De</label
+            ><input
+              id="ig-from"
+              class="form-control"
+              name="from"
+              type="date"
+              [(ngModel)]="filters.from"
+            />
+          </div>
+          <div class="col-6 col-xl-auto">
+            <label for="ig-to" class="form-label small mb-1">Até</label
+            ><input
+              id="ig-to"
+              class="form-control"
+              name="to"
+              type="date"
+              [(ngModel)]="filters.to"
+            />
+          </div>
+          <div class="col-auto">
+            <button class="btn btn-outline-primary" [disabled]="busy()">
+              Filtrar
+            </button>
+          </div>
+        </form>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [disabled]="busy()"
+            (click)="toggleOrder()"
+          >
+            {{ selection() === null ? 'Ordenar seleção' : 'Fechar ordenação' }}
+          </button>
+          @if (marked().size) {
+            <span class="small text-body-secondary"
+              >{{ marked().size }} marcadas em lote</span
+            >
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-primary"
+              [disabled]="busy()"
+              (click)="bulk(true)"
+            >
+              Exibir marcadas
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              [disabled]="busy()"
+              (click)="bulk(false)"
+            >
+              Ocultar marcadas
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-link"
+              (click)="clearMarked()"
+            >
+              Limpar marcações
+            </button>
+          }
+        </div>
+        @if (selection(); as selected) {
+          <section class="border rounded-3 p-3 mb-3" aria-labelledby="ig-order">
+            <h2 class="h5" id="ig-order">Ordem manual</h2>
+            <p class="small text-body-secondary">
+              O site exibe os destaques primeiro. A ordem manual vale quando
+              ativada nas configurações.
+            </p>
+            <ol class="list-group list-group-numbered mb-3">
+              @for (post of selected; track post.id; let index = $index) {
+                <li class="list-group-item d-flex align-items-center gap-2">
+                  <span class="text-truncate flex-grow-1"
+                    >&#64;{{ post.username }} ·
+                    {{ post.caption || 'Publicação' }}</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [disabled]="index === 0 || busy()"
+                    (click)="move(index, -1)"
+                    [attr.aria-label]="'Subir publicação ' + (index + 1)"
+                  >
+                    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [disabled]="index === selected.length - 1 || busy()"
+                    (click)="move(index, 1)"
+                    [attr.aria-label]="'Descer publicação ' + (index + 1)"
+                  >
+                    <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                  </button>
+                </li>
+              } @empty {
+                <li class="list-group-item">
+                  Selecione publicações para ordenar.
+                </li>
+              }
+            </ol>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="!selected.length || busy()"
+              (click)="saveOrder()"
+            >
+              Salvar ordem
+            </button>
+          </section>
+        }
+        @if (page(); as result) {
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+            @for (post of result.items; track post.id) {
+              <div class="col">
+                <article
+                  class="card instagram-post h-100 overflow-hidden"
+                  [class.border-success]="post.showOnWebsite"
+                  [class.border-2]="post.showOnWebsite"
+                >
+                  <app-instagram-media [post]="post" />
+                  <div class="card-body p-3">
+                    <div
+                      class="d-flex flex-wrap justify-content-between gap-1 small text-body-secondary mb-2"
+                    >
+                      <span>&#64;{{ post.username }}</span
+                      ><time [attr.datetime]="post.publishedAt">{{
+                        post.publishedAt | date: 'dd/MM/yyyy'
+                      }}</time>
+                    </div>
+                    @if (post.caption) {
+                      <details class="instagram-caption small mb-2">
+                        <summary class="text-truncate">
+                          {{ post.caption }}
+                        </summary>
+                        <p class="mb-0">{{ post.caption }}</p>
+                      </details>
+                    }
+                    @if (!post.isAvailable || !post.accountActive) {
+                      <p class="small text-body-secondary mb-2">
+                        Indisponível no site
+                      </p>
+                    }
+                    <label class="form-check"
+                      ><input
+                        class="form-check-input"
+                        type="checkbox"
+                        [checked]="post.showOnWebsite"
+                        [disabled]="
+                          busy() || (!post.isAvailable && !post.showOnWebsite)
+                        "
+                        (change)="
+                          update(post, {
+                            showOnWebsite: $any($event.target).checked,
+                          })
+                        "
+                      /><span class="form-check-label"
+                        >Exibir no site</span
+                      ></label
+                    >
+                    <label class="form-check"
+                      ><input
+                        class="form-check-input"
+                        type="checkbox"
+                        [checked]="marked().has(post.id)"
+                        (change)="mark(post.id, $any($event.target).checked)"
+                      /><span class="form-check-label"
+                        >Marcar em lote</span
+                      ></label
+                    >
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="openPreview(post, previewTemplate)"
+                      >
+                        Prévia
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        [attr.aria-pressed]="post.isFeatured"
+                        [disabled]="busy()"
+                        (click)="update(post, { isFeatured: !post.isFeatured })"
+                      >
+                        {{ post.isFeatured ? 'Remover destaque' : 'Destacar' }}
+                      </button>
+                      @if (post.permalink) {
+                        <a
+                          class="btn btn-sm btn-outline-secondary"
+                          [href]="post.permalink"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >Original
+                          <span class="visually-hidden">(nova aba)</span></a
+                        >
+                      }
+                    </div>
+                  </div>
+                </article>
+              </div>
+            } @empty {
+              @if (!busy()) {
+                <p class="text-body-secondary w-100">
+                  Nenhuma publicação encontrada.
+                </p>
+              }
+            }
+          </div>
+          @if (result.total > result.pageSize) {
+            <nav
+              aria-label="Paginação de publicações"
+              class="d-flex align-items-center flex-wrap gap-3 mt-4"
+            >
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="busy() || result.page === 1"
+                (click)="paginate(result.page - 1)"
+              >
+                Anterior
+              </button>
+              <span
+                >Página {{ result.page }} · {{ result.total }} publicações</span
+              >
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="
+                  busy() || result.page * result.pageSize >= result.total
+                "
+                (click)="paginate(result.page + 1)"
+              >
+                Próxima
+              </button>
+            </nav>
+          }
+        }
+      }
+      @case ('settings') {
+        @if (settings(); as draft) {
+          <form class="row g-3" #form="ngForm" (ngSubmit)="saveSettings(draft)">
+            <div class="col-12">
+              <label class="form-check form-switch d-inline-block"
+                ><input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="enabled"
+                  [(ngModel)]="draft.enabled"
+                />
+                <span class="form-check-label"
+                  >Exibir a seção Instagram no site</span
+                ></label
+              >
+              <button
+                type="button"
+                class="btn btn-sm btn-link"
+                ngbTooltip="A seção aparece quando há publicações selecionadas de contas ativas."
+                aria-label="Ajuda sobre a seção pública"
+              >
+                <i class="bi bi-question-circle" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label" for="ig-title">Título</label
+              ><input
+                class="form-control"
+                id="ig-title"
+                name="title"
+                required
+                maxlength="120"
+                [(ngModel)]="draft.title"
+              />
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label" for="ig-subtitle">Subtítulo</label
+              ><input
+                class="form-control"
+                id="ig-subtitle"
+                name="subtitle"
+                maxlength="300"
+                [(ngModel)]="draft.subtitle"
+              />
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label" for="ig-limit"
+                >Máximo de publicações</label
+              ><input
+                class="form-control"
+                id="ig-limit"
+                type="number"
+                name="limit"
+                min="1"
+                max="100"
+                required
+                [(ngModel)]="draft.limit"
+              />
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label" for="ig-columns"
+                >Colunas no desktop</label
+              ><input
+                class="form-control"
+                id="ig-columns"
+                type="number"
+                name="columns"
+                min="1"
+                max="6"
+                required
+                [(ngModel)]="draft.columns"
+              />
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label" for="ig-layout">Formato</label
+              ><select
+                class="form-select"
+                id="ig-layout"
+                name="layout"
+                [(ngModel)]="draft.layout"
+              >
+                <option value="grid">Grade</option>
+                <option value="carousel">Carrossel</option>
+              </select>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <label class="form-label" for="ig-order-setting">Ordenação</label
+              ><select
+                class="form-select"
+                id="ig-order-setting"
+                name="order"
+                [(ngModel)]="draft.order"
+              >
+                <option value="manual">Manual</option>
+                <option value="chronological">Mais recentes primeiro</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="ig-sync"
+                >Intervalo de sincronização (minutos)</label
+              >
+              <button
+                type="button"
+                class="btn btn-sm btn-link"
+                ngbTooltip="Novas publicações são importadas sem exibição automática."
+                aria-label="Ajuda sobre sincronização"
+              >
+                <i class="bi bi-question-circle" aria-hidden="true"></i>
+              </button>
+              <input
+                class="form-control"
+                id="ig-sync"
+                type="number"
+                name="syncMinutes"
+                min="5"
+                max="1440"
+                required
+                [(ngModel)]="draft.syncMinutes"
+              />
+            </div>
+            <fieldset class="col-12">
+              <legend class="h6">Nos cartões do site</legend>
+              <div class="d-flex flex-wrap gap-3">
+                <label class="form-check"
+                  ><input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="showCaptions"
+                    [(ngModel)]="draft.showCaptions"
+                  />
+                  <span class="form-check-label">Legendas</span></label
+                >
+                <label class="form-check"
+                  ><input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="showProfile"
+                    [(ngModel)]="draft.showProfile"
+                  />
+                  <span class="form-check-label">Nome do perfil</span></label
+                >
+                <label class="form-check"
+                  ><input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="showDate"
+                    [(ngModel)]="draft.showDate"
+                  />
+                  <span class="form-check-label">Data</span></label
+                >
+                <label class="form-check"
+                  ><input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="showLink"
+                    [(ngModel)]="draft.showLink"
+                  />
+                  <span class="form-check-label">Link do Instagram</span></label
+                >
+              </div>
+            </fieldset>
+            <div class="col-12">
+              <button
+                class="btn btn-primary"
+                [disabled]="busy() || form.invalid"
+              >
+                Salvar configurações
+              </button>
+            </div>
+          </form>
+        }
+      }
+    }
+  </div>
+</section>
+
+<ng-template #previewTemplate let-modal>
+  @if (preview(); as post) {
+    <div class="modal-header">
+      <h2 class="modal-title h5" id="instagram-preview-title">
+        Publicação de &#64;{{ post.username }}
+      </h2>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Fechar prévia"
+        (click)="modal.dismiss()"
+      ></button>
+    </div>
+    <div class="modal-body">
+      <app-instagram-media [post]="post" [play]="true" />
+      @if (post.caption) {
+        <p class="instagram-caption mt-3 mb-0">{{ post.caption }}</p>
+      }
+    </div>
+    @if (post.permalink) {
+      <div class="modal-footer">
+        <a
+          class="btn btn-outline-primary"
+          [href]="post.permalink"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Ver no Instagram <span class="visually-hidden">(nova aba)</span></a
+        >
+      </div>
+    }
+  }
+</ng-template>

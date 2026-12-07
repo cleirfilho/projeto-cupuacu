@@ -29,6 +29,16 @@ export class AuthService {
       );
   }
 
+  solicitarRecuperacao(email: string): Observable<void> {
+    return this.http.post<void>('/api/auth/forgot-password', {
+      email: email.trim(),
+    });
+  }
+
+  redefinirSenha(token: string, senha: string): Observable<void> {
+    return this.http.post<void>('/api/auth/reset-password', { token, senha });
+  }
+
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(this.accessTokenKey);

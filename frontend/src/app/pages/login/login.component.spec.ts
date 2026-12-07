@@ -49,6 +49,16 @@ describe('Login', () => {
     fixture.detectChanges();
   }
 
+  it('oferece links para recuperar a senha e voltar à página inicial', () => {
+    const tela = fixture.nativeElement as HTMLElement;
+    const recuperar = tela.querySelector('a[href="/recuperar-senha"]');
+    const voltar = [...tela.querySelectorAll('a[href="/"]')].find((link) =>
+      link.textContent?.includes('Voltar ao site'),
+    );
+    expect(recuperar?.textContent?.trim()).toBe('Esqueceu a senha?');
+    expect(voltar?.textContent?.trim()).toBe('Voltar ao site');
+  });
+
   it('envia o valor preenchido no navegador mesmo sem eventos de digitação', () => {
     const navigate = vi
       .spyOn(TestBed.inject(Router), 'navigate')
@@ -63,7 +73,7 @@ describe('Login', () => {
     expect(navigate).toHaveBeenCalledWith(['/admin']);
   });
 
-  it('libera uma nova tentativa depois de credenciais rejeitadas', async () => {
+  it('mostra o HotToast e mantém o aviso no formulário após credenciais rejeitadas', async () => {
     const resposta = new Subject<void>();
     login.mockReturnValue(resposta);
     const entrar = form.querySelector<HTMLButtonElement>('[type="submit"]');
@@ -74,6 +84,19 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(entrar?.disabled).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('E-mail ou senha inválidos.');
+    expect(toast.error).toHaveBeenCalledWith('E-mail ou senha inválidos.', {
+      position: 'top-center',
+      duration: 7000,
+      ariaLive: 'off',
+    });
+    expect(form.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'E-mail ou senha inválidos.',
+    );
+
+    form
+      .querySelector('#senha')
+      ?.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(form.querySelector('[role="alert"]')).toBeNull();
   });
 });

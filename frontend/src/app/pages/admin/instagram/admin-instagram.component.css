@@ -1,0 +1,13 @@
+.instagram-post {
+  min-width: 0;
+}
+.instagram-caption {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.instagram-caption:not([open]) {
+  max-width: 100%;
+}
+.instagram-stat {
+  font-variant-numeric: tabular-nums;
+}

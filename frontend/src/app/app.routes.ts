@@ -26,6 +26,23 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'recuperar-senha',
+    title: 'Recuperar senha | Kupuassu',
+    loadComponent: () =>
+      import('./pages/login/recuperar-senha.component').then(
+        (component) => component.RecuperarSenhaComponent,
+      ),
+  },
+  {
+    path: 'redefinir-senha',
+    title: 'Redefinir senha | Kupuassu',
+    data: { redefinir: true },
+    loadComponent: () =>
+      import('./pages/login/recuperar-senha.component').then(
+        (component) => component.RecuperarSenhaComponent,
+      ),
+  },
+  {
     path: 'cadastro',
     title: 'Criar conta | Kupuassu',
     loadComponent: () =>
@@ -81,6 +98,15 @@ export const appRoutes: Route[] = [
         path: '',
         pathMatch: 'full',
         redirectTo: 'dashboard',
+      },
+      {
+        path: 'instagram',
+        title: 'Instagram | Kupuassu',
+        canActivate: [adminRoleGuard],
+        loadComponent: () =>
+          import('./pages/admin/instagram/admin-instagram.component').then(
+            (component) => component.AdminInstagramComponent,
+          ),
       },
       {
         path: 'blog',
