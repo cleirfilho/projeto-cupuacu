@@ -12,6 +12,7 @@ Mantenha um volume de dados e segredos próprios em cada ambiente.
 | `NODE_ENV` | NestJS, TypeORM, inicialização unificada e Node | `development` no Dev Container e `production` no deploy. |
 | `PORT` | NestJS e Angular SSR | Railway fornece a porta. Padrão `3000` no backend e no serviço unificado, `4000` no SSR independente. O alvo Nx do frontend usa `4200`. |
 | `APP_PUBLIC_ORIGIN` | SSR, CORS de produção, recuperação de senha, convites e avisos | URL HTTPS pública por ambiente. Use a origem, sem caminho. |
+| `APP_TIME_ZONE` | Agenda, vencimentos e avisos de tarefas | Identificador IANA, padrão `America/Sao_Paulo`. |
 | `CORS_ORIGINS` | NestJS | Opcional, lista de origens separadas por vírgulas. Em produção, a ausência permite a origem de `APP_PUBLIC_ORIGIN`, quando configurada. |
 | `SWAGGER_ENABLED`, `SWAGGER_PATH` | NestJS | Swagger ativo por padrão fora de produção. Use `true` para ativar em produção. O caminho padrão sob `/api` é `docs`. |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Autenticação e validação de tokens | Obrigatórios e distintos com `NODE_ENV=production`. Gere cada segredo com `openssl rand -hex 32`. |
@@ -35,7 +36,6 @@ integração. As credenciais são lidas no servidor.
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_PORT` | Contato, convites, recuperação, avisos de tarefas e envio de NFS-e | Credenciais do relay SMTP. Porta padrão `587`. Na porta `465`, o cliente usa TLS direto. |
 | `CONTACT_FROM`, `CONTACT_TO`, `INVITE_FROM` | Fluxos de e-mail | Remetente autorizado, destinatário do formulário e remetente opcional de convites. O último usa `CONTACT_FROM` por padrão. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push | Duas chaves do mesmo par e um contato `mailto:` válido. A API entrega somente a chave pública ao navegador. |
-| `TAREFAS_FUSO` | Agenda e cálculo de vencimentos | Identificador IANA, padrão `America/Sao_Paulo`. |
 | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_REDIRECT_URI`, `INSTAGRAM_TOKEN_KEY` | Login e sincronização do Instagram | Credenciais da Meta, callback HTTPS exato e chave de criptografia em hexadecimal. Consulte o [guia do Instagram](instagram.md). |
 | `INSTAGRAM_GRAPH_VERSION` | Consultas à API do Instagram | Opcional, padrão `v27.0`. |
 | `NFSE_ENCRYPTION_KEY` | Certificados digitais A1 | Chave de 32 bytes em hexadecimal. Preserve a chave com o procedimento de restauração. Consulte o [guia de NFS-e](nfse/README.md). |
@@ -45,7 +45,7 @@ integração. As credenciais são lidas no servidor.
 ## Ferramentas e serviços locais
 
 - As opções `RAILPACK_NODE_VERSION`, `RAILPACK_NODE_NPM_INSTALL` e `NX_NO_CLOUD` são usadas no build descrito no [README](../README.md#deploy-no-railway).
-- O `frontend/.env.serve` e o alvo `serve` do Angular registram a porta local `4200`. O `pm_id` é fornecido pelo PM2 quando ele executa o SSR independente.
+- O alvo `serve` do Angular usa `4200`. O `frontend/.env.serve` deixa `PORT` vazia para usar a porta do alvo. Mantenha `PORT` fora do ambiente compartilhado de `start:dev`, pois o Angular dá prioridade a essa variável. O `pm_id` é fornecido pelo PM2 no SSR independente.
 - O [Compose](../.devcontainer/docker-compose.yml) define os endereços e os parâmetros de build das imagens RTC/DANFSe. `RTC_REGIME_REGULAR_HOST_PORT` ajusta a publicação da porta do Regime Regular no host. `SERVER_PORT`, `LOG_LEVEL`, `OTEL_SDK_DISABLED` e `SPRING_PROFILES_ACTIVE` pertencem às imagens auxiliares.
 - As antigas `RTC_REGIME_REGULAR_URL` e `RTC_SIMPLES_NACIONAL_URL` são dispensáveis na aplicação. O script de verificação resolve os dois serviços pelos nomes do Compose.
-- Use arquivos locais ignorados pelo Git ou o gerenciador de segredos do ambiente. O `.env.example` contém valores fictícios, e o `frontend/.env.serve` registra apenas a porta pública de desenvolvimento.
+- Use arquivos locais ignorados pelo Git ou o gerenciador de segredos do ambiente. O `.env.example` contém valores fictícios.

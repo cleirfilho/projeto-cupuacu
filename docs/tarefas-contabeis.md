@@ -10,7 +10,7 @@ A migração `DestinatarioTarefa1796486500000` preserva os IDs, os vínculos e o
 
 O Nest aplica a migração TypeORM `TarefasContabeis1796486400000` na inicialização. Ela cria tabelas para modelos, itens por empresa, eventos, anexos, avisos, dispositivos e confirmações de push por dispositivo. Os arquivos ficam no SQLite privado, com download autenticado. Cada interação admite até três arquivos PDF, PNG ou JPEG de 1 MiB cada. Inclua o SQLite nos backups do escritório.
 
-Defina `TAREFAS_FUSO` com um nome IANA. O padrão é `America/Sao_Paulo`. A prévia, a publicação e o cálculo de atraso usam esse fuso. Cada data de vencimento pertence a um período semanal, mensal ou anual. O último dia válido substitui datas inexistentes. Cada ocorrência recebe uma cópia das orientações, das regras e dos anexos de referência vigentes na publicação.
+Defina `APP_TIME_ZONE` com um nome IANA. O padrão é `America/Sao_Paulo`. A prévia, a publicação e o cálculo de atraso usam esse fuso. Cada data de vencimento pertence a um período semanal, mensal ou anual. O último dia válido substitui datas inexistentes. Cada ocorrência recebe uma cópia das orientações, das regras e dos anexos de referência vigentes na publicação.
 
 Mantenha ao menos uma instância da API em execução com acesso de escrita ao mesmo banco persistente. A cada 30 segundos, a API gera ocorrências vencidas para publicação e libera lembretes. O cursor do modelo e a ocorrência são gravados na mesma transação. A unicidade por modelo, empresa e período permite retomar a agenda após reinício. Pausar e arquivar interrompem as novas gerações. Ao reativar, a geração recomeça pelos vencimentos atuais e futuros.
 

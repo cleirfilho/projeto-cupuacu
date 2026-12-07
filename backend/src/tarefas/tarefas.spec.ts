@@ -77,6 +77,7 @@ describe('Tarefas contábeis e chamados via HTTP', () => {
       BLOG_MEDIA_PATH: join(pasta, 'media'),
       ADMIN_INITIAL_PASSWORD: 'Admin@123',
       APP_PUBLIC_ORIGIN: 'https://area.example.test',
+      APP_TIME_ZONE: 'America/Manaus',
       SMTP_HOST: 'smtp.example.test',
       SMTP_USER: 'teste',
       SMTP_PASS: 'teste',
@@ -141,6 +142,10 @@ describe('Tarefas contábeis e chamados via HTTP', () => {
       if (!(key in env)) delete process.env[key];
     Object.assign(process.env, env);
     jest.restoreAllMocks();
+  });
+
+  it('usa o fuso configurado para a aplicação nas tarefas', () => {
+    expect(app.get(CentralService).fuso).toBe('America/Manaus');
   });
 
   it('prévia semanal e anual respeita o calendário civil', () => {

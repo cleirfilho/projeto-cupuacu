@@ -31,7 +31,7 @@ npm run start:frontend
 
 Serviços disponíveis:
 
-- Frontend Angular: `http://localhost:4200`
+- Frontend Angular: `https://localhost:4200`
 - API NestJS: `http://localhost:3000/api`
 - Swagger: `http://localhost:3000/api/docs`
 - OpenAPI JSON: `http://localhost:3000/api/docs-json`
@@ -168,6 +168,8 @@ os campos obrigatórios e as opções de cada integração.
 Abra o projeto no VS Code e execute `Dev Containers: Reopen in Container`.
 O container instala as dependências, encaminha as portas 3000 e 4200 e mantém o
 UID/GID alinhado ao usuário do WSL.
+O Dev Container executa `npm run start:dev` ao iniciar. Reutilize essa instância
+para acessar os serviços pelo navegador.
 
 O ambiente também inicia as três APIs da Reforma Tributária. Consulte as portas,
 os testes e o procedimento de atualização no [guia das APIs RTC](docs/devcontainer-rtc.md).

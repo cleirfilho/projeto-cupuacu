@@ -17,7 +17,7 @@ export class CentralService {
     private db: DataSource,
     config: ConfigService,
   ) {
-    this.fuso = config.get('TAREFAS_FUSO', 'America/Sao_Paulo');
+    this.fuso = config.get<string>('APP_TIME_ZONE', 'America/Sao_Paulo');
     horaLocal(new Date(), this.fuso);
   }
   agora() {
