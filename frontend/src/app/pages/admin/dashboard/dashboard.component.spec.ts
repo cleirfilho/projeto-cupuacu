@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -46,7 +45,7 @@ describe('Dashboard por perfil', () => {
         provideRouter(appRoutes),
         { provide: AuthService, useValue: { isAuthenticated: () => true } },
         { provide: AdminBlogService, useValue: {} },
-        { provide: ThemeService, useValue: { preference: signal('auto') } },
+        { provide: ThemeService, useValue: { useLightTheme: vi.fn() } },
         { provide: HotToastService, useValue: toast },
         {
           provide: TarefasApi,

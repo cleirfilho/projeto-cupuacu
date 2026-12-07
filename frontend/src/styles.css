@@ -1,3 +1,8 @@
+:root:has(app-admin-layout) {
+  --bs-tertiary-bg: var(--bs-body-bg);
+  --bs-tertiary-bg-rgb: var(--bs-body-bg-rgb);
+}
+
 :is(.form-control, .form-select, .form-check-input):focus:where(
     :not(.is-valid, .is-invalid)
   ) {

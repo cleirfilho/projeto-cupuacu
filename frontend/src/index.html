@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <script>
       (() => {
+        if (/^\/admin(?:[\/;]|$)/.test(location.pathname)) {
+          document.documentElement.setAttribute('data-bs-theme', 'light');
+          return;
+        }
+
         let preference;
         try {
           preference = localStorage.getItem('kupuassu-theme');

@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  DestroyRef,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap';
@@ -12,13 +17,12 @@ import { CadastroService } from '../../pages/cadastro/cadastro.service';
 import { AdminBlogService } from '../../pages/admin/blog/admin-blog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandLogoComponent } from '../../core/brand/brand-logo.component';
-import { ThemePickerComponent } from '../../core/theme/theme-picker.component';
+import { ThemeService } from '../../core/theme/theme.service';
 
 @Component({
   selector: 'app-admin-layout',
   imports: [
     BrandLogoComponent,
-    ThemePickerComponent,
     NgbCollapse,
     RouterLink,
     RouterLinkActive,
@@ -53,6 +57,10 @@ export class AdminLayoutComponent {
   );
 
   protected menuCollapsed = true;
+
+  constructor() {
+    inject(ThemeService).useLightTheme(inject(DestroyRef));
+  }
 
   protected toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;

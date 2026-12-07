@@ -23,6 +23,7 @@ export class ThemeService {
   private readonly selection = signal<ThemePreference>('auto');
   private browser: Window | null = null;
   private systemTheme?: MediaQueryList;
+  private lightThemeRequired = false;
 
   readonly preference = this.selection.asReadonly();
 
@@ -62,8 +63,17 @@ export class ThemeService {
     this.apply();
   }
 
+  useLightTheme(destroyRef: DestroyRef): void {
+    this.lightThemeRequired = true;
+    this.apply();
+    destroyRef.onDestroy(() => {
+      this.lightThemeRequired = false;
+      this.apply();
+    });
+  }
+
   private apply(): void {
-    const preference = this.preference();
+    const preference = this.lightThemeRequired ? 'light' : this.preference();
     const resolved =
       preference === 'auto'
         ? this.systemTheme?.matches

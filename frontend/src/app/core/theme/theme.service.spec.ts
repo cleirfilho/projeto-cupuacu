@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeService } from './theme.service';
@@ -6,6 +6,13 @@ import { ThemeService } from './theme.service';
 @Component({ template: '' })
 class ThemeHost {
   readonly theme = inject(ThemeService);
+}
+
+@Component({ template: '' })
+class AdminThemeHost {
+  constructor() {
+    inject(ThemeService).useLightTheme(inject(DestroyRef));
+  }
 }
 
 describe('ThemeService', () => {
@@ -67,5 +74,26 @@ describe('ThemeService', () => {
     changeSystemTheme(false);
     expect(window.localStorage.getItem(storageKey)).toBe('auto');
     expect(document.documentElement.dataset['bsTheme']).toBe('light');
+  });
+
+  it('keeps the admin light and restores the saved preference when leaving', () => {
+    const theme = initializeTheme();
+    expect(document.documentElement.dataset['bsTheme']).toBe('dark');
+
+    const fixture = TestBed.createComponent(AdminThemeHost);
+    fixture.detectChanges();
+    expect(document.documentElement.dataset['bsTheme']).toBe('light');
+
+    changeSystemTheme(false);
+    changeSystemTheme(true);
+    expect(document.documentElement.dataset['bsTheme']).toBe('light');
+
+    theme.setPreference('dark');
+    expect(window.localStorage.getItem(storageKey)).toBe('dark');
+    expect(document.documentElement.dataset['bsTheme']).toBe('light');
+
+    fixture.destroy();
+    expect(theme.preference()).toBe('dark');
+    expect(document.documentElement.dataset['bsTheme']).toBe('dark');
   });
 });
