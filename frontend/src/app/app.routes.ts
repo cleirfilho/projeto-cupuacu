@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { adminRoleGuard } from './pages/admin/admin-role.guard';
+import { loginGuard } from './pages/login/login.guard';
 
 export const appRoutes: Route[] = [
   {
@@ -20,6 +21,7 @@ export const appRoutes: Route[] = [
   {
     path: 'login',
     title: 'Entrar na conta | Kupuassu',
+    canActivate: [loginGuard],
     loadComponent: () =>
       import('./pages/login/login.component').then(
         (component) => component.LoginComponent,
