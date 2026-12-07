@@ -78,6 +78,14 @@ UID/GID alinhado ao usuário do WSL.
 O ambiente também inicia as três APIs da Reforma Tributária. Consulte as portas,
 os testes e o procedimento de atualização no [guia das APIs RTC](docs/devcontainer-rtc.md).
 
+O serviço `app` usa um [perfil seccomp](.devcontainer/seccomp-bwrap.json) para
+permitir que o Bubblewrap crie o sandbox do Codex dentro do Docker. O perfil
+deriva do [Moby seccomp v0.3.0](https://github.com/moby/profiles/blob/4b8214fc4971e06172938a1f1554ccff6647ee80/seccomp/default.json)
+e inclui as regras adicionais marcadas como `Cupuacu addition`. Ao atualizar o
+perfil base, preserve essas regras e a [licença](.devcontainer/seccomp-bwrap.LICENSE).
+Em um ambiente já aberto, execute **Dev Containers: Rebuild Container** e valide
+no terminal do contêiner com `codex sandbox linux -- git status --short`.
+
 ## Programação agêntica
 
 Consulte o [guia de programação agêntica](docs/programacao-agentica.md) para usar as instruções compartilhadas, as skills do projeto e a integração com o GitHub.

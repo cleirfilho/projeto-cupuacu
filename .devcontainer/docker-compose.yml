@@ -3,6 +3,8 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
+    security_opt:
+      - seccomp=./seccomp-bwrap.json
     volumes:
       - ..:/workspaces/projeto-cupuacu:cached
       - node-modules:/workspaces/projeto-cupuacu/node_modules
