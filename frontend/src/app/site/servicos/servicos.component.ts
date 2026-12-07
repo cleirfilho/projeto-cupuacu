@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WHATSAPP_URL } from '../../core/whatsapp';
 
@@ -12,7 +12,6 @@ interface Service {
   selector: 'app-servicos',
   imports: [RouterLink],
   templateUrl: './servicos.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './servicos.component.css',
 })
 export class ServicosComponent {

@@ -1,11 +1,11 @@
-import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { ThemePreference, ThemeService } from './theme.service';
 
 @Component({
   selector: 'app-theme-picker',
   imports: [NgbDropdownModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div
       ngbDropdown
@@ -31,9 +31,7 @@ import { ThemePreference, ThemeService } from './theme.service';
             [class.active]="theme.preference() === option.value"
             [attr.aria-pressed]="theme.preference() === option.value"
             (click)="
-              theme.setPreference(option.value);
-              dropdown.close();
-              toggle.focus()
+              setPreference(option.value); dropdown.close(); toggle.focus()
             "
           >
             <i [class]="option.icon + ' me-2'" aria-hidden="true"></i>
@@ -45,6 +43,7 @@ import { ThemePreference, ThemeService } from './theme.service';
   `,
 })
 export class ThemePickerComponent {
+  private readonly document = inject(DOCUMENT);
   protected readonly theme = inject(ThemeService);
   protected readonly options = [
     { value: 'light', label: 'Claro', icon: 'bi bi-sun' },
@@ -61,4 +60,17 @@ export class ThemePickerComponent {
       this.options.find(({ value }) => value === this.theme.preference()) ??
       this.options[2],
   );
+
+  protected setPreference(preference: ThemePreference): void {
+    const apply = () => this.theme.setPreference(preference);
+    const motion = this.document.defaultView?.matchMedia(
+      '(prefers-reduced-motion: no-preference)',
+    );
+
+    if (motion?.matches && this.document.startViewTransition) {
+      this.document.startViewTransition(apply);
+    } else {
+      apply();
+    }
+  }
 }

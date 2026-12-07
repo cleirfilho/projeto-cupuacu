@@ -13,19 +13,19 @@
   height: 3.5rem;
   place-items: center;
   border-radius: 50%;
-  background: #177343;
-  color: #fff;
+  background: var(--brand-forest);
+  color: var(--brand-paper);
   font-size: 1.75rem;
   text-decoration: none;
-  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 25%);
+  box-shadow: var(--bs-box-shadow);
 }
 
 .whatsapp-button:hover {
-  background: #115b34;
+  background: var(--brand-footer);
 }
 
 .whatsapp-button:focus-visible {
-  outline: 0.1875rem solid #115b34;
+  outline: 0.1875rem solid var(--bs-link-color);
   outline-offset: 0.1875rem;
 }
 

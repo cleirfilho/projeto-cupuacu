@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { SimuladorMensalidadeComponent } from '../features/simulador-mensalidade/simulador-mensalidade.component';
 import { SiteHeaderComponent } from './header/header.component';
 import { BlogHomeComponent } from './blog/blog-home.component';
@@ -13,6 +14,7 @@ import { InstagramFeedComponent } from './instagram/instagram-feed.component';
 @Component({
   selector: 'app-site',
   imports: [
+    RouterLink,
     SiteHeaderComponent,
     BlogHomeComponent,
     HeroComponent,
@@ -24,7 +26,7 @@ import { InstagramFeedComponent } from './instagram/instagram-feed.component';
     ContatoComponent,
     FooterComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './site.component.html',
+  styleUrl: './site.component.css',
 })
 export class SiteComponent {}

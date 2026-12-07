@@ -26,8 +26,18 @@
             "output": "/assets/blog"
           }
         ],
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": [
+              "import",
+              "global-builtin",
+              "color-functions",
+              "if-function"
+            ]
+          }
+        },
         "styles": [
-          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "frontend/src/bootstrap.scss",
           "node_modules/bootstrap-icons/font/bootstrap-icons.css",
           "@ngxpert/hot-toast/styles.css",
           "@ngxpert/hot-toast/themes/material.css",

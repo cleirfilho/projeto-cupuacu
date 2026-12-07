@@ -1,0 +1,57 @@
+.brand-band::before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(32rem, 45%);
+  background: var(--brand-cream);
+  mask: url('/Images/folhas-cupuacu.svg') center 60% / 100% auto no-repeat;
+  opacity: 0.13;
+  pointer-events: none;
+  content: '';
+}
+
+.client-access {
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: var(--bs-border-radius-lg);
+  background: color-mix(in srgb, var(--brand-footer) 85%, var(--brand-forest));
+}
+
+.client-access .btn {
+  min-block-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  color: var(--bs-emphasis-color);
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  flex: none;
+  color: var(--brand-accent);
+  font-size: 1.5rem;
+  line-height: 1;
+  content: '+' / '';
+}
+
+.faq details[open] summary::after {
+  content: '−' / '';
+}
+
+.faq summary:hover {
+  color: var(--bs-link-hover-color);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}

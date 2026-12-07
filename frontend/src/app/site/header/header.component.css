@@ -10,8 +10,18 @@
   text-underline-offset: 0.25em;
 }
 
+.brand-wordmark {
+  color: var(--bs-emphasis-color);
+  font: 400 1.35rem / 1.1 var(--brand-display-font);
+}
+
 .navbar-brand small {
   font-size: 0.68rem;
+}
+
+.navbar-toggler {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
 }
 
 .skip-link:focus {

@@ -1,9 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { WHATSAPP_NUMBER, WHATSAPP_URL } from '../../core/whatsapp';
 
 @Component({
   selector: 'app-contato',
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './contato.component.html',
 })
 export class ContatoComponent {

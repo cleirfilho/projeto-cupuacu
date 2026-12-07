@@ -1,0 +1,88 @@
+@use 'sass:color';
+
+$forest: #244b36;
+$leaf: #83966b;
+$cupuacu: #79533b;
+$cream: #f4efe5;
+$paper: #fcfaf6;
+
+$ink: color.mix(black, $forest, 42%);
+$deep-forest: color.mix(black, $forest, 35%);
+$night: color.mix(black, $forest, 53%);
+
+$primary: $forest;
+$secondary: $leaf;
+$light: $cream;
+$dark: $deep-forest;
+$color-contrast-light: $paper;
+$color-contrast-dark: $ink;
+
+$body-bg: $paper;
+$body-color: $ink;
+$body-emphasis-color: $forest;
+$body-secondary-color: color.mix($ink, $leaf, 70%);
+$body-secondary-bg: color.mix($cream, $leaf, 88%);
+$body-tertiary-bg: $cream;
+$border-color: color.mix($cream, $leaf, 70%);
+$primary-text-emphasis: $forest;
+$primary-bg-subtle: color.mix($paper, $leaf, 79%);
+$primary-border-subtle: color.mix($paper, $leaf, 47%);
+$secondary-text-emphasis: color.mix($ink, $leaf, 60%);
+$secondary-bg-subtle: color.mix($cream, $leaf, 80%);
+
+$body-bg-dark: $night;
+$body-color-dark: color.mix($paper, $leaf, 90%);
+$body-emphasis-color-dark: $paper;
+$body-secondary-color-dark: color.mix($paper, $leaf, 69%);
+$body-secondary-bg-dark: color.mix($paper, $night, 12%);
+$body-tertiary-bg-dark: color.mix($paper, $night, 7%);
+$border-color-dark: color.mix($leaf, $night, 40%);
+$primary-text-emphasis-dark: color.mix($paper, $leaf, 48%);
+$primary-bg-subtle-dark: color.mix($leaf, $night, 19%);
+$primary-border-subtle-dark: color.mix($leaf, $night, 53%);
+$secondary-text-emphasis-dark: color.mix($paper, $leaf, 64%);
+$secondary-bg-subtle-dark: color.mix($leaf, $night, 23%);
+$link-color-dark: $primary-text-emphasis-dark;
+$link-hover-color-dark: $cream;
+
+$font-family-sans-serif:
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;
+$border-radius: 0.625rem;
+$border-radius-lg: 0.875rem;
+$border-radius-xl: 1.125rem;
+$btn-font-weight: 600;
+$box-shadow-sm: 0 0.15rem 0.5rem rgba($forest, 0.08);
+$box-shadow: 0 0.65rem 2rem rgba($forest, 0.12);
+$input-border-color: var(--brand-control-border);
+$form-check-input-border: 1px solid var(--brand-control-border);
+$input-focus-box-shadow: none;
+
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+  --brand-forest: #{$forest};
+  --brand-leaf: #{$leaf};
+  --brand-cupuacu: #{$cupuacu};
+  --brand-cream: #{$cream};
+  --brand-paper: #{$paper};
+  --brand-footer: #{$deep-forest};
+  --brand-ink: #{$ink};
+  --brand-display-font: Georgia, 'Times New Roman', serif;
+  --brand-section-spacing: clamp(3.25rem, 6vw, 6rem);
+}
+
+:root,
+[data-bs-theme='light'] {
+  color-scheme: light;
+  --brand-accent: var(--brand-cupuacu);
+  --brand-control-border: #{color.mix($ink, $leaf, 16%)};
+}
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --brand-accent: #{color.mix($paper, $cupuacu, 58%)};
+  --brand-control-border: #{color.mix($paper, $leaf, 12%)};
+}

@@ -1,14 +1,10 @@
-:is(.form-control, .form-select) {
-  --bs-border-color: var(--bs-secondary-color);
-}
-
 .blog-banner {
-  --banner-forest: #10291f;
+  --banner-forest: var(--brand-forest);
   position: relative;
   isolation: isolate;
   background: var(--banner-forest);
-  border-bottom: 2px solid #b6985b;
-  color: #e6e9df;
+  border-bottom: 2px solid var(--brand-leaf);
+  color: var(--bs-secondary-color);
 }
 
 .blog-banner-photo,
@@ -39,22 +35,20 @@
 }
 
 .blog-banner h1 {
-  color: #fffaf0;
-  font:
-    500 clamp(2.4rem, 4.3vw, 4.5rem) / 1.04 Georgia,
-    serif;
+  color: var(--bs-emphasis-color);
+  font: 500 clamp(2.4rem, 4.3vw, 4.5rem) / 1.04 var(--brand-display-font);
   letter-spacing: -0.035em;
   text-wrap: balance;
   margin-bottom: 1rem;
 }
 
 .blog-banner .breadcrumb {
-  --bs-breadcrumb-item-active-color: #e6e9df;
-  --bs-breadcrumb-divider-color: #c8ac72;
+  --bs-breadcrumb-item-active-color: var(--bs-secondary-color);
+  --bs-breadcrumb-divider-color: var(--brand-accent);
 }
 
 .blog-banner a {
-  color: #f0deb3;
+  color: var(--bs-link-color);
 }
 
 @media (max-width: 767.98px) {

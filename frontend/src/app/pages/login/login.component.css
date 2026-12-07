@@ -1,12 +1,6 @@
 .login-page {
   place-items: center;
-  background:
-    radial-gradient(
-      circle at 12% 10%,
-      rgba(var(--bs-secondary-rgb), 0.2),
-      transparent 28rem
-    ),
-    linear-gradient(135deg, var(--bs-body-bg), var(--bs-tertiary-bg));
+  background: var(--bs-tertiary-bg);
 }
 
 .login-shell {

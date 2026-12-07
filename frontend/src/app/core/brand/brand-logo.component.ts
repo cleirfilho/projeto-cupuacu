@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-brand-logo',
@@ -7,6 +7,13 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
     <img
       class="logo-clara rounded-circle"
       src="/Images/logos/kupuassu-clara.webp"
+      srcset="
+        /Images/logos/kupuassu-clara-160.webp 160w,
+        /Images/logos/kupuassu-clara.webp     320w
+      "
+      [attr.sizes]="tamanho() + 'px'"
+      loading="lazy"
+      decoding="async"
       [width]="tamanho()"
       [height]="tamanho()"
       [alt]="alt()"
@@ -14,12 +21,18 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
     <img
       class="logo-escura rounded-circle"
       src="/Images/logos/kupuassu-escura.webp"
+      srcset="
+        /Images/logos/kupuassu-escura-160.webp 160w,
+        /Images/logos/kupuassu-escura.webp     320w
+      "
+      [attr.sizes]="tamanho() + 'px'"
+      loading="lazy"
+      decoding="async"
       [width]="tamanho()"
       [height]="tamanho()"
       [alt]="alt()"
     />
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .logo-escura,
     :host-context([data-bs-theme='dark']) .logo-clara {

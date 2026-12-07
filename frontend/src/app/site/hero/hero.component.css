@@ -1,6 +1,6 @@
 .hero-section {
   --hero-green: var(--bs-primary-text-emphasis);
-  --hero-brown: var(--bs-secondary-text-emphasis);
+  --hero-brown: var(--brand-accent);
 }
 
 .hero-layout {
